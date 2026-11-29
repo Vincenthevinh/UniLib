@@ -37,7 +37,7 @@ async function lockLoan(tx, loanId) {
   );
 }
 
-async function resolveCopyLookup({ barcode, copyId }) {
+async function resolveCopyLookup({ barcode, copyId, loanId }) {
   if (barcode !== undefined && barcode !== null && String(barcode).trim() !== '') {
     const cleanBarcode = requireField(barcode, 'barcode', 80);
     const copy = await prisma.bookCopy.findUnique({
@@ -62,10 +62,22 @@ async function resolveCopyLookup({ barcode, copyId }) {
     return copy;
   }
 
+  if (loanId !== undefined && loanId !== null && String(loanId).trim() !== '') {
+    const cleanLoanId = requireUuid(loanId, 'loanId');
+    const loan = await prisma.loan.findUnique({
+      where: { id: cleanLoanId },
+      include: { copy: { select: { id: true, titleId: true, barcode: true } } },
+    });
+    if (!loan) {
+      throw new HttpError(404, 'LOAN_NOT_FOUND', 'Loan not found');
+    }
+    return loan.copy;
+  }
+
   throw new HttpError(
     400,
     'VALIDATION_ERROR',
-    'barcode is required for circulation operation'
+    'barcode or loanId is required for circulation operation'
   );
 }
 
@@ -201,8 +213,8 @@ export const loansService = {
    * or restore it to Available.
    * Lock order: BookTitle -> BookCopy -> Loan.
    */
-  async returnBook({ barcode, copyId, conditionNotes, condition } = {}, now = new Date()) {
-    const copyLookup = await resolveCopyLookup({ barcode, copyId });
+  async returnBook({ barcode, copyId, loanId, conditionNotes, condition } = {}, now = new Date()) {
+    const copyLookup = await resolveCopyLookup({ barcode, copyId, loanId });
     const rawNotes = conditionNotes !== undefined ? conditionNotes : condition;
     const hasNotes = rawNotes !== undefined && rawNotes !== null && String(rawNotes).trim() !== '';
     const damagedOrLost = condition === 'Damaged' || condition === 'Lost';
@@ -219,9 +231,28 @@ export const loansService = {
         throw new HttpError(404, 'COPY_NOT_FOUND', 'Book copy not found');
       }
 
-      const activeLoan = await tx.loan.findFirst({
-        where: { copyId: copy.id, returnedAt: null },
-      });
+      let activeLoan;
+      if (loanId !== undefined && loanId !== null && String(loanId).trim() !== '') {
+        const cleanLoanId = requireUuid(loanId, 'loanId');
+        activeLoan = await tx.loan.findUnique({
+          where: { id: cleanLoanId },
+        });
+        if (!activeLoan) {
+          throw new HttpError(404, 'LOAN_NOT_FOUND', 'Loan not found');
+        }
+        if (activeLoan.returnedAt !== null) {
+          throw new HttpError(
+            409,
+            'LOAN_ALREADY_RETURNED',
+            'Cannot return a loan that has already been returned'
+          );
+        }
+      } else {
+        activeLoan = await tx.loan.findFirst({
+          where: { copyId: copy.id, returnedAt: null },
+        });
+      }
+
       if (copy.status !== 'Borrowed' || !activeLoan) {
         throw new HttpError(
           409,
@@ -264,6 +295,7 @@ export const loansService = {
         copyId: copy.id,
         barcode: copy.barcode,
         returnedAt: closedLoan.returnedAt,
+        returnDate: closedLoan.returnedAt,
         returnTimestamp: closedLoan.returnedAt,
         loanStatus: 'RETURNED',
         copyStatus: resultingStatus,
@@ -399,25 +431,58 @@ export const loansService = {
           select: {
             id: true,
             barcode: true,
-            title: { select: { id: true, title: true, isbn: true } },
+            shelfLocation: true,
+            status: true,
+            title: { select: { id: true, title: true, isbn: true, author: true, category: true } },
           },
         },
       },
     });
 
-    const items = overdueLoans.map((loan) => ({
-      id: loan.id,
-      loanId: loan.id,
-      readerId: loan.readerId,
-      readerName: loan.reader?.fullName ?? null,
-      readerEmail: loan.reader?.email ?? null,
-      copyId: loan.copyId,
-      barcode: loan.copy?.barcode ?? null,
-      bookTitle: loan.copy?.title?.title ?? null,
-      dueAt: loan.dueAt,
-      dueDate: loan.dueAt,
-      daysOverdue: Math.max(1, Math.ceil((now.getTime() - loan.dueAt.getTime()) / DAY_MS)),
-    }));
+    const items = overdueLoans.map((loan) => {
+      const daysOverdue = Math.max(1, Math.ceil((now.getTime() - loan.dueAt.getTime()) / DAY_MS));
+      return {
+        id: loan.id,
+        loanId: loan.id,
+        readerId: loan.readerId,
+        readerName: loan.reader?.fullName ?? null,
+        readerEmail: loan.reader?.email ?? null,
+        readerUsername: loan.reader?.username ?? null,
+        reader: loan.reader
+          ? {
+              id: loan.reader.id,
+              username: loan.reader.username,
+              fullName: loan.reader.fullName,
+              email: loan.reader.email,
+            }
+          : null,
+        copyId: loan.copyId,
+        barcode: loan.copy?.barcode ?? null,
+        bookTitle: loan.copy?.title?.title ?? null,
+        checkedOutAt: loan.checkedOutAt,
+        dueAt: loan.dueAt,
+        dueDate: loan.dueAt,
+        daysOverdue,
+        lateDays: daysOverdue,
+        copy: loan.copy
+          ? {
+              id: loan.copy.id,
+              barcode: loan.copy.barcode,
+              shelfLocation: loan.copy.shelfLocation ?? null,
+              status: loan.copy.status ?? 'Borrowed',
+            }
+          : null,
+        title: loan.copy?.title
+          ? {
+              id: loan.copy.title.id,
+              isbn: loan.copy.title.isbn,
+              title: loan.copy.title.title,
+              author: loan.copy.title.author,
+              category: loan.copy.title.category,
+            }
+          : null,
+      };
+    });
 
     return { items, total: items.length };
   },
