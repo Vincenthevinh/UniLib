@@ -1,10 +1,11 @@
 import net from 'node:net';
+import { validateTestDatabaseUrl } from '../scripts/test-db-url.js';
 import { describe, beforeAll, beforeEach, afterAll, it, expect } from '@jest/globals';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 const DEFAULT_TEST_DB_URL =
-  'postgresql://unilib:unilib_dev_only@localhost:55432/unilib_test?schema=public';
+  'postgresql://unilib:unilib_dev_only@127.0.0.1:55433/unilib_test?schema=public';
 const testDbUrl = process.env.TEST_DATABASE_URL || DEFAULT_TEST_DB_URL;
 const requireDb = process.env.REQUIRE_TEST_DB === 'true';
 
@@ -35,9 +36,10 @@ async function canConnectToPostgres(connectionUrl) {
   }
 }
 
-const dbAvailable = await canConnectToPostgres(testDbUrl);
+if (requireDb) validateTestDatabaseUrl(testDbUrl);
+const dbAvailable = requireDb && await canConnectToPostgres(testDbUrl);
 if (requireDb && !dbAvailable) {
-  throw new Error(`TEST_DATABASE_URL is required but unreachable: ${testDbUrl}`);
+  throw new Error('Dedicated test database is unreachable. Check TEST_DATABASE_URL.');
 }
 
 let app;
