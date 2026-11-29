@@ -1,0 +1,230 @@
+{
+  "info": {
+    "_postman_id": "c1f05-unilib-circulation-w2",
+    "name": "UniLib Circulation API (F05 Loans: Checkout, Return, Renew, Overdue)",
+    "description": "Postman / Thunder Client collection for testing UniLib Circulation API flows (Task V2-W2). Covers BR-01..04, BR-08, FR-F05-01..07.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "librarianToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "readerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "activeLoanId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Login as Librarian",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"librarian1\",\n  \"password\": \"Librarian123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login as Reader (Reader 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"reader1\",\n  \"password\": \"Reader123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Circulation Flow (Checkout -> Renew -> Return)",
+      "item": [
+        {
+          "name": "Checkout Available Copy (POST /api/loans/checkout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{librarianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"readerId\": \"11111111-1111-4111-8111-111111111111\",\n  \"barcode\": \"UNI-001-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "loans", "checkout"]
+            }
+          }
+        },
+        {
+          "name": "Checkout via RESTful Path (POST /api/v1/loans)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{librarianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"readerId\": \"11111111-1111-4111-8111-111111111111\",\n  \"barcode\": \"UNI-001-02\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/loans",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "loans"]
+            }
+          }
+        },
+        {
+          "name": "Renew Loan (1st time, +14 days) (POST /api/loans/:id/renew)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{readerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/{{activeLoanId}}/renew",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "loans", "{{activeLoanId}}", "renew"]
+            }
+          }
+        },
+        {
+          "name": "Return Book by Barcode (POST /api/loans/return)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{librarianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"UNI-001-01\",\n  \"conditionNotes\": \"Sách trả nguyên vẹn\",\n  \"condition\": \"Good\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/return",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "loans", "return"]
+            }
+          }
+        },
+        {
+          "name": "Return Book by Loan ID (POST /api/v1/loans/:id/return)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{librarianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conditionNotes\": \"Sách trả qua mã mượn\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/loans/{{activeLoanId}}/return",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "loans", "{{activeLoanId}}", "return"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Overdue & Boundary Validations",
+      "item": [
+        {
+          "name": "List Overdue Loans (GET /api/loans/overdue)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{librarianToken}}" }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/overdue",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "loans", "overdue"]
+            }
+          }
+        },
+        {
+          "name": "Reject 2nd Renewal (BR-03 -> 422 RENEWAL_LIMIT_EXCEEDED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{readerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/{{activeLoanId}}/renew",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "loans", "{{activeLoanId}}", "renew"]
+            }
+          }
+        },
+        {
+          "name": "Reject Checkout when Overdue (BR-04 -> 422 READER_OVERDUE)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{librarianToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"readerId\": \"22222222-2222-4222-8222-222222222222\",\n  \"barcode\": \"UNI-001-01\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/loans/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "loans", "checkout"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

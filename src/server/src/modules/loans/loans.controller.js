@@ -15,7 +15,11 @@ export const loansController = {
 
   async returnBook(req, res, next) {
     try {
-      const result = await loansService.returnBook(req.body);
+      const payload = {
+        ...req.body,
+        loanId: req.params?.id || req.body?.loanId,
+      };
+      const result = await loansService.returnBook(payload);
       res.status(200).json({
         ...result,
         data: result,

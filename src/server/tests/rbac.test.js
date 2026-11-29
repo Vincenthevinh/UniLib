@@ -156,7 +156,9 @@ const RBAC_MATRIX = [
   { method: 'PATCH', path: `/api/copies/${copyId}`, body: { shelfLocation: 'S-12' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'DELETE', path: `/api/copies/${copyId}`, unauth: 401, Reader: 403, Librarian: 204, Administrator: 403 },
   // F05 Circulation Loans
+  { method: 'POST', path: '/api/loans', body: { readerId, barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'POST', path: '/api/loans/checkout', body: { readerId, barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
+  { method: 'POST', path: `/api/loans/${loanId}/return`, body: { barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/loans/return', body: { barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: `/api/loans/${loanId}/renew`, unauth: 401, Reader: 200, Librarian: 200, Administrator: 403 },
   { method: 'GET', path: '/api/loans/overdue', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
@@ -181,7 +183,9 @@ const RBAC_MATRIX = [
   { method: 'POST', path: '/api/v1/copies', body: { bookId: titleId, barcode: 'BC-101', shelfLocation: 'S-01' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'PATCH', path: `/api/v1/copies/${copyId}`, body: { shelfLocation: 'S-02' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'DELETE', path: `/api/v1/copies/${copyId}`, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
+  { method: 'POST', path: '/api/v1/loans', body: { readerId, barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'POST', path: '/api/v1/loans/checkout', body: { readerId, barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
+  { method: 'POST', path: `/api/v1/loans/${loanId}/return`, body: { barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/v1/loans/return', body: { barcode: 'UNI-001-01' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: `/api/v1/loans/${loanId}/renew`, unauth: 401, Reader: 200, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/v1/reservations', body: { readerId, bookId: titleId }, unauth: 401, Reader: 201, Librarian: 403, Administrator: 403 },
@@ -312,7 +316,7 @@ describe('NFR-04 / BR-10: Exhaustive RBAC Matrix & Write Route Coverage', () => 
 
     it.each(actors)('%s receives HTTP %i', async (_label, token, expectedStatus) => {
       // Adjust mock state specifically for return vs checkout/reserve where needed
-      if (entry.path.endsWith('/loans/return')) {
+      if (entry.path.endsWith('/loans/return') || entry.path.includes('/return')) {
         tx.bookCopy.findUnique.mockResolvedValue({
           id: copyId,
           titleId,
@@ -322,6 +326,7 @@ describe('NFR-04 / BR-10: Exhaustive RBAC Matrix & Write Route Coverage', () => 
           title: { id: titleId, title: 'Design Patterns', isbn: '9781000009991' },
         });
         tx.loan.findFirst.mockResolvedValue({ id: loanId, readerId, copyId, returnedAt: null });
+        tx.loan.findUnique.mockResolvedValue({ id: loanId, readerId, copyId, returnedAt: null });
       } else {
         tx.bookCopy.findUnique.mockResolvedValue({
           id: copyId,
