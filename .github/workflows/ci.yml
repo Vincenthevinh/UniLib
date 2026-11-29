@@ -41,6 +41,20 @@ jobs:
   server-ci:
     name: server-ci (src/server)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: unilib_test
+          POSTGRES_USER: unilib
+          POSTGRES_PASSWORD: unilib_dev_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U unilib -d unilib_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
 
     steps:
       - name: Checkout repository
@@ -65,7 +79,9 @@ jobs:
 
       - name: Run server test suite
         working-directory: src/server
-        run: npm test
+        env:
+          TEST_DATABASE_URL: postgresql://unilib:unilib_dev_only@127.0.0.1:5432/unilib_test?schema=public
+        run: npm run test:db
 
   client-ci:
     name: client-ci (src/client)

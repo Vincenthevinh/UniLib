@@ -277,3 +277,64 @@ Trước khi tạo Pull Request, thành viên cần:
 **UniLib — University Library Management System**
 
 Team T05
+
+## 7. W2-Q1: Clean-clone demo and isolated database tests
+
+Run with Node.js 22 and Docker PostgreSQL 16. From repository root:
+
+```bash
+docker compose up -d --wait db
+cd src/server
+npm ci
+cp .env.example .env
+npm run db:migrate
+npm run db:seed
+npm run seed:check
+npm start
+```
+
+Copy .env.example to .env before database commands (Windows: Copy-Item .env.example .env).
+The local DB is on 127.0.0.1:55432. Set a local JWT secret of at least 32 characters.
+For a disposable demo DB only, npm run db:reset drops its schema, reapplies
+migrations and seeds. Never run this against production or shared data.
+Seed refuses any nonempty application database and writes fixtures atomically.
+Use DEMO_PASSWORD to override the synthetic local password (default UniLibDemo!2026).
+
+| Demo flow | Starting data |
+| --- | --- |
+| F1 | admin, librarian1, reader6 are active; reader7 is inactive; wrong password is rejected |
+| F2 | Database Systems has 0 Available copies; reader6 can join behind reader4 and reader5 |
+| F3 | UNI-002-02 is Available; UNI-001-01 is Borrowed by reader1; return it to allocate the first FIFO hold to reader4 |
+| F4 | reader4 has a renewable Clean Code loan (UNI-002-01) and a Pending reservation; reader1 has an overdue loan (UNI-003-01) |
+| F5 | admin manages a newly created disposable account; reader7 is the pre-existing inactive control |
+
+Fixture IDs and barcodes from W1 are preserved. Reset between mutating demo flows.
+Expected: 10 users (1 administrator, 2 librarians, 6 active readers and 1 inactive
+reader), 30 titles, 80 copies, 5 active loans (1 overdue), 2 Pending reservations.
+
+For full backend checks without touching the demo database, from repository root:
+
+```bash
+docker compose -f docker-compose.test.yml -p unilib-q1-test up -d --wait
+cd src/server
+npm ci
+npm run lint
+npm run test:db
+npm run test:db
+```
+
+test:db uses local unilib_test on port 55433 (or explicit TEST_DATABASE_URL
+pointing to a local unilib_test/public only). Each run resets and seeds the test
+database, checks demo fixtures and schema/indexes, then runs the entire Jest
+suite including real PostgreSQL integration tests. It fails if DB restore and
+checks take 300 seconds or more, DB is unreachable, or any test fails.
+npm test is the fast mock suite; DB tests require explicit opt-in.
+The test database is disposable and may be empty after the integration tests.
+From repository root, stop it with:
+
+```bash
+docker compose -f docker-compose.test.yml -p unilib-q1-test down
+```
+
+CI uses PostgreSQL 16 and the same test:db command. These checks do not
+constitute browser E2E, performance or acceptance sign-off.
