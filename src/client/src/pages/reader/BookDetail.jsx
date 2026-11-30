@@ -1,8 +1,17 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Table, Badge, Button, Alert, EmptyState } from '../../components';
+import {
+  Table,
+  Badge,
+  Button,
+  Alert,
+  EmptyState,
+  ErrorBanner,
+  SkeletonDetail,
+} from '../../components';
 import ReserveModal from '../../components/ReserveModal';
 import api from '../../api/endpoints';
+import { useDelayedLoading } from '../../hooks';
 
 function getCopyCounts(book) {
   const copies = Array.isArray(book?.copies) ? book.copies : [];
@@ -40,6 +49,7 @@ export default function BookDetail() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
+  const showSkeleton = useDelayedLoading(loading);
 
   const loadBookDetail = useCallback(async () => {
     setLoading(true);
@@ -74,8 +84,8 @@ export default function BookDetail() {
 
   if (loading) {
     return (
-      <section aria-live="polite" aria-busy="true">
-        <p>Loading book details...</p>
+      <section aria-live="polite" aria-busy="true" className="reader-loading-reserve">
+        {showSkeleton && <SkeletonDetail />}
       </section>
     );
   }
@@ -83,12 +93,7 @@ export default function BookDetail() {
   if (errorMsg) {
     return (
       <section>
-        <Alert variant="error" role="alert">
-          <span>{errorMsg}</span>
-          <Button type="button" variant="secondary" onClick={loadBookDetail}>
-            Retry
-          </Button>
-        </Alert>
+        <ErrorBanner message={errorMsg} onRetry={loadBookDetail} />
       </section>
     );
   }
