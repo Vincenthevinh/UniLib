@@ -254,4 +254,85 @@ describeDb('PostgreSQL 16 Dedicated Test DB (unilib_test): F07 & NFR-05 Concurre
     expect(refreshedHold.status).toBe('Ready');
     expect(refreshedHold.heldCopyId).toBe(copy1.id);
   });
+  it('Q2: canonical CRUD persists, duplicate codes match contract and legacy routes share data', async () => {
+    const auth = 'Bearer ' + signToken(librarianUser);
+    const body = { isbn: '9781000099003', title: 'Café Architecture', author: 'Test Author', category: 'CS', publicationYear: 2025 };
+    const created = (await request(app).post('/api/books').set('Authorization', auth).send(body).expect(201)).body;
+    await request(app).post('/api/books').set('Authorization', auth).send(body).expect(409)
+      .expect(r => expect(r.body.error.code).toBe('ISBN_DUPLICATE'));
+    await request(app).patch('/api/books/' + created.id).set('Authorization', auth)
+      .send({ isbn: title1.isbn }).expect(409).expect(r => expect(r.body.error.code).toBe('ISBN_DUPLICATE'));
+    await request(app).put('/api/v1/books/' + created.id).set('Authorization', auth)
+      .send({ title: 'Café Architecture Updated' }).expect(200);
+    expect((await prisma.bookTitle.findUnique({ where: { id: created.id } })).title).toBe('Café Architecture Updated');
+    const found = (await request(app).get('/api/books').query({ q: 'CAFE', category: 'cs' }).expect(200)).body;
+    expect(found.items.map(b => b.id)).toEqual([created.id]);
+    const versioned = (await request(app).get('/api/v1/books').query({ q: 'café' }).expect(200)).body;
+    expect(versioned.data.items.map(b => b.id)).toEqual([created.id]);
+    const copy = (await request(app).post('/api/books/' + created.id + '/copies').set('Authorization', auth)
+      .send({ barcode: 'Q2-001', shelfLocation: 'A-01' }).expect(201)).body;
+    await request(app).post('/api/books/' + title2.id + '/copies').set('Authorization', auth)
+      .send({ barcode: 'Q2-001', shelfLocation: 'A-01' }).expect(409)
+      .expect(r => expect(r.body.error.code).toBe('BARCODE_DUPLICATE'));
+    await request(app).patch('/api/v1/copies/' + copy.id).set('Authorization', auth)
+      .send({ status: 'DAMAGED', shelfLocation: 'A-02' }).expect(200);
+    const detail = (await request(app).get('/api/books/' + created.id).expect(200)).body;
+    expect(detail).toMatchObject({ totalCopies: 1, damagedCopies: 1, availableCopies: 0 });
+    const list = (await request(app).get('/api/v1/copies').query({ bookId: created.id }).expect(200)).body;
+    expect(list.data.items).toHaveLength(1);
+    expect(list.data.items[0]).toMatchObject({ id: copy.id, status: 'DAMAGED', shelfLocation: 'A-02' });
+    await request(app).delete('/api/books/' + created.id).set('Authorization', auth).expect(409);
+    await request(app).delete('/api/copies/' + copy.id).set('Authorization', auth).expect(204);
+    await request(app).delete('/api/books/' + created.id).set('Authorization', auth).expect(200);
+    await request(app).get('/api/books/' + created.id).expect(404);
+    expect((await prisma.bookTitle.findUnique({ where: { id: created.id } })).isActive).toBe(false);
+  });
+
+  it('Q2: literal filters, sorting, pagination and invalid input boundaries', async () => {
+    await prisma.bookCopy.update({ where: { id: copy1.id }, data: { status: 'Lost' } });
+    const filtered = (await request(app).get('/api/books?available=true').expect(200)).body;
+    expect(filtered.items.map(b => b.id)).toEqual([title2.id]);
+    const page = (await request(app).get('/api/books?available=false&sort=year&page=1&pageSize=1').expect(200)).body;
+    expect(page.items[0].id).toBe(title1.id);
+    expect(page.pagination).toMatchObject({ total: 2, totalPages: 2 });
+    const second = (await request(app).get('/api/books?sort=year&page=2&pageSize=1').expect(200)).body;
+    expect(second.items[0].id).toBe(title2.id);
+    const beyond = (await request(app).get('/api/books?page=3&pageSize=1').expect(200)).body;
+    expect(beyond.items).toEqual([]);
+    await request(app).get('/api/books?pageSize=100').expect(200);
+    for (const query of ['page=0', 'page=1.5', 'pageSize=0', 'pageSize=101', 'page=1&page=2', 'q=a&q=b', 'sort=bad', 'available=maybe']) {
+      await request(app).get('/api/books?' + query).expect(400);
+    }
+    const literal = (await request(app).get('/api/books').query({ q: '%' }).expect(200)).body;
+    expect(literal.items).toEqual([]);
+    await request(app).get('/api/books').query({ q: 'x'.repeat(151) }).expect(400);
+    await request(app).get('/api/books').query({ q: 'x'.repeat(150) }).expect(200);
+  });
+
+  it('Q2: BR-09 prevents state mutation/deletion of active or historical copies', async () => {
+    const auth = 'Bearer ' + signToken(librarianUser);
+    await request(app).post('/api/loans/checkout').set('Authorization', auth)
+      .send({ readerId: reader1.id, barcode: copy1.barcode }).expect(201);
+    await request(app).patch('/api/copies/' + copy1.id).set('Authorization', auth).send({ status: 'Lost' })
+      .expect(409).expect(r => expect(r.body.error.code).toBe('COPY_IN_USE'));
+    await request(app).delete('/api/v1/copies/' + copy1.id).set('Authorization', auth).expect(409);
+    await request(app).post('/api/loans/return').set('Authorization', auth).send({ barcode: copy1.barcode }).expect(200);
+    await request(app).delete('/api/copies/' + copy1.id).set('Authorization', auth)
+      .expect(409).expect(r => expect(r.body.error.code).toBe('COPY_HAS_HISTORY'));
+    await request(app).delete('/api/books/' + title1.id).set('Authorization', auth).expect(409);
+    expect(await prisma.bookCopy.count({ where: { id: copy1.id } })).toBe(1);
+  });
+
+  it('Q2: concurrent title deletion versus copy creation never leaves active copy under inactive title', async () => {
+    const auth = 'Bearer ' + signToken(librarianUser);
+    const title = await prisma.bookTitle.create({ data: { isbn: '9781000099010', title: 'Race', author: 'A', category: 'CS', publicationYear: 2024 } });
+    const results = await Promise.all([
+      request(app).delete('/api/books/' + title.id).set('Authorization', auth),
+      request(app).post('/api/books/' + title.id + '/copies').set('Authorization', auth).send({ barcode: 'RACE-Q2', shelfLocation: 'T-01' }),
+    ]);
+    expect([[200, 404], [409, 201]]).toContainEqual(results.map(r => r.status));
+    const stored = await prisma.bookTitle.findUnique({ where: { id: title.id }, include: { copies: true } });
+    expect(stored.isActive).toBe(stored.copies.length === 1);
+  });
+
 });

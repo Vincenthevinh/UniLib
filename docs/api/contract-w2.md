@@ -694,3 +694,8 @@ Frontend sử dụng từ điển mã lỗi này trong `src/client/src/api/busin
 | **Trần Hà Anh Quân** | Tech Lead / Developer phụ trách Catalog, Copy, Reservation | **ĐÃ DUYỆT** | 2026-11-28 |
 | **Nguyễn Thanh Thảo Nguyên** | BA / Frontend Staff & Admin Workflows | **ĐÃ NHẬN & XÁC NHẬN** | Trước cuối D2 (29/11) |
 | **Vũ Thị Ánh** | UI/UX Designer / Frontend Reader Workflows | **ĐÃ NHẬN & XÁC NHẬN** | Trước cuối D2 (29/11) |
+
+
+### W2-Q2 implementation note
+
+Canonical catalog routes now return the documented ISBN_DUPLICATE / BARCODE_DUPLICATE codes. Versioned legacy catalog/copy routes retain their data envelope and use the same persistent services. Search folds case and accents using PostgreSQL unaccent and trigram expression indexes; percent and underscore are literal search characters. BR-09 checks run under title/copy locks. No canonical path or payload change. FE consumer review requested in Q2 handoff.

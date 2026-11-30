@@ -24,6 +24,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   process.env.JWT_SECRET = "unit-test-secret-at-least-32-characters";
   mockPrisma.user.findUnique.mockResolvedValue({ id: userId, role: "Reader", isActive: true });
+  mockPrisma.$queryRawUnsafe.mockResolvedValue([{ id: bookId }]);
   mockPrisma.bookTitle.count.mockResolvedValue(1);
   mockPrisma.bookTitle.findMany.mockResolvedValue([book]);
 });
@@ -72,6 +73,6 @@ describe("F02-F04 catalog contracts", () => {
     const res = await request(app).post("/api/books").set("Authorization", "Bearer " + token("Librarian"))
       .send({ isbn: "978-0132350884", title: "Clean Code", author: "Robert Martin", category: "Software", publicationYear: 2008 })
       .expect(409);
-    expect(res.body.error.code).toBe("DUPLICATE_RESOURCE");
+    expect(res.body.error.code).toBe("ISBN_DUPLICATE");
   });
 });
