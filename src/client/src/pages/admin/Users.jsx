@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api/endpoints.js';
 import '../../styles/staff.css';
+import { formatBusinessError } from '../../api/businessErrors.js';
 
 const ROLES = ['Reader', 'Librarian', 'Administrator'];
 const emptyForm = { username: '', email: '', fullName: '', password: '', role: 'Reader', isActive: true };
-const errorText = (err) => `${err?.code ? `${err.code}: ` : ''}${err?.message || 'Request failed. Try again.'}`;
+const errorText = formatBusinessError;
 
 export default function Users() {
   const [users, setUsers] = useState([]);

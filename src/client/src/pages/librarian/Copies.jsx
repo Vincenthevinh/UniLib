@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api/endpoints.js';
 import '../../styles/staff.css';
+import { formatBusinessError } from '../../api/businessErrors.js';
 const statuses = ['Available', 'Borrowed', 'Reserved', 'Damaged', 'Lost'];
-const errText = (err) => `${err?.code ? `${err.code}: ` : ''}${err?.message || 'Request failed.'}`;
+const errText = formatBusinessError;
 export default function Copies() {
   const [titles, setTitles] = useState([]);
   const [titleId, setTitleId] = useState('');
