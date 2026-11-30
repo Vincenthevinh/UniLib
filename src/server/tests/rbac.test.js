@@ -13,7 +13,7 @@ const holdId = '77777777-7777-4777-8777-777777777777';
 const tx = {
   $queryRawUnsafe: jest.fn().mockResolvedValue([]),
   user: { findUnique: jest.fn() },
-  bookTitle: { findUnique: jest.fn() },
+  bookTitle: { findUnique: jest.fn(), update: jest.fn() },
   bookCopy: {
     findUnique: jest.fn(),
     count: jest.fn(),
@@ -264,8 +264,11 @@ beforeEach(() => {
 
   tx.user.findUnique.mockResolvedValue(usersById[readerId]);
   tx.bookTitle.findUnique.mockResolvedValue(bookObj);
+  tx.bookTitle.update.mockResolvedValue({ ...bookObj, copies: [] });
+  tx.bookCopy.create.mockResolvedValue({ id: copyId, titleId, barcode: "BC-101", status: "Available" });
+  tx.bookCopy.delete.mockResolvedValue({ id: copyId });
   tx.bookCopy.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0).mockResolvedValueOnce(1);
-  tx.bookCopy.update.mockImplementation(async ({ where, data }) => ({ id: where.id, titleId, barcode: 'UNI-001-01', ...data }));
+  tx.bookCopy.update.mockImplementation(async ({ where, data }) => ({ id: where.id, titleId, barcode: 'UNI-001-01', status: 'Available', ...data }));
   tx.loan.count.mockResolvedValue(0);
   tx.loan.create.mockImplementation(async ({ data }) => ({ id: loanId, ...data }));
   tx.loan.update.mockImplementation(async ({ where, data }) => ({ id: where.id, readerId, copyId, dueAt: new Date(Date.now() + 14 * 86400000), ...data }));
@@ -339,6 +342,10 @@ describe('NFR-04 / BR-10: Exhaustive RBAC Matrix & Write Route Coverage', () => 
         tx.loan.findFirst.mockResolvedValue(null);
       }
 
+      if (entry.method === 'DELETE' && /\/books\//.test(entry.path)) {
+        tx.bookCopy.count.mockReset().mockResolvedValue(0);
+        tx.reservation.count.mockReset().mockResolvedValue(0);
+      }
       const req = request(app)[entry.method.toLowerCase()](entry.path);
       if (token) req.set('Authorization', `Bearer ${token}`);
       if (entry.body) req.send(entry.body);

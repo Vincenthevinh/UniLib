@@ -61,6 +61,8 @@ try {
     "reservations_ready_copy_unique", "reservations_active_reader_title_unique",
     "book_titles_title_trgm", "book_titles_author_trgm",
     "book_titles_category_trgm", "book_titles_isbn_trgm",
+    "book_titles_title_folded_trgm", "book_titles_author_folded_trgm",
+    "book_titles_category_folded_trgm", "book_titles_isbn_folded_trgm",
   ];
   for (const name of required) assert.ok(names.has(name), "Missing index " + name);
   console.log(JSON.stringify({ status: "PASS", tables: [...models.keys()], checkedColumns: liveColumns.length, checkedIndexes: required.length }, null, 2));
