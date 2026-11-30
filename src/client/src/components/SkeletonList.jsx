@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Button } from './index';
+import { ErrorBanner } from './feedback/ErrorBanner';
 
 export function SkeletonList({ rows = 4, label = 'Loading content' }) {
   return (
@@ -21,21 +21,5 @@ export function SkeletonList({ rows = 4, label = 'Loading content' }) {
 
 export function NetworkErrorBanner({ message, onRetry, retrying = false }) {
   if (!message) return null;
-  return (
-    <Alert variant="error" role="alert">
-      <div className="network-error-banner">
-        <span>{message}</span>
-        {typeof onRetry === 'function' && (
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={retrying}
-            onClick={onRetry}
-          >
-            {retrying ? 'Retrying...' : 'Retry'}
-          </Button>
-        )}
-      </div>
-    </Alert>
-  );
+  return <ErrorBanner message={message} onRetry={onRetry} retrying={retrying} />;
 }

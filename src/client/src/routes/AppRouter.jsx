@@ -10,10 +10,12 @@ import Login from "../pages/Login";
 import Catalog from "../pages/reader/Catalog";
 import BookDetail from "../pages/reader/BookDetail";
 import Dashboard from "../pages/reader/Dashboard";
+import States from "../pages/dev/States";
 
 export default function AppRouter() {
   return (
     <Routes>
+      {import.meta.env.DEV && <Route path="/dev/states" element={<States />} />}
       <Route path="/" element={<Navigate to="/login" replace />} />
 
       {/* A2: SCR-01 Login */}

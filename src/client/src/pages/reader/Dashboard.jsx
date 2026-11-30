@@ -1,7 +1,17 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Alert, Badge, Button, Table, EmptyState } from '../../components';
+import {
+  Alert,
+  Badge,
+  Button,
+  EmptyState,
+  ErrorBanner,
+  SkeletonStat,
+  SkeletonTable,
+  Table,
+} from '../../components';
 import api from '../../api/endpoints';
+import { useDelayedLoading } from '../../hooks';
 
 function getDaysRemaining(loan) {
   if (typeof loan.daysRemaining === 'number') return loan.daysRemaining;
@@ -51,14 +61,15 @@ export default function Dashboard() {
   const [errorMsg, setErrorMsg] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
   const [busyId, setBusyId] = useState('');
+  const showSkeleton = useDelayedLoading(loading);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setErrorMsg('');
     try {
       const [dashboardRes, reservationsRes] = await Promise.all([
-        api.dashboard.reader().catch(() => null),
-        api.reservations.mine().catch(() => ({ items: [] })),
+      api.dashboard.reader(),
+      api.reservations.mine(),
       ]);
 
       const loanList = Array.isArray(dashboardRes?.loans)
@@ -307,19 +318,23 @@ export default function Dashboard() {
       )}
 
       {errorMsg && (
-        <Alert variant="error" role="alert">
-          <span>{errorMsg}</span>
-          <Button type="button" variant="secondary" onClick={loadDashboard}>
-            Retry
-          </Button>
-        </Alert>
+        <ErrorBanner message={errorMsg} onRetry={loadDashboard} />
       )}
 
       {loading ? (
-        <p aria-live="polite" aria-busy="true">
-          Loading loans and reservations...
-        </p>
-      ) : (
+        <div className="reader-dashboard-loading" aria-busy="true">
+          {showSkeleton ? (
+            <>
+              <div className="reader-loading-stats" aria-label="Loading dashboard statistics">
+                {Array.from({ length: 4 }, (_, index) => <SkeletonStat key={index} />)}
+              </div>
+              <SkeletonTable rows={3} cols={6} />
+            </>
+          ) : (
+            <div className="reader-loading-reserve" />
+          )}
+        </div>
+      ) : errorMsg ? null : (
         <>
           <h2>Active & Historical Loans</h2>
           {loans.length === 0 ? (
