@@ -12,5 +12,6 @@ router.post('/', usersController.create);
 router.get('/:id', usersController.getById);
 router.patch('/:id', usersController.update);
 router.patch('/:id/status', usersController.updateStatus);
+router.patch('/:id/role', usersController.updateRole);
 
 export default router;

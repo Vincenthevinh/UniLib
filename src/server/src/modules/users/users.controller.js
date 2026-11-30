@@ -7,6 +7,9 @@ export const usersController = {
       res.status(200).json({
         items: result.items,
         pagination: result.pagination,
+        total: result.pagination.total,
+        page: result.pagination.page,
+        pageSize: result.pagination.pageSize,
         data: result,
       });
     } catch (err) {
@@ -53,6 +56,18 @@ export const usersController = {
   async updateStatus(req, res, next) {
     try {
       const result = await usersService.updateStatus(req.params.id, req.body);
+      res.status(200).json({
+        data: result,
+        user: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async updateRole(req, res, next) {
+    try {
+      const result = await usersService.updateRole(req.params.id, req.body);
       res.status(200).json({
         data: result,
         user: result,

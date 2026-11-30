@@ -140,6 +140,7 @@ const RBAC_MATRIX = [
   { method: 'GET', path: `/api/users/${readerId}`, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'PATCH', path: `/api/users/${readerId}`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'PATCH', path: `/api/users/${readerId}/status`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'PATCH', path: `/api/users/${readerId}/role`, body: { role: 'Librarian' }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   // F02/F03 Books & Copies (Librarian only for writes)
   {
     method: 'POST',
@@ -173,10 +174,17 @@ const RBAC_MATRIX = [
   { method: 'GET', path: '/api/dashboard/reader', unauth: 401, Reader: 200, Librarian: 403, Administrator: 403 },
   { method: 'GET', path: '/api/dashboard/librarian', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'GET', path: '/api/dashboard/overdue', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
-  // Versioned /api/v1/* routes (ensure every v1 write route is also protected)
+  // Versioned /api/v1/* routes (ensure every v1 route is also protected)
+  { method: 'GET', path: '/api/v1/auth/me', unauth: 401, Reader: 200, Librarian: 200, Administrator: 200 },
+  { method: 'GET', path: '/api/v1/users', unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'GET', path: `/api/v1/users/${readerId}`, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'POST', path: '/api/v1/users', body: { username: 'newuser2', email: 'newuser2@unilib.edu.vn', fullName: 'New User 2', password: 'Password123!', role: 'Reader' }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 201 },
   { method: 'PATCH', path: `/api/v1/users/${readerId}`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'PATCH', path: `/api/v1/users/${readerId}/status`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'PATCH', path: `/api/v1/users/${readerId}/role`, body: { role: 'Librarian' }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'GET', path: '/api/v1/dashboard/reader', unauth: 401, Reader: 200, Librarian: 403, Administrator: 403 },
+  { method: 'GET', path: '/api/v1/dashboard/librarian', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
+  { method: 'GET', path: '/api/v1/dashboard/overdue', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/v1/books', body: { isbn: '9781000009991', title: 'Design Patterns', author: 'GoF' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'PUT', path: `/api/v1/books/${titleId}`, body: { title: 'Updated' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'DELETE', path: `/api/v1/books/${titleId}`, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
