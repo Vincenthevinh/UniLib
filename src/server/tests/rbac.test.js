@@ -346,6 +346,13 @@ describe('NFR-04 / BR-10: Exhaustive RBAC Matrix & Write Route Coverage', () => 
         tx.bookCopy.count.mockReset().mockResolvedValue(0);
         tx.reservation.count.mockReset().mockResolvedValue(0);
       }
+      if (entry.path.endsWith('/pickup')) {
+        const hold = { id: holdId, readerId, titleId, heldCopyId: copyId, status: 'Ready', expiresAt: new Date(Date.now() + 3600000) };
+        mockPrisma.reservation.findUnique.mockResolvedValue(hold);
+        tx.reservation.findFirst.mockResolvedValue(hold);
+        tx.reservation.findUnique.mockResolvedValue(hold);
+        tx.bookCopy.findUnique.mockResolvedValue({ id: copyId, titleId, barcode: 'UNI-001-01', status: 'Reserved', title: { id: titleId } });
+      }
       const req = request(app)[entry.method.toLowerCase()](entry.path);
       if (token) req.set('Authorization', `Bearer ${token}`);
       if (entry.body) req.send(entry.body);
