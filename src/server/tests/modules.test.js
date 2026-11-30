@@ -101,7 +101,9 @@ beforeEach(() => {
       },
     },
   ]);
-  mockPrisma.reservation.findMany.mockResolvedValue([]);
+  mockPrisma.reservation.findMany.mockImplementation(async ({ where }) => where.readerId === readerId
+    ? [{ id: 'hold-real', readerId, titleId: 'book-real', status: 'Ready', title: { title: 'Clean Code' }, expiresAt: new Date(Date.now() + 3600000) }]
+    : []);
 });
 
 describe('UniLib API Modules Skeletons', () => {

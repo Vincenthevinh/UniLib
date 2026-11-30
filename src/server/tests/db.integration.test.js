@@ -335,4 +335,87 @@ describeDb('PostgreSQL 16 Dedicated Test DB (unilib_test): F07 & NFR-05 Concurre
     expect(stored.isActive).toBe(stored.copies.length === 1);
   });
 
+  it('Q3: real FIFO, owner-only cancel, identity from token and legacy pickup', async () => {
+    const librarianAuth = 'Bearer ' + signToken(librarianUser);
+    const a2 = 'Bearer ' + signToken(reader2);
+    const a3 = 'Bearer ' + signToken(reader3);
+    await request(app).post('/api/loans/checkout').set('Authorization', librarianAuth)
+      .send({ readerId: reader1.id, barcode: copy1.barcode }).expect(201);
+    const first = (await request(app).post('/api/v1/reservations').set('Authorization', a2)
+      .send({ readerId: reader1.id, bookId: title1.id }).expect(201)).body.data;
+    expect(first).toMatchObject({ readerId: reader2.id, queuePosition: 1, status: 'PENDING' });
+    const second = (await request(app).post('/api/reservations').set('Authorization', a3)
+      .send({ titleId: title1.id, readerId: reader1.id }).expect(201)).body;
+    expect(second).toMatchObject({ reservation: { readerId: reader3.id }, queuePosition: 2 });
+    const queue = (await request(app).get('/api/reservations/queue').set('Authorization', librarianAuth).expect(200)).body.items;
+    expect(queue.map(h => h.queuePosition)).toEqual([1, 2]);
+    const mine = (await request(app).get('/api/v1/reservations').query({ readerId: reader3.id }).set('Authorization', a2).expect(200)).body.data.items;
+    expect(mine.map(h => h.readerId)).toEqual([reader2.id]);
+    await request(app).delete('/api/v1/reservations/' + first.id).set('Authorization', a3).expect(403);
+    await request(app).post('/api/loans/return').set('Authorization', librarianAuth).send({ barcode: copy1.barcode }).expect(200);
+    const ready = await prisma.reservation.findUnique({ where: { id: first.id } });
+    expect(ready.status).toBe('Ready');
+    expect(ready.expiresAt - ready.readyAt).toBe(72 * 3600000);
+    await request(app).delete('/api/v1/reservations/' + first.id).set('Authorization', a2).expect(200);
+    const next = await prisma.reservation.findUnique({ where: { id: second.reservation.id } });
+    expect(next).toMatchObject({ status: 'Ready', heldCopyId: copy1.id });
+    await request(app).post('/api/loans/checkout').set('Authorization', librarianAuth)
+      .send({ readerId: reader2.id, barcode: copy1.barcode }).expect(409);
+    await request(app).post('/api/v1/reservations/' + next.id + '/pickup').set('Authorization', librarianAuth).expect(200);
+    expect((await prisma.reservation.findUnique({ where: { id: next.id } })).status).toBe('Fulfilled');
+    expect((await prisma.bookCopy.findUnique({ where: { id: copy1.id } })).status).toBe('Borrowed');
+    expect(await prisma.loan.count({ where: { copyId: copy1.id, readerId: reader3.id, returnedAt: null } })).toBe(1);
+    await request(app).post('/api/v1/reservations/' + next.id + '/pickup').set('Authorization', librarianAuth).expect(409);
+  });
+
+  it('Q3: concurrent duplicate and active reservation limit are serialized', async () => {
+    const auth = 'Bearer ' + signToken(reader2);
+    const third = await prisma.bookTitle.create({ data: { isbn: '9781000099012', title: 'Third', author: 'A', category: 'CS', publicationYear: 2024 } });
+    await prisma.bookCopy.updateMany({ data: { status: 'Borrowed' } });
+    await prisma.bookCopy.create({ data: { titleId: third.id, barcode: 'Q3-THIRD', shelfLocation: 'T-03', status: 'Borrowed' } });
+    const place = titleId => request(app).post('/api/reservations').set('Authorization', auth).send({ titleId });
+    const duplicate = await Promise.all([place(title1.id), place(title1.id)]);
+    expect(duplicate.map(r => r.status).sort()).toEqual([201, 422]);
+    expect(duplicate.find(r => r.status === 422).body.error.code).toBe('RESERVATION_DUPLICATE');
+    const last = await Promise.all([place(title2.id), place(third.id)]);
+    expect(last.map(r => r.status).sort()).toEqual([201, 422]);
+    expect(last.find(r => r.status === 422).body.error.code).toBe('RESERVATION_LIMIT');
+    expect(await prisma.reservation.count({ where: { readerId: reader2.id, status: 'Pending' } })).toBe(2);
+  });
+
+  it('Q3: expiry boundary and idempotent reallocation skip ineligible head', async () => {
+    const { sweepExpiredHolds } = await import('../services/reservations.js');
+    const { loansService } = await import('../src/modules/loans/loans.service.js');
+    const deadline = new Date('2026-11-30T12:00:00Z');
+    await prisma.bookCopy.update({ where: { id: copy1.id }, data: { status: 'Reserved' } });
+    const current = await prisma.reservation.create({ data: { readerId: reader1.id, titleId: title1.id, heldCopyId: copy1.id,
+      status: 'Ready', readyAt: new Date(deadline - 72 * 3600000), expiresAt: deadline, createdAt: new Date(deadline - 80 * 3600000) } });
+    const head = await prisma.reservation.create({ data: { readerId: reader2.id, titleId: title1.id, status: 'Pending', createdAt: new Date(deadline - 70 * 3600000) } });
+    const next = await prisma.reservation.create({ data: { readerId: reader3.id, titleId: title1.id, status: 'Pending', createdAt: new Date(deadline - 69 * 3600000) } });
+    await prisma.user.update({ where: { id: reader2.id }, data: { isActive: false } });
+    expect((await sweepExpiredHolds(new Date(deadline - 1))).expired).toBe(0);
+    await expect(loansService.checkout({ readerId: reader1.id, copyId: copy1.id }, deadline)).rejects.toMatchObject({ code: 'HOLD_NOT_ELIGIBLE' });
+    expect((await sweepExpiredHolds(deadline)).expired).toBe(1);
+    expect((await prisma.reservation.findUnique({ where: { id: current.id } })).status).toBe('Expired');
+    expect((await prisma.reservation.findUnique({ where: { id: head.id } })).status).toBe('Pending');
+    const assigned = await prisma.reservation.findUnique({ where: { id: next.id } });
+    expect(assigned).toMatchObject({ status: 'Ready', heldCopyId: copy1.id });
+    expect(assigned.expiresAt - deadline).toBe(72 * 3600000);
+    expect((await sweepExpiredHolds(deadline)).expired).toBe(0);
+    await loansService.checkout({ readerId: reader3.id, copyId: copy1.id }, new Date(assigned.expiresAt - 1));
+    expect((await prisma.reservation.findUnique({ where: { id: next.id } })).status).toBe('Fulfilled');
+  });
+
+  it('Q3: cancellation of the only Ready hold releases the physical copy', async () => {
+    const now = new Date();
+    await prisma.bookCopy.update({ where: { id: copy1.id }, data: { status: 'Reserved' } });
+    const ready = await prisma.reservation.create({ data: { readerId: reader2.id, titleId: title1.id, heldCopyId: copy1.id,
+      status: 'Ready', readyAt: now, expiresAt: new Date(now.getTime() + 72 * 3600000) } });
+    const auth = 'Bearer ' + signToken(reader2);
+    await request(app).delete('/api/reservations/' + ready.id).set('Authorization', auth).expect(200);
+    await request(app).delete('/api/reservations/' + ready.id).set('Authorization', auth).expect(409);
+    expect((await prisma.bookCopy.findUnique({ where: { id: copy1.id } })).status).toBe('Available');
+    expect((await prisma.reservation.findUnique({ where: { id: ready.id } })).status).toBe('Cancelled');
+  });
+
 });
