@@ -34,8 +34,9 @@ export const usersService = {
       where.isActive = String(query.isActive) === 'true';
     }
 
-    if (query.q && typeof query.q === 'string' && query.q.trim()) {
-      const search = query.q.trim();
+    const rawSearch = query.search || query.q;
+    if (rawSearch && typeof rawSearch === 'string' && rawSearch.trim()) {
+      const search = rawSearch.trim();
       where.OR = [
         { username: { contains: search, mode: 'insensitive' } },
         { email: { contains: search, mode: 'insensitive' } },
@@ -266,6 +267,16 @@ export const usersService = {
    */
   async updateStatus(id, { status, isActive }) {
     return this.updateUser(id, { status, isActive });
+  },
+
+  /**
+   * Update role endpoint helper (Admin only)
+   */
+  async updateRole(id, { role }) {
+    if (!role) {
+      throw new AppError('Role is required', 400, 'VALIDATION_ERROR');
+    }
+    return this.updateUser(id, { role });
   },
 };
 
