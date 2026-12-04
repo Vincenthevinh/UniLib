@@ -36,7 +36,8 @@ export async function authenticate(req, res, next) {
       throw new HttpError(401, 'UNAUTHENTICATED', 'Invalid or expired token');
     }
 
-    if (!payload.sub || typeof payload.sub !== 'string') {
+    if (typeof payload.sub !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.sub) ||
+        typeof payload.role !== 'string' || !['reader', 'librarian', 'administrator'].includes(payload.role.toLowerCase())) {
       throw new HttpError(401, 'UNAUTHENTICATED', 'Invalid token claims');
     }
 

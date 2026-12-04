@@ -418,4 +418,29 @@ describeDb('PostgreSQL 16 Dedicated Test DB (unilib_test): F07 & NFR-05 Concurre
     expect((await prisma.reservation.findUnique({ where: { id: ready.id } })).status).toBe('Cancelled');
   });
 
+  it('Q4: validates admin DTOs without mutating records and persists a valid email/status update', async () => {
+    const auth = 'Bearer ' + signToken(adminUser);
+    const endpoint = '/api/users/' + reader1.id;
+    for (const data of [{ isActive: 'false' }, { fullName: 'x'.repeat(161) }, { fullName: '' }, { email: 'bad@' }]) {
+      await request(app).patch(endpoint).set('Authorization', auth).send(data).expect(400)
+        .expect(r => expect(r.body.error.code).toBe('VALIDATION_ERROR'));
+    }
+    const original = await prisma.user.findUnique({ where: { id: reader1.id } });
+    expect(original.isActive).toBe(true);
+    expect(original.email).toBe(reader1.email);
+    for (const query of ['page=0','pageSize=101','page=1.5','page=1&page=2','role=Unknown','isActive=no','search=a&search=b']) {
+      await request(app).get('/api/users?' + query).set('Authorization', auth).expect(400);
+    }
+    const updated = await request(app).patch(endpoint).set('Authorization', auth)
+      .send({ email: 'UPDATED@example.test', isActive: false }).expect(200);
+    expect(updated.body.user).toMatchObject({ email: 'updated@example.test', isActive: false });
+    expect(JSON.stringify(updated.body)).not.toContain('passwordHash');
+    const stored = await prisma.user.findUnique({ where: { id: reader1.id } });
+    expect(stored.email).toBe('updated@example.test');
+    expect(stored.isActive).toBe(false);
+    await request(app).get('/api/auth/me').set('Authorization', 'Bearer ' + signToken(reader1)).expect(401);
+    await request(app).patch(endpoint).set('Authorization', auth).send({ email: reader2.email }).expect(409);
+    expect((await prisma.user.findUnique({ where: { id: reader1.id } })).email).toBe('updated@example.test');
+  });
+
 });

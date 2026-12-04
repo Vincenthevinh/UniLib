@@ -14,8 +14,9 @@ export const authService = {
    * - Password hashes are NEVER returned in response or logged
    */
   async login({ username, email, identifier, password }) {
-    const loginIdentifier = (username || email || identifier || '').trim();
-    if (!loginIdentifier || !password) {
+    const rawIdentifier = username || email || identifier || '';
+    const loginIdentifier = typeof rawIdentifier === 'string' ? rawIdentifier.trim() : '';
+    if (!loginIdentifier || loginIdentifier.length > 255 || typeof password !== 'string' || !password || Buffer.byteLength(password, 'utf8') > 72) {
       throw new AppError('Email/username and password are required', 400, 'VALIDATION_ERROR');
     }
 
