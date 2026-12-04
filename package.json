@@ -8,6 +8,7 @@
     "dev:server": "npm --prefix src/server run dev",
     "dev:client": "npm --prefix src/client run dev",
     "test:server": "npm --prefix src/server test",
+    "test:integration": "npm --prefix src/server run test:integration",
     "test:client": "npm --prefix src/client test",
     "test": "npm --prefix src/server test && npm --prefix src/client test",
     "lint:server": "npm --prefix src/server run lint",
