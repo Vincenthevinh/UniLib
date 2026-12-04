@@ -11,30 +11,59 @@ function normalizeRole(role) {
   return match || null;
 }
 
+function invalid(message) {
+  throw new AppError(message, 400, 'VALIDATION_ERROR');
+}
+
+function positiveInteger(value, fallback, maximum, name) {
+  if (value === undefined) return fallback;
+  if (typeof value !== 'string' || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) ||
+      Number(value) < 1 || Number(value) > maximum) invalid(name + ' is out of range');
+  return Number(value);
+}
+
+function validateEmail(email) {
+  if (typeof email !== 'string' || email.trim().length > 255 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) invalid('A valid email address is required');
+  return email.trim().toLowerCase();
+}
+
+function validateName(fullName) {
+  if (typeof fullName !== 'string' || !fullName.trim() || fullName.trim().length > 160) invalid('Full name is required (max 160 characters)');
+  return fullName.trim();
+}
+
+function validatePassword(password) {
+  if (typeof password !== 'string' || password.length < 6 || Buffer.byteLength(password, 'utf8') > 72) {
+    invalid('Password must be at least 6 characters and at most 72 UTF-8 bytes');
+  }
+}
+
 export const usersService = {
   /**
    * List users with pagination and search filtering.
    * Access restricted to Administrator role.
    */
   async listUsers(query = {}) {
-    const page = Math.max(1, parseInt(query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(query.limit || query.pageSize, 10) || 10));
+    const page = positiveInteger(query.page, 1, 1000000, 'page');
+    const limit = positiveInteger(query.pageSize ?? query.limit, 10, 100, 'pageSize');
     const skip = (page - 1) * limit;
 
     const where = {};
 
-    if (query.role) {
+    if (query.role !== undefined && query.role !== '') {
       const normalized = normalizeRole(query.role);
-      if (normalized) {
-        where.role = normalized;
-      }
+      if (!normalized) invalid('Invalid role filter');
+      where.role = normalized;
     }
 
     if (query.isActive !== undefined && query.isActive !== '') {
-      where.isActive = String(query.isActive) === 'true';
+      if (!['true', 'false'].includes(query.isActive)) invalid('isActive must be true or false');
+      where.isActive = query.isActive === 'true';
     }
 
-    const rawSearch = query.search || query.q;
+    const rawSearch = query.search ?? query.q;
+    if (rawSearch !== undefined && (typeof rawSearch !== 'string' || rawSearch.length > 255)) invalid('Invalid search filter');
     if (rawSearch && typeof rawSearch === 'string' && rawSearch.trim()) {
       const search = rawSearch.trim();
       where.OR = [
@@ -50,7 +79,7 @@ export const usersService = {
         where,
         skip,
         take: limit,
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
         select: {
           id: true,
           username: true,
@@ -93,17 +122,10 @@ export const usersService = {
       throw new AppError('Username must be between 3 and 80 characters', 400, 'VALIDATION_ERROR');
     }
 
-    if (!email || typeof email !== 'string' || !email.includes('@') || email.trim().length > 255) {
-      throw new AppError('A valid email address is required', 400, 'VALIDATION_ERROR');
-    }
-
-    if (!fullName || typeof fullName !== 'string' || !fullName.trim()) {
-      throw new AppError('Full name is required', 400, 'VALIDATION_ERROR');
-    }
-
-    if (!password || typeof password !== 'string' || password.length < 6) {
-      throw new AppError('Password must be at least 6 characters long', 400, 'VALIDATION_ERROR');
-    }
+    const normalizedEmail = validateEmail(email);
+    const normalizedName = validateName(fullName);
+    validatePassword(password);
+    if (isActive !== undefined && typeof isActive !== 'boolean') invalid('isActive must be boolean');
 
     const normalizedRole = normalizeRole(role);
     if (!normalizedRole) {
@@ -119,7 +141,7 @@ export const usersService = {
       where: {
         OR: [
           { username: username.trim() },
-          { email: email.trim().toLowerCase() },
+          { email: normalizedEmail },
         ],
       },
     });
@@ -138,11 +160,11 @@ export const usersService = {
     const newUser = await prisma.user.create({
       data: {
         username: username.trim(),
-        email: email.trim().toLowerCase(),
-        fullName: fullName.trim(),
+        email: normalizedEmail,
+        fullName: normalizedName,
         passwordHash,
         role: normalizedRole,
-        isActive: isActive !== undefined ? Boolean(isActive) : true,
+        isActive: isActive ?? true,
       },
       select: {
         id: true,
@@ -221,7 +243,8 @@ export const usersService = {
     }
 
     if (data.isActive !== undefined) {
-      updateData.isActive = Boolean(data.isActive);
+      if (typeof data.isActive !== 'boolean') invalid('isActive must be boolean');
+      updateData.isActive = data.isActive;
     } else if (data.status !== undefined) {
       if (!['ACTIVE', 'INACTIVE'].includes(String(data.status).toUpperCase())) {
         throw new AppError("Status must be either 'ACTIVE' or 'INACTIVE'", 400, 'VALIDATION_ERROR');
@@ -229,14 +252,10 @@ export const usersService = {
       updateData.isActive = String(data.status).toUpperCase() === 'ACTIVE';
     }
 
-    if (data.fullName && typeof data.fullName === 'string' && data.fullName.trim()) {
-      updateData.fullName = data.fullName.trim();
-    }
-
-    if (data.password && typeof data.password === 'string') {
-      if (data.password.length < 6) {
-        throw new AppError('Password must be at least 6 characters long', 400, 'VALIDATION_ERROR');
-      }
+    if (data.fullName !== undefined) updateData.fullName = validateName(data.fullName);
+    if (data.email !== undefined) updateData.email = validateEmail(data.email);
+    if (data.password !== undefined) {
+      validatePassword(data.password);
       updateData.passwordHash = await bcrypt.hash(data.password, 10);
     }
 
