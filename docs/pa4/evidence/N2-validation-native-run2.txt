@@ -1,0 +1,330 @@
+TAP version 13
+# Subtest: N2 title validation matches current backend
+    # Subtest: trims input, keeps ISBN string, converts year and nullable publisher
+    ok 1 - trims input, keeps ISBN string, converts year and nullable publisher
+      ---
+      duration_ms: 1.538574
+      type: 'test'
+      ...
+    # Subtest: rejects whitespace-only isbn
+    ok 2 - rejects whitespace-only isbn
+      ---
+      duration_ms: 0.251929
+      type: 'test'
+      ...
+    # Subtest: rejects whitespace-only title
+    ok 3 - rejects whitespace-only title
+      ---
+      duration_ms: 0.19316
+      type: 'test'
+      ...
+    # Subtest: rejects whitespace-only author
+    ok 4 - rejects whitespace-only author
+      ---
+      duration_ms: 0.159059
+      type: 'test'
+      ...
+    # Subtest: rejects whitespace-only category
+    ok 5 - rejects whitespace-only category
+      ---
+      duration_ms: 0.19277
+      type: 'test'
+      ...
+    # Subtest: accepts isbn at 32
+    ok 6 - accepts isbn at 32
+      ---
+      duration_ms: 0.17914
+      type: 'test'
+      ...
+    # Subtest: rejects isbn at 33
+    ok 7 - rejects isbn at 33
+      ---
+      duration_ms: 0.273681
+      type: 'test'
+      ...
+    # Subtest: accepts title at 300
+    ok 8 - accepts title at 300
+      ---
+      duration_ms: 0.230316
+      type: 'test'
+      ...
+    # Subtest: rejects title at 301
+    ok 9 - rejects title at 301
+      ---
+      duration_ms: 0.3987
+      type: 'test'
+      ...
+    # Subtest: accepts author at 300
+    ok 10 - accepts author at 300
+      ---
+      duration_ms: 1.367417
+      type: 'test'
+      ...
+    # Subtest: rejects author at 301
+    ok 11 - rejects author at 301
+      ---
+      duration_ms: 0.082654
+      type: 'test'
+      ...
+    # Subtest: accepts category at 100
+    ok 12 - accepts category at 100
+      ---
+      duration_ms: 0.049324
+      type: 'test'
+      ...
+    # Subtest: rejects category at 101
+    ok 13 - rejects category at 101
+      ---
+      duration_ms: 0.038047
+      type: 'test'
+      ...
+    # Subtest: accepts publisher at 160
+    ok 14 - accepts publisher at 160
+      ---
+      duration_ms: 0.037797
+      type: 'test'
+      ...
+    # Subtest: rejects publisher at 161
+    ok 15 - rejects publisher at 161
+      ---
+      duration_ms: 0.043085
+      type: 'test'
+      ...
+    # Subtest: accepts year 1
+    ok 16 - accepts year 1
+      ---
+      duration_ms: 0.105779
+      type: 'test'
+      ...
+    # Subtest: accepts year 2100
+    ok 17 - accepts year 2100
+      ---
+      duration_ms: 0.044938
+      type: 'test'
+      ...
+    # Subtest: accepts year 2026
+    ok 18 - accepts year 2026
+      ---
+      duration_ms: 0.033591
+      type: 'test'
+      ...
+    # Subtest: rejects year 0
+    ok 19 - rejects year 0
+      ---
+      duration_ms: 0.061643
+      type: 'test'
+      ...
+    # Subtest: rejects year 2101
+    ok 20 - rejects year 2101
+      ---
+      duration_ms: 0.033801
+      type: 'test'
+      ...
+    # Subtest: rejects year 2024.5
+    ok 21 - rejects year 2024.5
+      ---
+      duration_ms: 0.0399
+      type: 'test'
+      ...
+    # Subtest: rejects year ""
+    ok 22 - rejects year ""
+      ---
+      duration_ms: 0.03328
+      type: 'test'
+      ...
+    # Subtest: rejects year "abc"
+    ok 23 - rejects year "abc"
+      ---
+      duration_ms: 0.06009
+      type: 'test'
+      ...
+    # Subtest: rejects year "1e3"
+    ok 24 - rejects year "1e3"
+      ---
+      duration_ms: 0.038207
+      type: 'test'
+      ...
+    # Subtest: rejects year "0x10"
+    ok 25 - rejects year "0x10"
+      ---
+      duration_ms: 0.030416
+      type: 'test'
+      ...
+    # Subtest: rejects year " 2024 "
+    ok 26 - rejects year " 2024 "
+      ---
+      duration_ms: 0.029855
+      type: 'test'
+      ...
+    # Subtest: rejects year "2024.0"
+    ok 27 - rejects year "2024.0"
+      ---
+      duration_ms: 0.030596
+      type: 'test'
+      ...
+    # Subtest: rejects year null
+    ok 28 - rejects year null
+      ---
+      duration_ms: 0.03373
+      type: 'test'
+      ...
+    # Subtest: rejects year true
+    ok 29 - rejects year true
+      ---
+      duration_ms: 0.036284
+      type: 'test'
+      ...
+    1..29
+ok 1 - N2 title validation matches current backend
+  ---
+  duration_ms: 7.527732
+  type: 'suite'
+  ...
+# Subtest: N2 copy validation and error mapping
+    # Subtest: rejects non-string condition notes
+    ok 1 - rejects non-string condition notes
+      ---
+      duration_ms: 0.374664
+      type: 'test'
+      ...
+    # Subtest: rejects non-string publisher
+    ok 2 - rejects non-string publisher
+      ---
+      duration_ms: 0.085068
+      type: 'test'
+      ...
+    # Subtest: creates a copy without sending status
+    ok 3 - creates a copy without sending status
+      ---
+      duration_ms: 0.776909
+      type: 'test'
+      ...
+    # Subtest: accepts barcode at 80
+    ok 4 - accepts barcode at 80
+      ---
+      duration_ms: 0.078158
+      type: 'test'
+      ...
+    # Subtest: rejects barcode at 81
+    ok 5 - rejects barcode at 81
+      ---
+      duration_ms: 0.064377
+      type: 'test'
+      ...
+    # Subtest: rejects missing barcode
+    ok 6 - rejects missing barcode
+      ---
+      duration_ms: 0.053691
+      type: 'test'
+      ...
+    # Subtest: accepts shelfLocation at 100
+    ok 7 - accepts shelfLocation at 100
+      ---
+      duration_ms: 0.035813
+      type: 'test'
+      ...
+    # Subtest: rejects shelfLocation at 101
+    ok 8 - rejects shelfLocation at 101
+      ---
+      duration_ms: 0.036235
+      type: 'test'
+      ...
+    # Subtest: rejects missing shelfLocation
+    ok 9 - rejects missing shelfLocation
+      ---
+      duration_ms: 0.029895
+      type: 'test'
+      ...
+    # Subtest: edits metadata without sending barcode or unchanged circulation status
+    ok 10 - edits metadata without sending barcode or unchanged circulation status
+      ---
+      duration_ms: 0.069915
+      type: 'test'
+      ...
+    # Subtest: allows direct status Available
+    ok 11 - allows direct status Available
+      ---
+      duration_ms: 0.08667
+      type: 'test'
+      ...
+    # Subtest: allows direct status Damaged
+    ok 12 - allows direct status Damaged
+      ---
+      duration_ms: 0.040671
+      type: 'test'
+      ...
+    # Subtest: allows direct status Lost
+    ok 13 - allows direct status Lost
+      ---
+      duration_ms: 1.171523
+      type: 'test'
+      ...
+    # Subtest: rejects setting Borrowed directly
+    ok 14 - rejects setting Borrowed directly
+      ---
+      duration_ms: 0.116425
+      type: 'test'
+      ...
+    # Subtest: blocks changing Borrowed directly
+    ok 15 - blocks changing Borrowed directly
+      ---
+      duration_ms: 0.069024
+      type: 'test'
+      ...
+    # Subtest: identifies Borrowed as circulating
+    ok 16 - identifies Borrowed as circulating
+      ---
+      duration_ms: 0.077417
+      type: 'test'
+      ...
+    # Subtest: rejects setting Reserved directly
+    ok 17 - rejects setting Reserved directly
+      ---
+      duration_ms: 0.03959
+      type: 'test'
+      ...
+    # Subtest: blocks changing Reserved directly
+    ok 18 - blocks changing Reserved directly
+      ---
+      duration_ms: 0.032659
+      type: 'test'
+      ...
+    # Subtest: identifies Reserved as circulating
+    ok 19 - identifies Reserved as circulating
+      ---
+      duration_ms: 0.593233
+      type: 'test'
+      ...
+    # Subtest: maps ISBN duplicate codes to the ISBN field
+    ok 20 - maps ISBN duplicate codes to the ISBN field
+      ---
+      duration_ms: 0.228474
+      type: 'test'
+      ...
+    # Subtest: maps barcode duplicate codes to the barcode field
+    ok 21 - maps barcode duplicate codes to the barcode field
+      ---
+      duration_ms: 0.106741
+      type: 'test'
+      ...
+    # Subtest: preserves BR-09 and status feedback
+    ok 22 - preserves BR-09 and status feedback
+      ---
+      duration_ms: 0.182074
+      type: 'test'
+      ...
+    1..22
+ok 2 - N2 copy validation and error mapping
+  ---
+  duration_ms: 4.72001
+  type: 'suite'
+  ...
+1..2
+# tests 51
+# suites 2
+# pass 51
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.825809
