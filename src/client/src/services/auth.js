@@ -4,7 +4,7 @@ export const auth = Object.freeze({
     const result = await client.post('auth/login', {
       username: credentials.username || credentials.email,
       password: credentials.password,
-    }, { auth: false });
+    }, { auth: false, redirectOnAuthError: false });
     if (result?.token) setToken(result.token);
     return result;
   },
