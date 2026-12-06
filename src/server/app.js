@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 
 import env from './config/env.js';
+import { parseCorsOrigins, validateProductionConfig } from './config/security.js';
+import { requireJsonBody, requireObjectBody } from './src/middlewares/requestBody.js';
 import {
   requestId,
   errorHandler,
@@ -26,32 +28,34 @@ import { booksRouter } from './routes/books.js';
 import { copiesRouter } from './routes/copies.js';
 import { reservationsRouter } from './routes/reservations.js';
 
+validateProductionConfig(env);
+const allowedOrigins = parseCorsOrigins(env.CORS_ORIGIN);
 export const app = express();
 
 // Security middlewares
 app.disable('x-powered-by');
 app.use(helmet());
+app.use(requestId);
 
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: allowedOrigins,
+    exposedHeaders: ['X-Request-Id'],
     credentials: true,
     optionsSuccessStatus: 204,
   })
 );
 
 // Request parsing
+app.use(requireJsonBody);
 app.use(express.json({ limit: '50kb' }));
-app.use(express.urlencoded({ extended: true }));
-
-// Request tracking
-app.use(requestId);
+app.use(requireObjectBody);
 
 // HTTP Logging (suppressed in test environment)
 if (env.NODE_ENV !== 'test') {
   app.use(
     morgan(
-      ':method :url :status :res[content-length] - :response-time ms [req-id: :req[x-request-id]]'
+      ':method :url :status :res[content-length] - :response-time ms [req-id: :res[x-request-id]]'
     )
   );
 }

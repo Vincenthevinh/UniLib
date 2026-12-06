@@ -1,0 +1,5 @@
+.n3-desk .staff-panel { margin-bottom: var(--space-4, 16px); }
+.n3-reader, .n3-hold { padding: var(--space-3, 12px); border: 1px solid currentColor; border-radius: 6px; margin-top: 12px; }
+.n3-error { color: var(--color-danger, #a51d25); border: 1px solid currentColor; padding: 12px; border-radius: 6px; }
+.n3-desk textarea { min-height: 70px; resize: vertical; }
+.n3-desk button:disabled { cursor: not-allowed; opacity: .6; }
