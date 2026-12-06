@@ -1,0 +1,11 @@
+src/client/src/pages/librarian/Borrow.jsx: PASS syntax
+src/client/src/pages/librarian/CirculationBorrow.jsx: PASS syntax
+src/client/src/pages/librarian/CirculationDesk.test.jsx: PASS syntax
+src/client/src/pages/librarian/CirculationReturn.jsx: PASS syntax
+src/client/src/pages/librarian/Return.jsx: PASS syntax
+src/client/src/pages/librarian/n3Rules.js: PASS syntax
+src/client/src/pages/librarian/n3Rules.test.js: PASS syntax
+src/client/src/pages/librarian/useDeskAction.js: PASS syntax
+src/client/src/routes/AppRouter.jsx: PASS syntax
+src/client/src/services/circulationDesk.js: PASS syntax
+10 source files, 0 parser diagnostics. Syntax only; not Vite build or Vitest.

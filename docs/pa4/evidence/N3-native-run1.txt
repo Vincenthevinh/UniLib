@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: valid UUID 11111111-1111-4111-8111-111111111111
+ok 1 - valid UUID 11111111-1111-4111-8111-111111111111
+  ---
+  duration_ms: 1.466847
+  type: 'test'
+  ...
+# Subtest: valid UUID  11111111-1111-4111-8111-111111111111 
+ok 2 - valid UUID  11111111-1111-4111-8111-111111111111 
+  ---
+  duration_ms: 0.387212
+  type: 'test'
+  ...
+# Subtest: invalid UUID 
+ok 3 - invalid UUID 
+  ---
+  duration_ms: 0.235415
+  type: 'test'
+  ...
+# Subtest: invalid UUID reader1
+ok 4 - invalid UUID reader1
+  ---
+  duration_ms: 0.148022
+  type: 'test'
+  ...
+# Subtest: invalid UUID 11111111-1111-1111-1111-111111111111
+ok 5 - invalid UUID 11111111-1111-1111-1111-111111111111
+  ---
+  duration_ms: 0.268394
+  type: 'test'
+  ...
+# Subtest: barcode 0
+ok 6 - barcode 0
+  ---
+  duration_ms: 0.227161
+  type: 'test'
+  ...
+# Subtest: barcode 3
+ok 7 - barcode 3
+  ---
+  duration_ms: 0.11972
+  type: 'test'
+  ...
+# Subtest: barcode 4
+ok 8 - barcode 4
+  ---
+  duration_ms: 0.101773
+  type: 'test'
+  ...
+# Subtest: barcode 80
+ok 9 - barcode 80
+  ---
+  duration_ms: 0.407182
+  type: 'test'
+  ...
+# Subtest: barcode 81
+ok 10 - barcode 81
+  ---
+  duration_ms: 0.712111
+  type: 'test'
+  ...
+# Subtest: filter overdue
+ok 11 - filter overdue
+  ---
+  duration_ms: 0.349576
+  type: 'test'
+  ...
+# Subtest: empty overdue is not identity confirmation
+ok 12 - empty overdue is not identity confirmation
+  ---
+  duration_ms: 0.151418
+  type: 'test'
+  ...
+# Subtest: invalid response
+ok 13 - invalid response
+  ---
+  duration_ms: 0.316156
+  type: 'test'
+  ...
+# Subtest: LOAN_LIMIT_EXCEEDED
+ok 14 - LOAN_LIMIT_EXCEEDED
+  ---
+  duration_ms: 0.204518
+  type: 'test'
+  ...
+# Subtest: READER_OVERDUE
+ok 15 - READER_OVERDUE
+  ---
+  duration_ms: 0.176405
+  type: 'test'
+  ...
+# Subtest: HOLD_NOT_ELIGIBLE
+ok 16 - HOLD_NOT_ELIGIBLE
+  ---
+  duration_ms: 0.209645
+  type: 'test'
+  ...
+# Subtest: COPY_NOT_AVAILABLE
+ok 17 - COPY_NOT_AVAILABLE
+  ---
+  duration_ms: 0.097377
+  type: 'test'
+  ...
+# Subtest: unwrap
+ok 18 - unwrap
+  ---
+  duration_ms: 1.024281
+  type: 'test'
+  ...
+# Subtest: date missing
+ok 19 - date missing
+  ---
+  duration_ms: 1.174948
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88.310828
