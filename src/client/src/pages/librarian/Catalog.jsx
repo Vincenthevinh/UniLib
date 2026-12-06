@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../api/endpoints.js';
 import '../../styles/staff.css';
+import { formatBusinessError } from '../../api/businessErrors.js';
 
 const blank = { isbn: '', title: '', author: '', category: '', publisher: '', publicationYear: String(new Date().getFullYear()) };
-const errorText = (err) => `${err?.code ? `${err.code}: ` : ''}${err?.message || 'Request failed.'}`;
+const errorText = formatBusinessError;
 export default function Catalog() {
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);

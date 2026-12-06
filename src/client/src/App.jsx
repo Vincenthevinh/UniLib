@@ -1,49 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext.jsx';
 import AppRouter from './routes/AppRouter.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import api from './api/endpoints.js';
+import useApi from './hooks/useApi.js';
+import './styles/tokens.css';
+import './styles/global.css';
+import './styles/a11y-states.css';
 
 function AppContent() {
-  const [serverHealth, setServerHealth] = useState(null);
-  const { pathname } = useLocation();
-  const showHealthStatus = !pathname.startsWith('/reader') && !pathname.startsWith('/dev/');
-
+  const location = useLocation();
+  const { execute, data, error } = useApi(api.health);
+  const [checked, setChecked] = useState(false);
   useEffect(() => {
-    if (!showHealthStatus) return undefined;
+    let active = true;
+    execute().catch(() => {}).finally(() => { if (active) setChecked(true); });
+    return () => { active = false; };
+  }, [execute]);
 
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data) => setServerHealth(data))
-      .catch(() => setServerHealth({ status: 'offline', db: 'unknown' }));
-    return undefined;
-  }, [showHealthStatus]);
-
-  return (
-    <AuthProvider>
-      {showHealthStatus && (
-        <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem' }}>
-          <h1>UniLib — University Library Management System</h1>
-          <p>Team T05 · Baseline Application Shell</p>
-          <section style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '1rem', marginTop: '1rem' }}>
-            <h2>Backend Status</h2>
-            <p data-testid="backend-status">
-              API Status: <strong>{serverHealth ? serverHealth.status : 'Checking...'}</strong>
-            </p>
-            <p data-testid="db-status">
-              Database: <strong>{serverHealth ? serverHealth.db : 'Checking...'}</strong>
-            </p>
-          </section>
-        </main>
-      )}
-      <AppRouter />
-    </AuthProvider>
-  );
+  return <>
+    <AppRouter />
+    {/* Keep the W1 health diagnostic off the operational staff/admin layouts. */}
+    {location.pathname === '/login' && <footer aria-label="Backend status" style={{ padding: '8px 24px', color: 'var(--color-text-secondary)', fontSize: 'var(--text-xs)' }}>
+      API: <strong data-testid="backend-status">{error ? 'offline' : data?.status || (checked ? 'unknown' : 'Checking...')}</strong>
+      {' · Database: '}<strong data-testid="db-status">{data?.db || 'unknown'}</strong>
+    </footer>}
+  </>;
 }
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
-  );
+  return <BrowserRouter><AuthProvider><AppContent /></AuthProvider></BrowserRouter>;
 }
