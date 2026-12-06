@@ -10,6 +10,7 @@ import Login from '../pages/Login.jsx';
 import Catalog from '../pages/reader/Catalog.jsx';
 import BookDetail from '../pages/reader/BookDetail.jsx';
 import Dashboard from '../pages/reader/Dashboard.jsx';
+import States from '../pages/dev/States.jsx';
 import StaffCatalog from '../pages/librarian/Catalog.jsx';
 import Copies from '../pages/librarian/Copies.jsx';
 import Borrow from '../pages/librarian/Borrow.jsx';
@@ -35,6 +36,7 @@ function Forbidden() {
 
 export default function AppRouter() {
   return <Routes>
+    {import.meta.env.DEV && <Route path="/dev/states" element={<States />} />}
     <Route path="/" element={<Navigate to="/login" replace />} />
     <Route element={<AuthLayout />}><Route path="/login" element={<Login />} /></Route>
     <Route path="/forbidden" element={<Forbidden />} />

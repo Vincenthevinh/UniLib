@@ -6,10 +6,11 @@ import {
   Badge,
   EmptyState,
   Pagination,
-  Alert,
-  Button,
+  ErrorBanner,
+  SkeletonCard,
 } from '../../components';
 import api from '../../api/endpoints';
+import { useDelayedLoading } from '../../hooks';
 
 const PAGE_SIZE = 10;
 
@@ -27,6 +28,7 @@ export default function Catalog() {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
+  const showSkeleton = useDelayedLoading(loading);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [category, setCategory] = useState('');
@@ -123,12 +125,7 @@ export default function Catalog() {
       <h1 id="scr05-title">SCR-05 · Catalog Search & Browse</h1>
 
       {errorMsg && (
-        <Alert variant="error" role="alert">
-          <span>{errorMsg}</span>
-          <Button type="button" variant="secondary" onClick={loadCatalog}>
-            Retry
-          </Button>
-        </Alert>
+        <ErrorBanner message={errorMsg} onRetry={loadCatalog} />
       )}
 
       <div className="catalog-toolbar" role="region" aria-label="Catalog filters">
@@ -190,10 +187,15 @@ export default function Catalog() {
       </div>
 
       {loading ? (
-        <p aria-live="polite" aria-busy="true">
-          Loading catalog titles...
-        </p>
-      ) : visibleBooks.length === 0 ? (
+        <div
+          className="catalog-results-grid reader-loading-reserve"
+          aria-busy="true"
+          aria-label="Loading catalog results"
+        >
+          {showSkeleton &&
+            Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}
+        </div>
+      ) : errorMsg ? null : visibleBooks.length === 0 ? (
         <EmptyState
           title="No matching titles found"
           description="Try adjusting your search keyword, category filter, or Available now toggle."

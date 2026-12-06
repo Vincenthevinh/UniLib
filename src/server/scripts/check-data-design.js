@@ -52,18 +52,38 @@ try {
     assert.ok(migration.includes('CREATE TABLE "' + table + '"'), "Migration missing table " + table);
     assert.ok(spec.includes(table), "Data Specification missing table " + table);
   }
-  const liveIndexes = await prisma.$queryRawUnsafe("SELECT indexname FROM pg_indexes WHERE schemaname='public'");
-  const names = new Set(liveIndexes.map((row) => row.indexname));
+  const liveIndexes = await prisma.$queryRawUnsafe("SELECT c.relname AS indexname, i.indisvalid, i.indisready, i.indisunique, pg_get_indexdef(i.indexrelid) AS definition, pg_get_expr(i.indpred, i.indrelid) AS predicate FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public'");
+  const names = new Map(liveIndexes.map((row) => [row.indexname, row]));
   const required = [
+    "users_username_key", "users_email_key",
     "book_titles_isbn_key", "book_copies_barcode_key",
+    "book_titles_title_idx", "book_titles_category_publication_year_idx",
+    "loans_copy_id_returned_at_idx", "loans_due_at_returned_at_idx",
+    "reservations_title_id_status_created_at_idx", "reservations_reader_id_status_idx",
+    "reservations_status_expires_at_idx",
     "book_copies_title_id_status_idx", "loans_reader_id_returned_at_idx",
     "reservations_title_id_created_at_idx", "loans_copy_active_unique",
     "reservations_ready_copy_unique", "reservations_active_reader_title_unique",
     "book_titles_title_trgm", "book_titles_author_trgm",
     "book_titles_category_trgm", "book_titles_isbn_trgm",
+    "book_titles_title_folded_trgm", "book_titles_author_folded_trgm",
+    "book_titles_category_folded_trgm", "book_titles_isbn_folded_trgm",
   ];
-  for (const name of required) assert.ok(names.has(name), "Missing index " + name);
-  console.log(JSON.stringify({ status: "PASS", tables: [...models.keys()], checkedColumns: liveColumns.length, checkedIndexes: required.length }, null, 2));
+  for (const name of required) {
+    const index = names.get(name);
+    assert.ok(index?.indisvalid && index?.indisready, "Missing or invalid index " + name);
+    if (name.endsWith("_key") || name.endsWith("_unique")) assert.ok(index.indisunique, "Not unique: " + name);
+    if (name.endsWith("_trgm")) assert.match(index.definition, /USING gin .*gin_trgm_ops/i);
+    if (name.includes("_folded_")) assert.match(index.definition, /unilib_search_text/i);
+  }
+  assert.match(names.get("loans_copy_active_unique").predicate, /returned_at IS NULL/i);
+  assert.match(names.get("reservations_ready_copy_unique").predicate, /Ready.*held_copy_id IS NOT NULL/i);
+  assert.match(names.get("reservations_active_reader_title_unique").predicate, /Pending.*Ready/i);
+  const fks = await prisma.$queryRawUnsafe("SELECT conname, confdeltype::text AS action FROM pg_constraint WHERE contype='f' AND connamespace='public'::regnamespace");
+  const expectedFks = ["book_copies_title_id_fkey", "loans_reader_id_fkey", "loans_copy_id_fkey",
+    "reservations_reader_id_fkey", "reservations_title_id_fkey", "reservations_held_copy_id_fkey"];
+  for (const name of expectedFks) assert.equal(fks.find(fk => fk.conname === name)?.action, "r", name + " must RESTRICT");
+  console.log(JSON.stringify({ status: "PASS", tables: [...models.keys()], checkedColumns: liveColumns.length, checkedIndexes: required.length, checkedForeignKeys: expectedFks.length }, null, 2));
 } finally {
   await prisma.$disconnect();
 }

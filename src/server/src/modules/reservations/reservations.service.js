@@ -1,61 +1,40 @@
-import { AppError } from '../../middlewares/errorHandler.js';
+import * as reservations from '../../../services/reservations.js';
+import { loansService } from '../loans/loans.service.js';
+import { prisma } from '../../../db.js';
+import { HttpError, requireUuid } from '../../../lib/errors.js';
+
+const legacyStatus = { Pending: 'PENDING', Ready: 'READY_FOR_PICKUP', Fulfilled: 'FULFILLED', Cancelled: 'CANCELLED', Expired: 'EXPIRED' };
+function legacy(hold, queuePosition = hold.queuePosition ?? 0) {
+  return { ...hold, reservationId: hold.id, bookId: hold.titleId,
+    bookTitle: hold.title?.title, status: legacyStatus[hold.status],
+    pickupDeadline: hold.expiresAt, queuePosition };
+}
 
 export const reservationsService = {
-  async placeReservation({ readerId, bookId }) {
-    if (!readerId || !bookId) {
-      throw new AppError('readerId and bookId are required to place a reservation (FR-F06-01)', 400, 'VALIDATION_ERROR');
-    }
-
-    // Mock policy checks matching PA2 business rules
-    if (bookId === 'book_with_available_copies') {
-      throw new AppError('Reservation rejected: Copies are currently Available on shelf (BR-05, AC-F06-02)', 400, 'RESERVATION_NOT_ALLOWED');
-    }
-    if (readerId === 'reader_with_2_reservations') {
-      throw new AppError('Reservation limit exceeded: Reader already has 2 active reservations (BR-06)', 400, 'RESERVATION_LIMIT_EXCEEDED');
-    }
-
-    return {
-      reservationId: `res_${Date.now()}`,
-      readerId,
-      bookId,
-      status: 'PENDING',
-      queuePosition: 1, // FIFO per BR-07
-      createdAt: new Date().toISOString(),
-    };
+  async placeReservation(actorId, data) {
+    const result = await reservations.placeReservation(actorId, data.titleId ?? data.bookId);
+    return legacy(result.reservation, result.queuePosition);
   },
-
-  async listReservations(query = {}) {
-    const readerId = query.readerId || null;
-    const items = [
-      {
-        reservationId: 'res_001',
-        readerId: 'usr_003',
-        bookId: 'book_002',
-        bookTitle: 'Design Patterns: Elements of Reusable Object-Oriented Software',
-        status: 'READY_FOR_PICKUP',
-        pickupDeadline: new Date(Date.now() + 48 * 3600 * 1000).toISOString(),
-        queuePosition: 1,
-      },
-    ];
-    const filtered = readerId ? items.filter((r) => r.readerId === readerId) : items;
-    return { items: filtered, total: filtered.length };
+  async listReservations(actor, query = {}) {
+    const holds = actor.role === 'Reader'
+      ? await reservations.listMine(actor.id)
+      : await reservations.listQueue(query.titleId ?? query.bookId);
+    const items = holds.filter(h => (!query.readerId || actor.role === 'Reader' || h.readerId === query.readerId))
+      .map(h => legacy(h));
+    return { items, total: items.length };
   },
-
-  async cancelReservation(id) {
-    return {
-      reservationId: id,
-      status: 'CANCELLED',
-      message: 'Reservation cancelled successfully (FR-F06-05)',
-    };
+  async cancelReservation(actorId, id) {
+    return legacy(await reservations.cancelReservation(actorId, id));
   },
-
   async pickupReservation(id) {
-    return {
-      reservationId: id,
-      status: 'FULFILLED',
-      message: 'Reservation fulfilled: copy checked out to reader (FR-F06-06)',
-    };
+    requireUuid(id);
+    const hold = await prisma.reservation.findUnique({ where: { id } });
+    if (!hold) throw new HttpError(404, 'RESERVATION_NOT_FOUND', 'Reservation not found');
+    if (hold.status !== 'Ready' || !hold.heldCopyId || !hold.expiresAt || hold.expiresAt <= new Date()) {
+      throw new HttpError(409, 'HOLD_NOT_ELIGIBLE', 'Reservation is not ready for pickup');
+    }
+    const loan = await loansService.checkout({ readerId: hold.readerId, copyId: hold.heldCopyId }, new Date(), id);
+    return { ...legacy(loan.fulfilledReservation), loan };
   },
 };
-
 export default reservationsService;
