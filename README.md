@@ -3,8 +3,8 @@
 Final project for Introduction to Software Engineering course · FIT HCMUS · 2026
 
 [![CI - Test & Lint](https://github.com/Vincenthevinh/UniLib/actions/workflows/ci.yml/badge.svg)](https://github.com/Vincenthevinh/UniLib/actions)
-[![Release Demo](https://img.shields.io/badge/Release-v0.3--pa3--demo-blue)](https://github.com/Vincenthevinh/UniLib/releases/tag/v0.3-pa3-demo)
-[![PA3 Software Design](https://img.shields.io/badge/PA3-Software%20Design%20v1.0.0-success)](pa/PA3/PA3-SoftwareDesign.docx)
+[![Release W2](https://img.shields.io/badge/Release-v0.4--w2--testing-blue)](https://github.com/Vincenthevinh/UniLib/releases)
+[![PA4 Software Testing](https://img.shields.io/badge/PA4-Software%20Testing%20v1.0.0-success)](pa/PA4/PA4-TestPlan-TestCases.docx)
 
 UniLib là Hệ thống Quản lý Thư viện Đại học (University Library Management System) được phát triển bởi **Nhóm T05** (Lớp Nhập môn Công nghệ Phần mềm — HK1/2026-2027, Khoa CNTT, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM).
 
@@ -22,8 +22,8 @@ UniLib là Hệ thống Quản lý Thư viện Đại học (University Library 
 | Auth & Security | Stateless JWT (HS256) + bcryptjs (salt >= 10) + Helmet + CORS |
 | Concurrency Control | PostgreSQL Interactive Transactions + Row-Level Locking (`SELECT FOR UPDATE`) |
 | Logging & Errors | Centralized `errorHandler` + structured Error Envelope `{error:{code,message,details}}` |
-| Testing | Jest + Supertest (Backend 13 suites, 237 tests) + Vitest (Frontend 8 tests) |
-| API Specification | RESTful JSON API (`docs/design/api.md`) |
+| Testing | Jest + Supertest (Backend 15 suites, 346 tests) + Vitest (Frontend 16 tests) |
+| API Specification | RESTful JSON API (`docs/api/contract-w2.md`, `docs/design/api.md`) |
 | Deploy | Vercel (FE Edge CDN) + Render (BE Web Service) + Render Managed PostgreSQL (DB) |
 
 ---
@@ -134,19 +134,19 @@ npm run dev
 | http://localhost:5173 | Giao diện UniLib React SPA (`SCR-01` Login) |
 | http://localhost:5555 | Prisma Studio UI (chạy lệnh `npx prisma studio` tại `src/server`) |
 
-## W1 Release Demo Features (F01–F07 Scope)
+## W2 Release Features & Verification (F01–F07 Scope)
 
-- **F01 (Authentication & RBAC):** Đăng nhập xác thực tài khoản, cấp phát Bearer JWT, đăng xuất, quản lý người dùng bởi Quản trị viên (`SCR-01`, `SCR-02`).
-- **F02 (Catalog Management):** 30 đầu sách mẫu, tạo mới/chỉnh sửa thông tin sách, thống kê số lượng bản sao khả dụng thời gian thực (`SCR-03`, `SCR-06`).
-- **F03 (Copy Inventory):** 80 bản sao vật lý, quản lý mã vạch barcode, vị trí kệ sách, ghi nhận tình trạng sách (`SCR-04`).
-- **F04 (Search & Browse):** Tìm kiếm đa tiêu chí (tên sách, tác giả, ISBN, thể loại), lọc sách sẵn có, sắp xếp, phân trang phía máy chủ (10 bản ghi/trang, `NFR-01`) (`SCR-05`).
-- **F05 (Circulation Desk):** Mượn sách hạn 14 ngày (`BR-02`), tối đa 3 cuốn (`BR-01`), chặn mượn khi có sách quá hạn (`BR-04`); trả sách kiểm tra tình trạng vật lý và tự động gán giữ chỗ (`SCR-07`, `SCR-08`).
-- **F06 (Reservation & Holds):** Đặt trước khi sách hết bản sao sẵn có (`BR-05`), xếp hàng chờ FIFO (`BR-07`), tự động cấp chỗ 72 giờ khi sách được trả (`BR-08`), hủy đặt trước (`SCR-09`, `SCR-10`).
-- **F07 (Dashboard & Overdue):** Dashboard cá nhân bạn đọc (sách đang mượn, hạn trả, gia hạn `BR-03`, vị trí hàng chờ) và màn hình thủ thư giám sát sách quá hạn (`SCR-11`, `SCR-12`).
+- **F01 (Authentication & RBAC):** Đăng nhập xác thực tài khoản cấp Bearer JWT (`HS256`), thu hồi phiên đăng xuất (`POST /api/auth/logout`), từ chối tài khoản bị vô hiệu hóa (`AC-F01-04`); quản lý người dùng Quản trị viên đầy đủ phân trang, tìm kiếm, cập nhật trạng thái và thay đổi phân quyền (`SCR-01`, `SCR-02`, `GET/POST /api/v1/users`, `PATCH /api/v1/users/:id/{status,role}`).
+- **F02 (Catalog Management):** 30 đầu sách mẫu, tạo mới/chỉnh sửa thông tin sách, kiểm soát ràng buộc toàn vẹn không cho phép xóa đầu sách còn bản sao hoặc đang được giữ chỗ (`BR-09`) (`SCR-03`, `SCR-06`).
+- **F03 (Copy Inventory):** 80 bản sao vật lý, quản lý mã vạch barcode, vị trí kệ sách, ghi nhận tình trạng sách, ngăn chặn trùng lặp mã vạch (`SCR-04`).
+- **F04 (Search & Browse):** Tìm kiếm đa tiêu chí (tên sách, tác giả, ISBN, thể loại), lọc sách sẵn có, sắp xếp, phân trang phía máy chủ (10 bản ghi/trang, `NFR-01` P95 $\le 1.0\text{s}$) (`SCR-05`).
+- **F05 (Circulation Desk):** Mượn sách hạn 14 ngày (`BR-02`), tối đa 3 cuốn (`BR-01`), chặn mượn khi có sách quá hạn (`BR-04`); trả sách kiểm tra tình trạng vật lý và tự động điều phối giữ chỗ cho hàng chờ FIFO; gia hạn tối đa 1 lần (+14 ngày, `BR-03`); chống race condition tuyệt đối bằng khóa dòng bi quan PostgreSQL (`SELECT FOR UPDATE`, `NFR-05`) (`SCR-07`, `SCR-08`).
+- **F06 (Reservation & Holds):** Đặt trước khi sách hết bản sao sẵn có (`BR-05`), hạn mức 2 cuốn (`BR-06`), xếp hàng chờ FIFO theo thời gian (`BR-07`), tự động chuyển bản sao sang `Reserved` giữ chỗ 72 giờ khi sách được trả (`BR-08`), hủy đặt trước chính chủ (`SCR-09`, `SCR-10`).
+- **F07 (Dashboard & Overdue):** Dashboard cá nhân bạn đọc trả về đầy đủ các khoản mượn, hạn trả `dueAt`, cờ `canRenew` kèm lý do cụ thể, vị trí hàng chờ `queuePosition`, cờ cảnh báo quá hạn (`SCR-11`); màn hình thủ thư giám sát sách quá hạn với đầy đủ thông tin liên hệ bạn đọc, vị trí kệ và ngày trễ (`SCR-12`).
 
-### Kịch bản Trải nghiệm Demo 3 Phút Luồng Bạn Đọc (`docs/pa3/demo-script.md`)
+### Kịch bản Trải nghiệm Demo Luồng Bạn Đọc & Nghiệp vụ W2 (`docs/pa3/demo-script.md`)
 
-1. **0:00–0:30 · Đăng nhập & Điều hướng Phân quyền (`SCR-01`):** Thử sai mật khẩu thấy thông báo chung an toàn (chống dò quét, `AC-F01-02`); đăng nhập bằng `reader1` và tự động vào trang tra cứu sách.
+1. **0:00–0:30 · Đăng nhập & Điều hướng Phân quyền (`SCR-01`):** Thử sai mật khẩu thấy thông báo chung an toàn (chống dò quét, `AC-F01-02`); thử tài khoản bị khóa thấy thông báo từ chối (`AC-F01-04`); đăng nhập bằng `reader1` vào trang tra cứu sách.
 2. **0:30–1:15 · Tra cứu, Lọc & Phân trang (`SCR-05`):** Tìm kiếm theo từ khóa, lọc theo thể loại, bật cờ `Available now`, đổi sắp xếp theo Tiêu đề / Năm và chuyển trang.
 3. **1:15–2:00 · Chi tiết Đầu sách & Modal Đặt trước (`SCR-06` $\rightarrow$ `SCR-09`):** Chọn đầu sách hết bản sao (`Available = 0`), xem quy tắc giữ chỗ 72 giờ (`BR-08`), bấm `Confirm Reservation`.
 4. **2:00–2:45 · Dashboard Cá nhân (`SCR-11`):** Kiểm tra yêu cầu đặt trước hiển thị đúng số thứ tự hàng chờ `Queue Position: 1` (`BR-07`), kiểm tra hạn trả sách và lý do nút gia hạn `Renew` bị khóa nếu không đủ điều kiện (`BR-03`).
@@ -159,7 +159,7 @@ npm run dev
 ### Root (`/`)
 
 ```bash
-npm test              # Chạy full test suite (13 server suites, 237 tests + client vitest)
+npm test              # Chạy full test suite (15 server suites, 346 tests + client vitest)
 npm run lint          # Chạy ESLint kiểm tra cú pháp trên cả server và client
 npm run dev:server    # Khởi chạy riêng Backend API dev server
 npm run dev:client    # Khởi chạy riêng Frontend Client Vite dev server
@@ -173,7 +173,7 @@ npm run start         # Chạy API server chế độ production (node server.js
 npm run db:migrate    # Thực thi các file migration Prisma lên PostgreSQL
 npm run db:seed       # Nạp dữ liệu mẫu (9 users, 30 titles, 80 copies, 5 loans)
 npm run db:reset      # Reset toàn bộ CSDL và nạp lại seed sạch (Destructive)
-npm run test          # Chạy toàn bộ 13 test suites của Backend với Jest
+npm run test          # Chạy toàn bộ test suites của Backend với Jest
 npm run test:db       # Chạy riêng integration test trên DB PostgreSQL (unilib_test)
 npm run smoke         # Chạy script kiểm thử smoke 15 kịch bản API trực tiếp
 npm run lint          # Kiểm tra chuẩn mã nguồn Backend qua ESLint
@@ -209,13 +209,13 @@ Tất cả các tài khoản kiểm thử đều sử dụng mật khẩu chung:
 
 ```text
 main                        ← Nhánh chính sẵn sàng cho production, nhận merge từ PR
-feature/V*-W1, Q*-W1        ← Mỗi task/công việc phát triển trên 1 nhánh riêng biệt
+feature/V*-W2, Q*-W2, ...   ← Mỗi task/công việc phát triển trên 1 nhánh riêng biệt (W2)
 ```
 
 **Quy trình chuẩn:**
 
 1. Nhận task được phân công trên bảng dự án ([UniLib Project Board](https://github.com/users/Vincenthevinh/projects/1)).
-2. Tạo nhánh tính năng từ `main`: `git checkout -b feature/V5-W1-gate-release`.
+2. Tạo nhánh tính năng từ `main`: `git checkout -b feature/V3-W2-auth-dashboard-rbac`.
 3. Lập trình và commit thường xuyên theo chuẩn Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 4. Đẩy nhánh lên remote và mở Pull Request (PR) vào `main`.
 5. PR tự động kích hoạt quy trình CI trên GitHub Actions (chạy kiểm thử Jest, Vitest và linter ESLint).

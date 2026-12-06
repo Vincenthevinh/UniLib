@@ -317,4 +317,167 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
       expect(res.status).toBe(403);
     });
   });
+
+  /**
+   * Administrator Operations: Update User Status (PATCH /api/users/:id/status)
+   */
+  describe('PATCH /api/users/:id/status (Administrator Only)', () => {
+    const targetUserId = '55555555-5555-4555-8555-555555555555';
+
+    it('updates user status to inactive with HTTP 200 and no passwordHash', async () => {
+      mockPrisma.user.findUnique
+        .mockResolvedValueOnce({ id: adminId, role: 'Administrator', isActive: true })
+        .mockResolvedValueOnce({ id: targetUserId, username: 'target_user' });
+
+      mockPrisma.user.update.mockResolvedValue({
+        id: targetUserId,
+        username: 'target_user',
+        email: 'target@university.edu',
+        fullName: 'Target User',
+        role: 'Reader',
+        isActive: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const res = await request(app)
+        .patch(`/api/users/${targetUserId}/status`)
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send({ isActive: false });
+
+      expect(res.status).toBe(200);
+      expect(res.body.user).toMatchObject({
+        id: targetUserId,
+        isActive: false,
+      });
+      expect(res.body.user.passwordHash).toBeUndefined();
+    });
+
+    it('denies Reader with HTTP 403', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: readerId,
+        role: 'Reader',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .patch(`/api/users/${targetUserId}/status`)
+        .set('Authorization', `Bearer ${createToken(readerId, 'Reader')}`)
+        .send({ isActive: false });
+
+      expect(res.status).toBe(403);
+    });
+  });
+
+  /**
+   * Administrator Operations: Update User Role (PATCH /api/users/:id/role)
+   */
+  describe('PATCH /api/users/:id/role (Administrator Only)', () => {
+    const targetUserId = '55555555-5555-4555-8555-555555555555';
+
+    it('updates user role to Librarian with HTTP 200 and no passwordHash (NFR-03)', async () => {
+      mockPrisma.user.findUnique
+        .mockResolvedValueOnce({ id: adminId, role: 'Administrator', isActive: true })
+        .mockResolvedValueOnce({ id: targetUserId, username: 'target_user' });
+
+      mockPrisma.user.update.mockResolvedValue({
+        id: targetUserId,
+        username: 'target_user',
+        email: 'target@university.edu',
+        fullName: 'Target User',
+        role: 'Librarian',
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const res = await request(app)
+        .patch(`/api/users/${targetUserId}/role`)
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send({ role: 'Librarian' });
+
+      expect(res.status).toBe(200);
+      expect(res.body.user).toMatchObject({
+        id: targetUserId,
+        role: 'Librarian',
+      });
+      expect(res.body.user.passwordHash).toBeUndefined();
+    });
+
+    it('returns HTTP 400 when role is missing', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        role: 'Administrator',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .patch(`/api/users/${targetUserId}/role`)
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    });
+
+    it('denies Librarian with HTTP 403', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: librarianId,
+        role: 'Librarian',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .patch(`/api/users/${targetUserId}/role`)
+        .set('Authorization', `Bearer ${createToken(librarianId, 'Librarian')}`)
+        .send({ role: 'Administrator' });
+
+      expect(res.status).toBe(403);
+    });
+  });
+
+  /**
+   * Versioned API: GET /api/v1/users (Pagination, Filters & Security)
+   */
+  describe('GET /api/v1/users (Administrator Only)', () => {
+    it('supports pagination, filters by role and search, returning 200 with contract shape and no passwordHash', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+
+      const mockUsers = [
+        {
+          id: readerId,
+          username: 'reader1',
+          email: 'reader1@unilib.edu.vn',
+          fullName: 'Reader One',
+          role: 'Reader',
+          isActive: true,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ];
+
+      mockPrisma.user.count.mockResolvedValue(1);
+      mockPrisma.user.findMany.mockResolvedValue(mockUsers);
+
+      const res = await request(app)
+        .get('/api/v1/users?page=1&pageSize=10&role=Reader&search=reader1')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.items).toHaveLength(1);
+      expect(res.body.total).toBe(1);
+      expect(res.body.page).toBe(1);
+      expect(res.body.pageSize).toBe(10);
+      expect(res.body.pagination).toBeDefined();
+
+      // NFR-03: Security check
+      expect(res.body.items[0].passwordHash).toBeUndefined();
+      expect(JSON.stringify(res.body)).not.toContain('passwordHash');
+    });
+  });
 });

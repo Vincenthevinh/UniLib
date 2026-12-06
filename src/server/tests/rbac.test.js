@@ -13,7 +13,7 @@ const holdId = '77777777-7777-4777-8777-777777777777';
 const tx = {
   $queryRawUnsafe: jest.fn().mockResolvedValue([]),
   user: { findUnique: jest.fn() },
-  bookTitle: { findUnique: jest.fn() },
+  bookTitle: { findUnique: jest.fn(), update: jest.fn() },
   bookCopy: {
     findUnique: jest.fn(),
     count: jest.fn(),
@@ -140,6 +140,7 @@ const RBAC_MATRIX = [
   { method: 'GET', path: `/api/users/${readerId}`, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'PATCH', path: `/api/users/${readerId}`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'PATCH', path: `/api/users/${readerId}/status`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'PATCH', path: `/api/users/${readerId}/role`, body: { role: 'Librarian' }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   // F02/F03 Books & Copies (Librarian only for writes)
   {
     method: 'POST',
@@ -173,10 +174,17 @@ const RBAC_MATRIX = [
   { method: 'GET', path: '/api/dashboard/reader', unauth: 401, Reader: 200, Librarian: 403, Administrator: 403 },
   { method: 'GET', path: '/api/dashboard/librarian', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'GET', path: '/api/dashboard/overdue', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
-  // Versioned /api/v1/* routes (ensure every v1 write route is also protected)
+  // Versioned /api/v1/* routes (ensure every v1 route is also protected)
+  { method: 'GET', path: '/api/v1/auth/me', unauth: 401, Reader: 200, Librarian: 200, Administrator: 200 },
+  { method: 'GET', path: '/api/v1/users', unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'GET', path: `/api/v1/users/${readerId}`, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'POST', path: '/api/v1/users', body: { username: 'newuser2', email: 'newuser2@unilib.edu.vn', fullName: 'New User 2', password: 'Password123!', role: 'Reader' }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 201 },
   { method: 'PATCH', path: `/api/v1/users/${readerId}`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
   { method: 'PATCH', path: `/api/v1/users/${readerId}/status`, body: { isActive: true }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'PATCH', path: `/api/v1/users/${readerId}/role`, body: { role: 'Librarian' }, unauth: 401, Reader: 403, Librarian: 403, Administrator: 200 },
+  { method: 'GET', path: '/api/v1/dashboard/reader', unauth: 401, Reader: 200, Librarian: 403, Administrator: 403 },
+  { method: 'GET', path: '/api/v1/dashboard/librarian', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
+  { method: 'GET', path: '/api/v1/dashboard/overdue', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/v1/books', body: { isbn: '9781000009991', title: 'Design Patterns', author: 'GoF' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'PUT', path: `/api/v1/books/${titleId}`, body: { title: 'Updated' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'DELETE', path: `/api/v1/books/${titleId}`, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
@@ -264,8 +272,11 @@ beforeEach(() => {
 
   tx.user.findUnique.mockResolvedValue(usersById[readerId]);
   tx.bookTitle.findUnique.mockResolvedValue(bookObj);
+  tx.bookTitle.update.mockResolvedValue({ ...bookObj, copies: [] });
+  tx.bookCopy.create.mockResolvedValue({ id: copyId, titleId, barcode: "BC-101", status: "Available" });
+  tx.bookCopy.delete.mockResolvedValue({ id: copyId });
   tx.bookCopy.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0).mockResolvedValueOnce(1);
-  tx.bookCopy.update.mockImplementation(async ({ where, data }) => ({ id: where.id, titleId, barcode: 'UNI-001-01', ...data }));
+  tx.bookCopy.update.mockImplementation(async ({ where, data }) => ({ id: where.id, titleId, barcode: 'UNI-001-01', status: 'Available', ...data }));
   tx.loan.count.mockResolvedValue(0);
   tx.loan.create.mockImplementation(async ({ data }) => ({ id: loanId, ...data }));
   tx.loan.update.mockImplementation(async ({ where, data }) => ({ id: where.id, readerId, copyId, dueAt: new Date(Date.now() + 14 * 86400000), ...data }));
@@ -339,6 +350,17 @@ describe('NFR-04 / BR-10: Exhaustive RBAC Matrix & Write Route Coverage', () => 
         tx.loan.findFirst.mockResolvedValue(null);
       }
 
+      if (entry.method === 'DELETE' && /\/books\//.test(entry.path)) {
+        tx.bookCopy.count.mockReset().mockResolvedValue(0);
+        tx.reservation.count.mockReset().mockResolvedValue(0);
+      }
+      if (entry.path.endsWith('/pickup')) {
+        const hold = { id: holdId, readerId, titleId, heldCopyId: copyId, status: 'Ready', expiresAt: new Date(Date.now() + 3600000) };
+        mockPrisma.reservation.findUnique.mockResolvedValue(hold);
+        tx.reservation.findFirst.mockResolvedValue(hold);
+        tx.reservation.findUnique.mockResolvedValue(hold);
+        tx.bookCopy.findUnique.mockResolvedValue({ id: copyId, titleId, barcode: 'UNI-001-01', status: 'Reserved', title: { id: titleId } });
+      }
       const req = request(app)[entry.method.toLowerCase()](entry.path);
       if (token) req.set('Authorization', `Bearer ${token}`);
       if (entry.body) req.send(entry.body);

@@ -694,3 +694,13 @@ Frontend sử dụng từ điển mã lỗi này trong `src/client/src/api/busin
 | **Trần Hà Anh Quân** | Tech Lead / Developer phụ trách Catalog, Copy, Reservation | **ĐÃ DUYỆT** | 2026-11-28 |
 | **Nguyễn Thanh Thảo Nguyên** | BA / Frontend Staff & Admin Workflows | **ĐÃ NHẬN & XÁC NHẬN** | Trước cuối D2 (29/11) |
 | **Vũ Thị Ánh** | UI/UX Designer / Frontend Reader Workflows | **ĐÃ NHẬN & XÁC NHẬN** | Trước cuối D2 (29/11) |
+
+
+### W2-Q2 implementation note
+
+Canonical catalog routes now return the documented ISBN_DUPLICATE / BARCODE_DUPLICATE codes. Versioned legacy catalog/copy routes retain their data envelope and use the same persistent services. Search folds case and accents using PostgreSQL unaccent and trigram expression indexes; percent and underscore are literal search characters. BR-09 checks run under title/copy locks. No canonical path or payload change. FE consumer review requested in Q2 handoff.
+
+
+### W2-Q3 implementation note
+
+Legacy versioned reservation routes now use persistent services, derive reader identity from JWT and fulfill the exact Ready hold through atomic LoanService checkout. Canonical staff queue includes queuePosition (Pending 1-based per title; other states 0), and reader title includes author. No canonical path change. Allocation rechecks active Reader, overdue and same-title active loan; ineligible Pending entries are skipped without automatic cancellation pending BA decision. Expiry is inclusive (expiresAt <= now); a late cancellation is rejected and the sweep expires/reallocates. Consumer review requested.

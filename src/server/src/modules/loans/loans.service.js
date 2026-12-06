@@ -87,7 +87,7 @@ export const loansService = {
    * Atomically check out a physical BookCopy to an eligible Reader.
    * Lock order: User -> BookTitle -> BookCopy to prevent deadlocks with ReservationService.
    */
-  async checkout({ readerId, barcode, copyId } = {}, now = new Date()) {
+  async checkout({ readerId, barcode, copyId } = {}, now = new Date(), expectedReservationId = null) {
     const validReaderId = requireUuid(readerId, 'readerId');
     const copyLookup = await resolveCopyLookup({ barcode, copyId });
 
@@ -154,6 +154,11 @@ export const loansService = {
           'COPY_NOT_AVAILABLE',
           `Book copy is currently ${copy.status} and cannot be checked out`
         );
+      }
+
+      // Legacy hold pickup must fulfill this exact reservation, not a later hold.
+      if (expectedReservationId && fulfilledReservation?.id !== expectedReservationId) {
+        throw new HttpError(409, 'HOLD_NOT_ELIGIBLE', 'Requested hold is no longer available for pickup');
       }
 
       const existingActiveLoan = await tx.loan.findFirst({

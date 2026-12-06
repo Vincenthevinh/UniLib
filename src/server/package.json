@@ -13,6 +13,7 @@
     "dev": "nodemon server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --detectOpenHandles",
     "test:db": "node scripts/test-db.js",
+    "test:integration": "node scripts/test-integration.js",
     "seed:check": "node scripts/check-demo-seed.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

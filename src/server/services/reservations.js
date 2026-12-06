@@ -4,7 +4,8 @@ import { HttpError, requireUuid } from "../lib/errors.js";
 const ACTIVE = ["Pending", "Ready"];
 const HOLD_MS = 72 * 60 * 60 * 1000;
 const orderBy = [{ createdAt: "asc" }, { id: "asc" }];
-const serializable = { isolationLevel: "Serializable", timeout: 10000, maxWait: 10000 };
+// Read after acquiring row locks so a waiting request observes the preceding commit.
+const lockedTransaction = { isolationLevel: "ReadCommitted", timeout: 10000, maxWait: 10000 };
 
 async function lockUser(tx, readerId) {
   await tx.$queryRawUnsafe('SELECT id FROM "users" WHERE id = $1::uuid FOR UPDATE', readerId);
@@ -68,7 +69,7 @@ export async function placeReservation(readerId, titleId, now = new Date()) {
       data: { readerId, titleId, status: "Pending", createdAt: now },
     });
     return { reservation, queuePosition: await queuePosition(tx, reservation) };
-  }, serializable);
+  }, lockedTransaction);
 }
 
 export async function listMine(readerId) {
@@ -76,7 +77,7 @@ export async function listMine(readerId) {
   const reservations = await prisma.reservation.findMany({
     where: { readerId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    include: { title: { select: { id: true, title: true, isbn: true } } },
+    include: { title: { select: { id: true, title: true, author: true, isbn: true } } },
   });
   const result = [];
   for (const reservation of reservations) {
@@ -87,15 +88,21 @@ export async function listMine(readerId) {
 
 export async function listQueue(titleId) {
   const where = { status: { in: ACTIVE } };
-  if (titleId) where.titleId = requireUuid(titleId, "titleId");
-  return prisma.reservation.findMany({
+  if (titleId !== undefined) where.titleId = requireUuid(titleId, "titleId");
+  const reservations = await prisma.reservation.findMany({
     where,
     orderBy: [{ titleId: "asc" }, { createdAt: "asc" }, { id: "asc" }],
     include: {
       reader: { select: { id: true, username: true, fullName: true } },
-      title: { select: { id: true, title: true, isbn: true } },
+      title: { select: { id: true, title: true, author: true, isbn: true } },
       heldCopy: { select: { id: true, barcode: true, shelfLocation: true } },
     },
+  });
+  const positions = new Map();
+  return reservations.map((reservation) => {
+    const queuePosition = reservation.status === "Pending" ? (positions.get(reservation.titleId) || 0) + 1 : 0;
+    if (queuePosition) positions.set(reservation.titleId, queuePosition);
+    return { ...reservation, queuePosition };
   });
 }
 
@@ -103,8 +110,18 @@ export async function allocateNextHold(tx, titleId, copyId, now = new Date()) {
   requireUuid(titleId, "titleId");
   requireUuid(copyId, "copyId");
   // Caller must hold the title/copy lock inside its checkout/check-in/expiry transaction.
+  // Re-evaluate eligibility at allocation time; ineligible holds remain Pending
+  // until a later allocation or reader cancellation (disposition needs BA approval).
   const pending = await tx.reservation.findFirst({
-    where: { titleId, status: "Pending" },
+    where: {
+      titleId, status: "Pending",
+      reader: {
+        isActive: true, role: "Reader",
+        loans: { none: { returnedAt: null, OR: [
+          { dueAt: { lt: now } }, { copy: { titleId } },
+        ] } },
+      },
+    },
     orderBy,
   });
   if (!pending) {
@@ -134,7 +151,7 @@ export async function cancelReservation(readerId, reservationId, now = new Date(
     await lockUser(tx, readerId);
     await lockTitle(tx, found.titleId);
     const hold = await tx.reservation.findUnique({ where: { id: reservationId } });
-    if (!hold || !ACTIVE.includes(hold.status)) {
+    if (!hold || !ACTIVE.includes(hold.status) || (hold.status === "Ready" && (!hold.expiresAt || hold.expiresAt <= now))) {
       throw new HttpError(409, "RESERVATION_NOT_ACTIVE", "Reservation is no longer active");
     }
     if (hold.heldCopyId) await lockCopy(tx, hold.heldCopyId);
@@ -146,7 +163,7 @@ export async function cancelReservation(readerId, reservationId, now = new Date(
       await allocateNextHold(tx, hold.titleId, hold.heldCopyId, now);
     }
     return cancelled;
-  }, serializable);
+  }, lockedTransaction);
 }
 
 export async function fulfillHeldReservation(tx, readerId, copyId, now = new Date()) {
@@ -158,7 +175,7 @@ export async function fulfillHeldReservation(tx, readerId, copyId, now = new Dat
   if (!candidate) throw new HttpError(409, "HOLD_NOT_FOUND", "Copy has no active Ready hold");
   await lockTitle(tx, candidate.titleId);
   const hold = await tx.reservation.findUnique({ where: { id: candidate.id } });
-  if (hold.status !== "Ready" || hold.readerId !== readerId || hold.expiresAt <= now) {
+  if (!hold || hold.status !== "Ready" || hold.readerId !== readerId || !hold.expiresAt || hold.expiresAt <= now) {
     throw new HttpError(409, "HOLD_NOT_ELIGIBLE", "Hold belongs to a different reader or has expired");
   }
   return tx.reservation.update({ where: { id: hold.id }, data: { status: "Fulfilled", fulfilledAt: now } });
@@ -183,7 +200,7 @@ export async function sweepExpiredHolds(now = new Date(), maxRows = 100) {
       await tx.reservation.update({ where: { id: current.id }, data: { status: "Expired" } });
       await allocateNextHold(tx, current.titleId, current.heldCopyId, now);
       return true;
-    }, serializable);
+    }, lockedTransaction);
     if (handled) expired += 1;
   }
   return { inspected: due.length, expired };
