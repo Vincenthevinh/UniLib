@@ -1,0 +1,22 @@
+PASS UTC offset
+PASS exact expiry
+PASS before expiry
+PASS after expiry
+PASS missing timezone
+PASS missing expiry
+PASS numeric sort
+PASS unknown last
+PASS queue
+PASS valid minimum
+PASS invalid username 2
+PASS invalid username 81
+PASS invalid email 1
+PASS invalid fullName 1
+PASS invalid fullName 161
+PASS invalid password 5
+PASS invalid password 37
+PASS invalid role 5
+PASS 72 bytes
+PASS nested response
+PASS malformed response
+21/21 passed; native assertions, not Vitest
