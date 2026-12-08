@@ -12,7 +12,7 @@ export function Pagination({
   const end = Math.min(page * pageSize, totalItems);
 
   return (
-    <div className="ui-pagination">
+    <nav className="ui-pagination" aria-label="Pagination">
       <span>
         Showing {start}–{end} of {totalItems} items (Page {page} of {totalPages})
       </span>
@@ -34,6 +34,6 @@ export function Pagination({
           Next
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }

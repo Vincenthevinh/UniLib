@@ -30,9 +30,11 @@ export default function RequireRole({ allowedRoles = [], children }) {
     return (
       <section aria-labelledby="forbidden-heading">
         <h1 id="forbidden-heading">403 · Access Forbidden</h1>
-        <Alert variant="error" role="alert">
-          Your role ({user.role}) does not have permission to view this page.
-        </Alert>
+        <Alert
+          variant="error"
+          role="alert"
+          message={`Your role (${user.role}) does not have permission to view this page.`}
+        />
         <div className="forbidden-actions">
           <Button
             type="button"

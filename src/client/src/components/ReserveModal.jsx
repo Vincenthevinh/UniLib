@@ -52,6 +52,7 @@ export default function ReserveModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      disableClose={submitting}
       title="SCR-09 · Confirm Book Reservation"
     >
       <p>
@@ -65,9 +66,7 @@ export default function ReserveModal({
       </p>
 
       {errorMsg && (
-        <Alert variant="error" role="alert">
-          {errorMsg}
-        </Alert>
+        <Alert variant="error" message={errorMsg} />
       )}
 
       <div className="modal-actions">

@@ -25,3 +25,8 @@
 
 ## 2:45 – 3:00 · Wrap-Up & Responsive Note (`NFR-07`)
 1. Summarize end-to-end persistence from Reader actions to backend/database and confirm clean layout across `1024px`, `1440px`, and `1920px` without console errors.
+
+## Verification note
+- The Real API flow and PostgreSQL persistence were demonstrated locally for Reader login, catalog, Book Details, reservation/cancellation, Dashboard, and renewal.
+- The current browser tool reported an actual viewport of 635px despite requested viewport changes; the 1024px/1440px/1920px checks remain pending in a full browser environment.
+- Firefox, Edge, Lighthouse scoring, team rehearsal, and cross-review sign-off remain pending and must not be presented as completed evidence.

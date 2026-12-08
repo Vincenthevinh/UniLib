@@ -306,15 +306,14 @@ export default function Dashboard() {
       </p>
 
       {hasOverdue && (
-        <Alert variant="error" role="alert">
-          <strong>Overdue Warning:</strong> You currently have overdue loans. New borrowing and reservations are restricted under <strong>BR-04</strong> until overdue items are returned.
-        </Alert>
+        <Alert
+          variant="error"
+          message="Overdue Warning: You currently have overdue loans. New borrowing and reservations are restricted under BR-04 until overdue items are returned."
+        />
       )}
 
       {statusMsg && (
-        <Alert variant="success" role="status">
-          {statusMsg}
-        </Alert>
+        <Alert variant="success" message={statusMsg} />
       )}
 
       {errorMsg && (
@@ -345,8 +344,8 @@ export default function Dashboard() {
           ) : (
             <Table
               columns={loanColumns}
-              data={loans}
-              rowKey={(row, idx) => row.id ?? row.loanId ?? idx}
+              rows={loans}
+              getRowKey={(row, idx) => row.id ?? row.loanId ?? idx}
             />
           )}
 
@@ -359,8 +358,8 @@ export default function Dashboard() {
           ) : (
             <Table
               columns={reservationColumns}
-              data={reservations}
-              rowKey={(row, idx) => row.id ?? row.reservationId ?? idx}
+              rows={reservations}
+              getRowKey={(row, idx) => row.id ?? row.reservationId ?? idx}
             />
           )}
         </>
