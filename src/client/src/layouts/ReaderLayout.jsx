@@ -1,5 +1,6 @@
 import React from 'react';
-import { Outlet, NavLink, Link } from 'react-router-dom';
+import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 
 const READER_NAV = [
   { to: '/reader/catalog', label: 'Catalog', code: 'SCR-05' },
@@ -7,6 +8,17 @@ const READER_NAV = [
 ];
 
 export default function ReaderLayout() {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleSignOut = async () => {
+    try {
+      await logout();
+    } finally {
+      navigate('/login', { replace: true });
+    }
+  };
+
   return (
     <div className="reader-shell">
       <header className="reader-header">
@@ -40,7 +52,7 @@ export default function ReaderLayout() {
             <strong>Reader</strong>
             <span>Library account</span>
           </span>
-          <Link className="reader-signout" to="/login">Sign out</Link>
+          <button className="reader-signout" type="button" onClick={handleSignOut}>Sign out</button>
         </div>
       </header>
 
