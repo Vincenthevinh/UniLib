@@ -12,6 +12,13 @@ describe('useDelayedLoading', () => {
     vi.useRealTimers();
   });
 
+  it('is hidden when loading is false initially', () => {
+    const { result } = renderHook(() => useDelayedLoading(false));
+
+    expect(result.current).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('does not show a skeleton for a request that finishes before the delay', () => {
     const { result, rerender } = renderHook(({ loading }) => useDelayedLoading(loading), {
       initialProps: { loading: true },
@@ -36,6 +43,15 @@ describe('useDelayedLoading', () => {
       vi.advanceTimersByTime(200);
     });
     expect(result.current).toBe(true);
+  });
+
+  it('keeps the skeleton visible when loading continues beyond minShow', () => {
+    const { result } = renderHook(() => useDelayedLoading(true));
+
+    act(() => vi.advanceTimersByTime(200 + 300 + 1000));
+
+    expect(result.current).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('keeps a visible skeleton for at least minShow after loading ends', () => {
@@ -126,5 +142,21 @@ describe('useDelayedLoading', () => {
       vi.advanceTimersByTime(1);
     });
     expect(result.current).toBe(true);
+  });
+
+  it('handles multiple loading cycles without stale timers', () => {
+    const { result, rerender } = renderHook(({ loading }) => useDelayedLoading(loading), {
+      initialProps: { loading: false },
+    });
+
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      rerender({ loading: true });
+      act(() => vi.advanceTimersByTime(200));
+      expect(result.current).toBe(true);
+      rerender({ loading: false });
+      act(() => vi.advanceTimersByTime(300));
+      expect(result.current).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+    }
   });
 });
