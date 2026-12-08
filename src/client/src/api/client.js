@@ -190,7 +190,9 @@ async function mockRequest(method, path, body) {
     }
   }
   if (area === 'circulation') {
-    requireRole('Librarian');
+    const actor = id === 'renew' && method === 'POST'
+      ? requireRole('Reader', 'Librarian')
+      : requireRole('Librarian');
     // N3 mock-only preview contract; Vinh must confirm the real F05 endpoint.
     if (id === 'eligibility' && method === 'GET') {
       const reader = state.users.find((u) => u.id === options.get('readerId') && u.role === 'Reader');
@@ -237,19 +239,123 @@ async function mockRequest(method, path, body) {
       return { loan: clone(loan), copy: clone(copy), hold: clone(state.reservations.find((r) => r.heldCopyId === copy.id && r.status === 'Ready') || null) };
     }
     if (id === 'renew' && method === 'POST') {
-      const loan = state.loans.find((l) => l.id === body?.loanId) ?? error(404, 'NOT_FOUND', 'Loan not found');
+      const loan = state.loans.find(
+        (l) => l.id === body?.loanId
+      ) ?? error(404, 'LOAN_NOT_FOUND', 'Loan not found');
+
+      if (actor.role === 'Reader' && loan.readerId !== actor.id) {
+        error(403, 'FORBIDDEN', 'Readers may only renew their own loans');
+      }
+
+      if (loan.returnedAt) {
+        error(409, 'LOAN_ALREADY_RETURNED', 'Loan already returned');
+      }
+
+      if (loan.renewedAt) {
+        error(422, 'RENEWAL_LIMIT_EXCEEDED', 'Maximum one renewal');
+      }
+
+      if (isOverdue(loan)) {
+        error(422, 'OVERDUE_RENEWAL_DENIED', 'Loan is overdue');
+      }
+
       const titleId = getCopy(loan.copyId).titleId;
-      if (loan.returnedAt || isOverdue(loan) || loan.renewedAt || state.reservations.some((r) => r.titleId === titleId && active(r))) error(422, 'RENEWAL_NOT_ALLOWED', 'Loan is not eligible for renewal');
-      loan.dueAt = new Date(new Date(loan.dueAt).getTime() + 14 * 86400000).toISOString();
-      loan.renewedAt = nowIso(); return clone(loan);
+
+      if (state.reservations.some(
+        (r) => r.titleId === titleId && r.status === 'Pending'
+      )) {
+        error(422, 'PENDING_RESERVATION_EXISTS', 'Pending reservation exists');
+      }
+
+      loan.dueAt = new Date(
+        new Date(loan.dueAt).getTime() + 14 * 86400000
+      ).toISOString();
+
+      loan.renewedAt = nowIso();
+
+      return {
+        ...clone(loan),
+        loanId: loan.id,
+        dueDate: loan.dueAt,
+        renewalsCount: 1,
+        status: 'ACTIVE',
+      };
     }
   }
   if (area === 'dashboard') {
     const role = currentReader();
     if (id === 'reader') {
-      if (role.role !== 'Reader') error(403, 'FORBIDDEN', 'Reader dashboard only');
-      const loans = state.loans.filter((l) => l.readerId === role.id);
-      return { loans: clone(loans.map((loan) => ({ ...loan, overdue: isOverdue(loan) }))), reservations: state.reservations.filter((r) => r.readerId === role.id).map(queueEntry), overdueCount: loans.filter((loan) => isOverdue(loan)).length };
+      if (role.role !== 'Reader') {
+        error(403, 'FORBIDDEN', 'Reader dashboard only');
+      }
+
+      const loans = state.loans
+        .filter((l) => l.readerId === role.id && !l.returnedAt)
+        .map((loan) => {
+          const copy = getCopy(loan.copyId);
+          const title = getTitle(copy.titleId);
+          const overdue = isOverdue(loan);
+
+          const pending = state.reservations.some(
+            (r) => r.titleId === title.id && r.status === 'Pending'
+          );
+
+          const renewBlockReason = loan.renewedAt
+            ? 'RENEWAL_LIMIT_EXCEEDED'
+            : overdue
+              ? 'OVERDUE_RENEWAL_DENIED'
+              : pending
+                ? 'PENDING_RESERVATION_EXISTS'
+                : null;
+
+          return {
+            ...clone(loan),
+            loanId: loan.id,
+            titleId: title.id,
+            bookTitle: title.title,
+            author: title.author,
+            isbn: title.isbn,
+            barcode: copy.barcode,
+            dueDate: loan.dueAt,
+            overdue,
+            isOverdue: overdue,
+            lateDays: overdue
+              ? Math.ceil((Date.now() - new Date(loan.dueAt).getTime()) / 86400000)
+              : 0,
+            renewalsCount: loan.renewedAt ? 1 : 0,
+            canRenew: !renewBlockReason,
+            renewBlockReason,
+            copy: {
+              ...clone(copy),
+              title: clone(title),
+            },
+          };
+        });
+
+      const reservations = state.reservations
+        .filter((r) => r.readerId === role.id && active(r))
+        .map((r) => {
+          const title = getTitle(r.titleId);
+
+          return {
+            ...queueEntry(r),
+            bookTitle: title.title,
+            author: title.author,
+            isbn: title.isbn,
+            title: clone(title),
+          };
+        });
+
+      const overdueCount = loans.filter(
+        (loan) => loan.isOverdue
+      ).length;
+
+      return {
+        loans,
+        reservations,
+        overdueCount,
+        hasOverdue: overdueCount > 0,
+      };
     }
     if (id === 'overdue') {
       if (role.role !== 'Librarian') error(403, 'FORBIDDEN', 'Librarian dashboard only');
