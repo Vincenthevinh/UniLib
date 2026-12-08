@@ -8,9 +8,12 @@ export function Input({
   placeholder = '',
   error = '',
   required = false,
+  id,
   ...rest
 }) {
-  const inputId = useId();
+  const generatedId = useId();
+  const inputId = id || generatedId;
+  const errorId = `${inputId}-error`;
 
   return (
     <div className="ui-field">
@@ -27,12 +30,13 @@ export function Input({
         onChange={onChange}
         placeholder={placeholder}
         required={required}
+        aria-describedby={error ? errorId : undefined}
         aria-invalid={Boolean(error)}
         className="ui-control"
         {...rest}
       />
       {error && (
-        <span role="alert" className="ui-error-text">
+        <span id={errorId} role="alert" className="ui-error-text">
           {error}
         </span>
       )}

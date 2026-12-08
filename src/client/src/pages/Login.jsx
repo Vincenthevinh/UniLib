@@ -55,7 +55,7 @@ export default function Login() {
     <section aria-labelledby="scr01-title" className="auth-container">
       <h1 id="scr01-title">SCR-01 · UniLib Sign In</h1>
       <p>Sign in with your username or email address and password.</p>
-      {genericError && <Alert variant="error" role="alert">{genericError}</Alert>}
+      {genericError && <Alert variant="error" role="alert" message={genericError} />}
       <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
         <Input id="login-identifier" label="Username or Email" type="text" value={identifier}
           onChange={(e) => { setIdentifier(e.target.value); if (fieldErrors.identifier) setFieldErrors((prev) => ({ ...prev, identifier: '' })); }}

@@ -92,7 +92,7 @@ export default function BookDetail() {
     <div className="copy-summary" aria-label="Copy availability summary">
       <span>Total: <strong>{counts.total}</strong></span><span>Available: <strong>{counts.available}</strong></span><span>Borrowed: <strong>{counts.borrowed}</strong></span><span>Reserved: <strong>{counts.reserved}</strong></span>
     </div>
-    {successMsg && <Alert variant="success" role="status">{successMsg}</Alert>}
+    {successMsg && <Alert variant="success" role="status" message={successMsg} />}
     <div className="reserve-action">
       <span title={reserveDisabledReason || 'Reserve this book title'}><Button type="button" variant="primary" disabled={!canReserve} aria-describedby="reserve-status-note" onClick={() => setIsReserveModalOpen(true)}>Reserve</Button></span>
       <p id="reserve-status-note" className="reserve-note">{canReserve ? 'No copies are currently available (Available = 0). You can place a reservation.' : reserveDisabledReason}</p>

@@ -24,12 +24,12 @@ const ALERT_STYLES = {
   },
 };
 
-export function Alert({ variant = 'info', title, message, onDismiss }) {
+export function Alert({ variant = 'info', title, message, onDismiss, role }) {
   const palette = ALERT_STYLES[variant] || ALERT_STYLES.info;
 
   return (
     <div
-      role="status"
+      role={role || (variant === 'error' ? 'alert' : 'status')}
       className="ui-alert"
       style={{
         backgroundColor: palette.bg,

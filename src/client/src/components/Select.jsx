@@ -7,9 +7,12 @@ export function Select({
   options = [],
   placeholder = 'Select an option',
   error = '',
+  id,
   ...rest
 }) {
-  const selectId = useId();
+  const generatedId = useId();
+  const selectId = id || generatedId;
+  const errorId = `${selectId}-error`;
 
   return (
     <div className="ui-field">
@@ -23,6 +26,7 @@ export function Select({
         value={value}
         onChange={onChange}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? errorId : undefined}
         className="ui-control"
         {...rest}
       >
@@ -34,7 +38,7 @@ export function Select({
         ))}
       </select>
       {error && (
-        <span role="alert" className="ui-error-text">
+        <span id={errorId} role="alert" className="ui-error-text">
           {error}
         </span>
       )}
