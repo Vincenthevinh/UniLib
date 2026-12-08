@@ -21,7 +21,7 @@ import Users from '../pages/admin/Users.jsx';
 
 function Forbidden() {
   const { user, logout } = useAuth();
-  const home = { Reader: '/reader/catalog', Librarian: '/librarian/catalog', Administrator: '/admin/users' }[user?.role];
+  const home = { Reader: '/reader/catalog', Librarian: '/librarian/borrow', Administrator: '/admin/users' }[user?.role];
   const signIn = async () => {
     try { await logout(); } catch { /* local logout still completes */ }
     window.location.replace('/login');
@@ -41,7 +41,7 @@ export default function AppRouter() {
     <Route element={<AuthLayout />}><Route path="/login" element={<Login />} /></Route>
     <Route path="/forbidden" element={<Forbidden />} />
     <Route path="/reader" element={<RequireRole allowedRoles={['Reader']}><ReaderLayout /></RequireRole>}>
-      <Route index element={<Navigate to="catalog" replace />} />
+      <Route index element={<Navigate to="borrow" replace />} />
       <Route path="catalog" element={<Catalog />} />
       <Route path="books/:bookId" element={<BookDetail />} />
       <Route path="dashboard" element={<Dashboard />} />
