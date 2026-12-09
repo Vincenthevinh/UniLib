@@ -14,5 +14,8 @@
     "lint:server": "npm --prefix src/server run lint",
     "lint:client": "npm --prefix src/client run lint",
     "lint": "npm --prefix src/server run lint && npm --prefix src/client run lint"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
   }
 }

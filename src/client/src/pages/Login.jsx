@@ -6,7 +6,7 @@ import { businessErrorMessage } from '../api/businessErrors.js';
 
 function getRoleHomeRoute(role) {
   if (role === 'Reader') return '/reader/catalog';
-  if (role === 'Librarian') return '/librarian/catalog';
+  if (role === 'Librarian') return '/librarian/borrow';
   if (role === 'Administrator') return '/admin/users';
   return '/login';
 }
@@ -45,7 +45,13 @@ export default function Login() {
       if (role) navigate(target, { replace: true });
     } catch (error) {
       // Invalid credentials always have the same generic message (AC-F01-02).
-      setGenericError(error?.status === 401 ? 'Invalid username/email or password.' : businessErrorMessage(error));
+      const inactive = error?.code === 'ACCOUNT_INACTIVE'
+        || /deactivated|inactive/i.test(error?.serverMessage || '');
+      setGenericError(inactive
+        ? 'Your account has been deactivated. Please contact the library administration.'
+        : error?.status === 401
+          ? 'Invalid username/email or password.'
+          : businessErrorMessage(error));
     } finally {
       setSubmitting(false);
     }

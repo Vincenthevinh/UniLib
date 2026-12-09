@@ -54,6 +54,17 @@ describe("F06 reservation and hold rules", () => {
   test("third active reservation is rejected", async () => {
     tx.reservation.count.mockReset().mockResolvedValueOnce(2).mockResolvedValueOnce(0);
     await expect(svc.placeReservation(readerId, titleId, now)).rejects.toMatchObject({ status: 422, code: "RESERVATION_LIMIT" });
+    expect(tx.reservation.create).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [1, 0, "TITLE_ALREADY_BORROWED"],
+    [0, 1, "RESERVATION_DUPLICATE"],
+  ])("distinguishes same-title loans (%i) from existing reservations (%i)", async (loans, holds, code) => {
+    tx.loan.count.mockReset().mockResolvedValueOnce(loans).mockResolvedValueOnce(0);
+    tx.reservation.count.mockReset().mockResolvedValueOnce(holds).mockResolvedValueOnce(holds);
+    await expect(svc.placeReservation(readerId, titleId, now)).rejects.toMatchObject({ status: 422, code });
+    expect(tx.reservation.create).not.toHaveBeenCalled();
   });
 
   test("overdue loan blocks new reservation", async () => {

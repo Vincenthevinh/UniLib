@@ -5,12 +5,13 @@ const TOKEN_KEY = 'unilib_access_token';
 export const API_SESSION_EXPIRED = 'unilib:session-expired';
 
 export class ApiError extends Error {
-  constructor(code, status = 0, details = undefined) {
+  constructor(code, status = 0, details = undefined, serverMessage = undefined) {
     super(businessErrorMessage({ code, status }));
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
     this.details = details;
+    this.serverMessage = serverMessage;
   }
 }
 
@@ -106,7 +107,7 @@ export function createHttpClient({
     }
     if (!response.ok) {
       const fallback = response.status === 401 ? 'UNAUTHORIZED' : response.status === 403 ? 'FORBIDDEN' : `HTTP_${response.status}`;
-      throw new ApiError(payload?.error?.code || fallback, response.status, payload?.error?.details);
+      throw new ApiError(payload?.error?.code || fallback, response.status, payload?.error?.details, payload?.error?.message);
     }
     return payload;
   }

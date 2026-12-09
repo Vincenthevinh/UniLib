@@ -50,7 +50,7 @@ export default function StaffLayout({ role, title, subtitle, home, navigation, n
             <div><span className="staff-shell-name">{name}</span><small>{role}</small></div>
           </div>
         </header>
-        <div className="shell-content staff-shell-content" id="staff-content" tabIndex={-1}>
+        <main className="shell-content staff-shell-content" id="staff-content" tabIndex={-1}>
           <nav className="staff-breadcrumb" aria-label="Breadcrumb">
             <ol>
               <li><Link to={home}>{role === 'Administrator' ? 'Administration' : 'Library operations'}</Link></li>
@@ -58,7 +58,7 @@ export default function StaffLayout({ role, title, subtitle, home, navigation, n
             </ol>
           </nav>
           <Outlet />
-        </div>
+        </main>
       </div>
     </div>
   );

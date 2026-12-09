@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import AuthLayout from '../layouts/AuthLayout.jsx';
 import ReaderLayout from '../layouts/ReaderLayout.jsx';
@@ -6,22 +6,31 @@ import LibrarianLayout from '../layouts/LibrarianLayout.jsx';
 import AdminLayout from '../layouts/AdminLayout.jsx';
 import RequireRole from '../components/RequireRole.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import Login from '../pages/Login.jsx';
-import Catalog from '../pages/reader/Catalog.jsx';
-import BookDetail from '../pages/reader/BookDetail.jsx';
-import Dashboard from '../pages/reader/Dashboard.jsx';
 import States from '../pages/dev/States.jsx';
-import StaffCatalog from '../pages/librarian/Catalog.jsx';
-import Copies from '../pages/librarian/Copies.jsx';
-import Borrow from '../pages/librarian/Borrow.jsx';
-import Return from '../pages/librarian/Return.jsx';
-import HoldShelf from '../pages/librarian/HoldShelf.jsx';
-import Overdue from '../pages/librarian/Overdue.jsx';
-import Users from '../pages/admin/Users.jsx';
+import ReaderDashboard from '../pages/reader/ReaderDashboard.jsx';
+const Login = lazy(() => import('../pages/Login.jsx'));
+const Catalog = lazy(() => import('../pages/reader/Catalog.jsx'));
+const BookDetail = lazy(() => import('../pages/reader/BookDetail.jsx'));
+const StaffCatalog = lazy(() => import('../pages/librarian/Catalog.jsx'));
+const Copies = lazy(() => import('../pages/librarian/Copies.jsx'));
+const Borrow = lazy(() => import('../pages/librarian/Borrow.jsx'));
+const Return = lazy(() => import('../pages/librarian/Return.jsx'));
+const HoldShelf = lazy(() => import('../pages/librarian/HoldShelf.jsx'));
+const Overdue = lazy(() => import('../pages/librarian/Overdue.jsx'));
+const Users = lazy(() => import('../pages/admin/Users.jsx'));
+
+function RouteLoading() {
+  return <main className="route-loading" aria-live="polite" aria-busy="true">
+    <div className="route-loading__card">
+      <span className="skeleton-shape route-loading__line" aria-hidden="true" />
+      <p>Loading workspace…</p>
+    </div>
+  </main>;
+}
 
 function Forbidden() {
   const { user, logout } = useAuth();
-  const home = { Reader: '/reader/catalog', Librarian: '/librarian/catalog', Administrator: '/admin/users' }[user?.role];
+  const home = { Reader: '/reader/catalog', Librarian: '/librarian/borrow', Administrator: '/admin/users' }[user?.role];
   const signIn = async () => {
     try { await logout(); } catch { /* local logout still completes */ }
     window.location.replace('/login');
@@ -34,17 +43,22 @@ function Forbidden() {
   </main>;
 }
 
+function ReaderDashboardRoute() {
+  const { user } = useAuth();
+  return <ReaderDashboard key={user?.id ?? user?.username} />;
+}
+
 export default function AppRouter() {
-  return <Routes>
+  return <Suspense fallback={<RouteLoading />}><Routes>
     {import.meta.env.DEV && <Route path="/dev/states" element={<States />} />}
     <Route path="/" element={<Navigate to="/login" replace />} />
     <Route element={<AuthLayout />}><Route path="/login" element={<Login />} /></Route>
     <Route path="/forbidden" element={<Forbidden />} />
     <Route path="/reader" element={<RequireRole allowedRoles={['Reader']}><ReaderLayout /></RequireRole>}>
-      <Route index element={<Navigate to="catalog" replace />} />
+      <Route index element={<Navigate to="borrow" replace />} />
       <Route path="catalog" element={<Catalog />} />
       <Route path="books/:bookId" element={<BookDetail />} />
-      <Route path="dashboard" element={<Dashboard />} />
+      <Route path="dashboard" element={<ReaderDashboardRoute />} />
     </Route>
     <Route path="/librarian" element={<RequireRole allowedRoles={['Librarian']}><LibrarianLayout /></RequireRole>}>
       <Route index element={<Navigate to="catalog" replace />} />
@@ -63,5 +77,5 @@ export default function AppRouter() {
       <Route path="*" element={<Navigate to="/admin/users" replace />} />
     </Route>
     <Route path="*" element={<Navigate to="/login" replace />} />
-  </Routes>;
+  </Routes></Suspense>;
 }
