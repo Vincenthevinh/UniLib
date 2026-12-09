@@ -278,3 +278,7 @@ node scripts/smoke-demo-browser.mjs
 ```
 
 Coverage gate: `npm --prefix src/server run test:coverage` với PostgreSQL test riêng theo hướng dẫn Q1. Khi chạy Vite với API Docker 18081 thay vì server native 4000, đặt `VITE_PROXY_TARGET=http://127.0.0.1:18081`. Dừng demo bằng `docker compose -f docker-compose.demo.yml stop` (giữ volume).
+
+### Temporary public API demo for A6
+
+See [Q6 public demo handoff](src/W2/Q6-public-demo.md) for the isolated HTTPS API, Vercel rewrite, private demo credentials handoff, verification, and teardown. This is separate from the loopback demo and is not stable managed hosting.

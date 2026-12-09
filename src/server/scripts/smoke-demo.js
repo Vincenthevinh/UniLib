@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 
 const base = new URL(process.env.DEMO_BASE_URL || 'http://127.0.0.1:18082');
-if (process.env.ALLOW_DEMO_SMOKE !== 'true' ||
-    !['127.0.0.1', 'localhost'].includes(base.hostname) ||
-    base.protocol !== 'http:' || base.port !== '18082' ||
+const loopback = ['127.0.0.1', 'localhost'].includes(base.hostname) &&
+    base.protocol === 'http:' && base.port === '18082';
+const publicDemo = process.env.ALLOW_PUBLIC_DEMO_SMOKE === 'true' &&
+    base.protocol === 'https:' && base.hostname.endsWith('.trycloudflare.com') &&
+    base.origin === process.env.PUBLIC_DEMO_ORIGIN;
+if (process.env.ALLOW_DEMO_SMOKE !== 'true' || (!loopback && !publicDemo) ||
     base.username || base.password || base.pathname !== '/' || base.search || base.hash) {
-  throw new Error('Mutating smoke requires ALLOW_DEMO_SMOKE=true and the isolated loopback demo on port 18082.');
+  throw new Error('Mutating smoke requires an explicitly opted-in isolated demo; never use production data.');
 }
 const password = process.env.DEMO_PASSWORD || 'UniLibDemo!2026';
 const day = 86400000;
@@ -41,7 +44,7 @@ function pass(label) { console.log('PASS ' + label); }
 
 async function main() {
   // Verify the built SPA and the same-origin API proxy, not a Vite mock.
-  for (const path of ['/', '/reader/catalog', '/admin/users']) {
+  for (const path of publicDemo ? [] : ['/', '/reader/catalog', '/admin/users']) {
     const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(10000) });
     assert.equal(response.status, 200);
     assert.match(await response.text(), /id="root"/);
