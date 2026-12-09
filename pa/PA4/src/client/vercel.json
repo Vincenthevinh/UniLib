@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://triple-promotion-attended-shark.trycloudflare.com/api/:path*" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/forbidden", "destination": "/index.html" },
+    { "source": "/reader/:path*", "destination": "/index.html" },
+    { "source": "/librarian/:path*", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
+  ]
+}
