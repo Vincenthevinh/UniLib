@@ -1042,7 +1042,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
     });
 
     it('POST /api/v1/loans/:id/renew routes to renewLoan', async () => {
-      const baseDue = new Date('2026-12-10T10:00:00.000Z');
+      const baseDue = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
       const loanRecord = {
         id: loanId,
         readerId,
