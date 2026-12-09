@@ -1,0 +1,22 @@
+N6 verification | 09/12/2026 | revised package
+Main 04027340f6672932d2c7a886fc60912e244da9ce
+Q5 101d1a6cbc6e1ec10912beb6afc194068464b384 (open PR #146)
+Q6 3c86bc8f57cdb24916d84b5d3df56cba192e2c6d (open stacked PR #147)
+Source FR blob a9aa9a7ca887b7004f6ceb1ed82840526963bd7e
+Source AC blob a42fb913963fa11462a55cea1e79ab53b6b2f9de
+Master TC blob e0cb5bd0b2675920dd6dee4e7e0eff38e3a25a89 (same main/Q5/Q6)
+Q5 04c blob b1d406b31adc78ed5d6912377d18e73b0e2a1145
+N5 04d blob 2ae527005efc6422f7fdfbb5176b05e8fc33584d (main)
+PASS exact FR ID and priority sets 32/32 (29 Must, 3 Should)
+PASS exact AC ID set 30/30
+PASS 62 unique rows, 62 nonempty valid master TC mappings, 62 Covered=Yes (design only)
+PASS no invalid TC or AC-to-FR references; 40 distinct master TC IDs referenced out of 40 (nonfunctional/UI cases may be outside FR/AC coverage)
+PASS package path scope: 5 files; 0 target path collisions in inspected main/Q5/Q6 Git trees
+PASS main repository/client/server checks (3/3) verified from GitHub, client 220/220 (23 suites), server 368/368 (17 suites), build 1.18s
+Main job URLs:
+https://github.com/Vincenthevinh/UniLib/actions/runs/ (see main commit checks for exact run)
+Client job 148284071104; server job 148284071791; repository job 148284072078
+Q5 latest CI in progress at inspection; Q6 no checks returned, stacked on Q5. Q6 reports HTTP and limited browser smoke twice, not N6 full UI mutation rehearsal.
+Local git ls-remote: FAILED (Could not resolve host github.com); Docker executable absent. Fresh npm lint/test/build NOT RUN; deployed N6 F3/F5 NOT RUN.
+Semantic mapping and final PA4 compile pending Vinh review. No claim all tests ran on N6. No repo writes.
+PASS git diff --cached --check and add-only staging (local synthetic index, not a full repository clone).
