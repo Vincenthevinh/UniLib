@@ -25,7 +25,18 @@ const copies = titles.flatMap((t, i) => {
     status, createdAt: iso(-35), updatedAt: iso(-1),
   }));
 });
+copies.push({
+  id: uuid(1100),
+  titleId: titles[3].id,
+  barcode: 'UL-RENEW-001',
+  shelfLocation: 'S1-4',
+  conditionNotes: null,
+  status: 'Borrowed',
+  createdAt: iso(-35),
+  updatedAt: iso(-2),
+});
 const loans = [
+  { id: uuid(2004), readerId: users[0].id, copyId: uuid(1100), checkedOutAt: iso(-2), dueAt: iso(12), returnedAt: null, renewedAt: null },
   // Reader 1 has one overdue loan; Reader 2 has a non-overdue loan.
   { id: uuid(2001), readerId: users[0].id, copyId: copies[0].id, checkedOutAt: iso(-30), dueAt: iso(-16), returnedAt: null, renewedAt: null },
   { id: uuid(2002), readerId: users[3].id, copyId: copies[1].id, checkedOutAt: iso(-3), dueAt: iso(11), returnedAt: null, renewedAt: null },
