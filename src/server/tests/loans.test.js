@@ -1,3 +1,4 @@
+
 import { jest, describe, beforeEach, it, expect } from '@jest/globals';
 import jwt from 'jsonwebtoken';
 
@@ -10,6 +11,9 @@ const loanId = '66666666-6666-4666-8666-666666666666';
 const holdId = '77777777-7777-4777-8777-777777777777';
 
 const testSecret = 'unit-test-secret-at-least-32-characters';
+
+// Time constants
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function tokenFor(sub, role) {
   return jwt.sign({ sub, role }, testSecret, { algorithm: 'HS256' });
@@ -65,6 +69,7 @@ beforeEach(() => {
         isActive: true,
       };
     }
+
     if (where?.id === readerId) {
       return {
         id: readerId,
@@ -75,6 +80,7 @@ beforeEach(() => {
         isActive: true,
       };
     }
+
     if (where?.id === otherReaderId) {
       return {
         id: otherReaderId,
@@ -85,6 +91,7 @@ beforeEach(() => {
         isActive: true,
       };
     }
+
     return null;
   });
 
@@ -109,7 +116,12 @@ beforeEach(() => {
     barcode: 'UNI-001-01',
     status: 'Available',
     conditionNotes: null,
-    title: { id: titleId, title: 'Database Systems', isbn: '9781000000017', isActive: true },
+    title: {
+      id: titleId,
+      title: 'Database Systems',
+      isbn: '9781000000017',
+      isActive: true,
+    },
   });
 
   tx.loan.count.mockResolvedValue(0);
@@ -118,6 +130,7 @@ beforeEach(() => {
     id: loanId,
     ...data,
   }));
+
   tx.bookCopy.update.mockImplementation(async ({ where, data }) => ({
     id: where.id,
     titleId,
@@ -130,6 +143,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
   describe('AC-F05-01 & FR-F06-06: Standard Checkout & Reserved Hold Fulfillment', () => {
     it('AC-F05-01: checks out Available copy with +14 days dueAt, transitions copy to Borrowed, and acquires FOR UPDATE locks', async () => {
       const before = Date.now();
+
       const res = await request(app)
         .post('/api/loans/checkout')
         .set('Authorization', `Bearer ${tokenFor(librarianId, 'Librarian')}`)
@@ -143,12 +157,14 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         status: 'ACTIVE',
         renewalsCount: 0,
       });
+
       expect(res.body.data.copy.status).toBe('Borrowed');
 
       const checkedOutMs = new Date(res.body.data.checkedOutAt).getTime();
       const dueMs = new Date(res.body.data.dueAt).getTime();
+
       expect(checkedOutMs).toBeGreaterThanOrEqual(before - 1000);
-      expect(dueMs - checkedOutMs).toBe(14 * 24 * 60 * 60 * 1000);
+      expect(dueMs - checkedOutMs).toBe(14 * DAY_MS);
 
       // Verify canonical lock order: User -> BookTitle -> BookCopy
       expect(tx.$queryRawUnsafe).toHaveBeenNthCalledWith(
@@ -156,11 +172,13 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         'SELECT id FROM "users" WHERE id = $1::uuid FOR UPDATE',
         readerId
       );
+
       expect(tx.$queryRawUnsafe).toHaveBeenNthCalledWith(
         2,
         'SELECT id FROM "book_titles" WHERE id = $1::uuid FOR UPDATE',
         titleId
       );
+
       expect(tx.$queryRawUnsafe).toHaveBeenNthCalledWith(
         3,
         'SELECT id FROM "book_copies" WHERE id = $1::uuid FOR UPDATE',
@@ -169,14 +187,21 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
     });
 
     it('FR-F06-06: fulfills Ready reservation when matching Reader checks out Reserved copy', async () => {
-      const futureExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const futureExpiry = new Date(Date.now() + DAY_MS);
+
       tx.bookCopy.findUnique.mockResolvedValue({
         id: copyId,
         titleId,
         barcode: 'UNI-001-01',
         status: 'Reserved',
-        title: { id: titleId, title: 'Database Systems', isbn: '9781000000017', isActive: true },
+        title: {
+          id: titleId,
+          title: 'Database Systems',
+          isbn: '9781000000017',
+          isActive: true,
+        },
       });
+
       tx.reservation.findFirst.mockResolvedValue({
         id: holdId,
         titleId,
@@ -185,6 +210,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         status: 'Ready',
         expiresAt: futureExpiry,
       });
+
       tx.reservation.findUnique.mockResolvedValue({
         id: holdId,
         titleId,
@@ -193,6 +219,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         status: 'Ready',
         expiresAt: futureExpiry,
       });
+
       tx.reservation.update.mockImplementation(async ({ where, data }) => ({
         id: where.id,
         titleId,
@@ -208,10 +235,12 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
 
       expect(res.status).toBe(201);
       expect(res.body.data.copy.status).toBe('Borrowed');
+
       expect(res.body.data.fulfilledReservation).toMatchObject({
         id: holdId,
         status: 'Fulfilled',
       });
+
       expect(tx.reservation.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: holdId },
@@ -221,14 +250,21 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
     });
 
     it('FR-F06-06 negative: rejects checkout when Reserved copy belongs to a different Reader', async () => {
-      const futureExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const futureExpiry = new Date(Date.now() + DAY_MS);
+
       tx.bookCopy.findUnique.mockResolvedValue({
         id: copyId,
         titleId,
         barcode: 'UNI-001-01',
         status: 'Reserved',
-        title: { id: titleId, title: 'Database Systems', isbn: '9781000000017', isActive: true },
+        title: {
+          id: titleId,
+          title: 'Database Systems',
+          isbn: '9781000000017',
+          isActive: true,
+        },
       });
+
       tx.reservation.findFirst.mockResolvedValue({
         id: holdId,
         titleId,
@@ -237,6 +273,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         status: 'Ready',
         expiresAt: futureExpiry,
       });
+
       tx.reservation.findUnique.mockResolvedValue({
         id: holdId,
         titleId,
@@ -261,8 +298,8 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
   describe('AC-F05-02: Maximum Loan Limit Boundary (BR-01)', () => {
     it('AC-F05-02: rejects 4th loan when Reader already has 3 active loans without modifying DB', async () => {
       tx.loan.count
-        .mockResolvedValueOnce(3) // activeLoansCount === 3
-        .mockResolvedValueOnce(0); // overdueLoansCount === 0
+        .mockResolvedValueOnce(3)
+        .mockResolvedValueOnce(0);
 
       const res = await request(app)
         .post('/api/loans/checkout')
@@ -279,8 +316,8 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
   describe('AC-F05-03: Overdue Borrowing Suspension & Inactive Reader (BR-04)', () => {
     it('AC-F05-03: rejects checkout when Reader has at least 1 overdue loan without modifying DB', async () => {
       tx.loan.count
-        .mockResolvedValueOnce(1) // activeLoansCount
-        .mockResolvedValueOnce(1); // overdueLoansCount >= 1
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(1);
 
       const res = await request(app)
         .post('/api/loans/checkout')
@@ -321,20 +358,27 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         barcode: 'UNI-001-01',
         status: 'Borrowed',
         conditionNotes: null,
-        title: { id: titleId, title: 'Database Systems', isbn: '9781000000017' },
+        title: {
+          id: titleId,
+          title: 'Database Systems',
+          isbn: '9781000000017',
+        },
       });
+
       tx.loan.findFirst.mockResolvedValue({
         id: loanId,
         readerId,
         copyId,
         returnedAt: null,
       });
+
       tx.loan.update.mockImplementation(async ({ where, data }) => ({
         id: where.id,
         readerId,
         copyId,
         ...data,
       }));
+
       tx.reservation.findFirst.mockResolvedValue(null);
 
       const res = await request(app)
@@ -346,6 +390,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
       expect(res.body.data.loanStatus).toBe('RETURNED');
       expect(res.body.data.copy.status).toBe('Available');
       expect(res.body.data.hold).toBeNull();
+
       expect(tx.bookCopy.update).toHaveBeenCalledWith({
         where: { id: copyId },
         data: { status: 'Available' },
@@ -359,26 +404,34 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         barcode: 'UNI-001-01',
         status: 'Borrowed',
         conditionNotes: null,
-        title: { id: titleId, title: 'Database Systems', isbn: '9781000000017' },
+        title: {
+          id: titleId,
+          title: 'Database Systems',
+          isbn: '9781000000017',
+        },
       });
+
       tx.loan.findFirst.mockResolvedValue({
         id: loanId,
         readerId,
         copyId,
         returnedAt: null,
       });
+
       tx.loan.update.mockImplementation(async ({ where, data }) => ({
         id: where.id,
         readerId,
         copyId,
         ...data,
       }));
+
       tx.reservation.findFirst.mockResolvedValue({
         id: holdId,
         readerId: otherReaderId,
         titleId,
         status: 'Pending',
       });
+
       tx.reservation.update.mockImplementation(async ({ where, data }) => ({
         id: where.id,
         readerId: otherReaderId,
@@ -394,6 +447,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
       expect(res.status).toBe(200);
       expect(res.body.data.loanStatus).toBe('RETURNED');
       expect(res.body.data.copy.status).toBe('Reserved');
+
       expect(res.body.data.hold).toMatchObject({
         id: holdId,
         readerId: otherReaderId,
@@ -403,7 +457,9 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
 
       const readyMs = new Date(res.body.data.hold.readyAt).getTime();
       const expiresMs = new Date(res.body.data.hold.expiresAt).getTime();
-      expect(expiresMs - readyMs).toBe(72 * 60 * 60 * 1000);
+
+      expect(expiresMs - readyMs).toBe(72 * DAY_MS);
+
       expect(tx.bookCopy.update).toHaveBeenCalledWith({
         where: { id: copyId },
         data: { status: 'Reserved' },
@@ -418,6 +474,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         status: 'Available',
         title: { id: titleId, title: 'Database Systems' },
       });
+
       tx.loan.findFirst.mockResolvedValue(null);
 
       const res = await request(app)
@@ -431,7 +488,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
   });
 
   describe('AC-F05-06: Loan Renewal Policy (BR-03)', () => {
-    const baseDue = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+    const baseDue = new Date(Date.now() + 14 * DAY_MS);
 
     it('AC-F05-06 (1st renewal): extends dueAt by +14 days when active, not overdue, not renewed, and no pending holds', async () => {
       const loanRecord = {
@@ -443,9 +500,11 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         renewedAt: null,
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },
       };
+
       mockPrisma.loan.findUnique.mockResolvedValue(loanRecord);
       tx.loan.findUnique.mockResolvedValue(loanRecord);
       tx.reservation.count.mockResolvedValue(0);
+
       tx.loan.update.mockImplementation(async ({ where, data }) => ({
         id: where.id,
         readerId,
@@ -459,8 +518,9 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.data.renewalsCount).toBe(1);
+
       expect(new Date(res.body.data.dueAt).getTime()).toBe(
-        baseDue.getTime() + 14 * 24 * 60 * 60 * 1000
+        baseDue.getTime() + 14 * DAY_MS
       );
     });
 
@@ -474,6 +534,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         renewedAt: new Date(Date.now() - DAY_MS),
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },
       };
+
       mockPrisma.loan.findUnique.mockResolvedValue(alreadyRenewedLoan);
       tx.loan.findUnique.mockResolvedValue(alreadyRenewedLoan);
 
@@ -496,6 +557,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         renewedAt: null,
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },
       };
+
       mockPrisma.loan.findUnique.mockResolvedValue(overdueLoan);
       tx.loan.findUnique.mockResolvedValue(overdueLoan);
 
@@ -518,6 +580,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         renewedAt: null,
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },
       };
+
       mockPrisma.loan.findUnique.mockResolvedValue(loanRecord);
       tx.loan.findUnique.mockResolvedValue(loanRecord);
       tx.reservation.count.mockResolvedValue(1);
@@ -562,6 +625,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         .post('/api/loans/checkout')
         .set('Authorization', `Bearer ${tokenFor(readerId, 'Reader')}`)
         .send({ readerId, barcode: 'UNI-001-01' });
+
       expect(readerCheckout.status).toBe(403);
       expect(readerCheckout.body.error.code).toBe('FORBIDDEN');
 
@@ -569,6 +633,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         .post('/api/loans/return')
         .set('Authorization', `Bearer ${tokenFor(readerId, 'Reader')}`)
         .send({ barcode: 'UNI-001-01' });
+
       expect(readerReturn.status).toBe(403);
       expect(readerReturn.body.error.code).toBe('FORBIDDEN');
       expect(tx.loan.create).not.toHaveBeenCalled();
@@ -583,10 +648,13 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
       mockPrisma.$transaction.mockImplementation(async (fn) => {
         const previous = lockQueue;
         let release;
+
         lockQueue = new Promise((resolve) => {
           release = resolve;
         });
+
         await previous;
+
         try {
           return await fn(tx);
         } finally {
@@ -599,20 +667,32 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         titleId,
         barcode: 'UNI-001-01',
         status: copyState,
-        title: { id: titleId, title: 'Database Systems', isbn: '9781000000017', isActive: true },
+        title: {
+          id: titleId,
+          title: 'Database Systems',
+          isbn: '9781000000017',
+          isActive: true,
+        },
       }));
 
       tx.bookCopy.update.mockImplementation(async ({ where, data }) => {
         copyState = data.status;
-        return { id: where.id, titleId, barcode: 'UNI-001-01', status: copyState };
+        return {
+          id: where.id,
+          titleId,
+          barcode: 'UNI-001-01',
+          status: copyState,
+        };
       });
 
       const librarianJwt = tokenFor(librarianId, 'Librarian');
+
       const [res1, res2] = await Promise.all([
         request(app)
           .post('/api/loans/checkout')
           .set('Authorization', `Bearer ${librarianJwt}`)
           .send({ readerId, barcode: 'UNI-001-01' }),
+
         request(app)
           .post('/api/loans/checkout')
           .set('Authorization', `Bearer ${librarianJwt}`)
@@ -620,6 +700,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
       ]);
 
       const statuses = [res1.status, res2.status].sort((a, b) => a - b);
+
       expect(statuses).toEqual([201, 409]);
       expect(tx.loan.create).toHaveBeenCalledTimes(1);
     });
