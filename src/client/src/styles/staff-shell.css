@@ -21,3 +21,10 @@
 .staff-skip-link { position: fixed; top: -100px; left: 12px; background: var(--color-bg-surface); color: var(--color-text-primary); padding: var(--space-3); z-index: 100; border-radius: var(--radius-md); }
 .staff-skip-link:focus { top: 12px; }
 @media (max-width: 1100px) { .staff-shell .shell-sidebar { width: 220px; } .staff-shell .shell-content { padding: var(--space-4); } }
+
+@media (max-width: 1024px) {
+  .staff-shell .shell-topbar { padding-inline: var(--space-4); }
+  .staff-shell-profile { min-width: 0; }
+  .staff-shell-profile > div { min-width: 0; }
+  .staff-shell-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
+}
