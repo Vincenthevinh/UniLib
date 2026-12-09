@@ -458,7 +458,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
       const readyMs = new Date(res.body.data.hold.readyAt).getTime();
       const expiresMs = new Date(res.body.data.hold.expiresAt).getTime();
 
-      expect(expiresMs - readyMs).toBe(72 * DAY_MS);
+      expect(expiresMs - readyMs).toBe(3 * DAY_MS);
 
       expect(tx.bookCopy.update).toHaveBeenCalledWith({
         where: { id: copyId },
