@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Button, Alert } from './index';
 import api from '../api/endpoints';
+import { formatBusinessError } from '../api/businessErrors';
 
 export default function ReserveModal({
   isOpen,
@@ -12,6 +13,12 @@ export default function ReserveModal({
 }) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   if (!isOpen || !book) return null;
 
@@ -36,15 +43,27 @@ export default function ReserveModal({
     setSubmitting(true);
     try {
       const created = await api.reservations.create(titleId);
-      onReserved?.(created);
+      let result = created;
+      if (result?.queuePosition == null && result?.reservation?.id) {
+        // The canonical create response normally includes queuePosition. If it does
+        // not, read the existing reservation; never POST again just to get its place.
+        try {
+          const mine = await api.reservations.mine();
+          const item = (Array.isArray(mine) ? mine : mine?.items || []).find(
+            (entry) => String(entry.id ?? entry.reservationId) === String(result.reservation.id),
+          );
+          result = { ...result, queuePosition: item?.queuePosition ?? null };
+        } catch {
+          result = { ...result, queuePosition: null };
+        }
+      }
+      if (mounted.current) onReserved?.(result);
     } catch (err) {
-      setErrorMsg(
-        err?.error?.message ||
-          err?.message ||
-          'Unable to create reservation due to business rule constraints (BR-05/BR-06).'
-      );
+      if (mounted.current) {
+        setErrorMsg(err?.code ? formatBusinessError(err) : err?.message || 'Unable to create reservation.');
+      }
     } finally {
-      setSubmitting(false);
+      if (mounted.current) setSubmitting(false);
     }
   };
 

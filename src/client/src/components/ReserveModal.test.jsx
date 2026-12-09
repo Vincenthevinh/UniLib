@@ -3,6 +3,7 @@ import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import ReserveModal from './ReserveModal.jsx';
 import api from '../api/endpoints.js';
+import { ApiError } from '../api/client.js';
 
 vi.mock('../api/endpoints.js', () => ({
   default: {
@@ -68,6 +69,20 @@ describe('ReserveModal', () => {
       reservation: { id: 'reservation-1' },
       queuePosition: 2,
     }));
+  });
+
+  it.each([
+    ['RESERVATION_LIMIT', 'BR-06: Maximum two active Reservations. Cancel an existing reservation first.'],
+    ['TITLE_ALREADY_BORROWED', 'This Reader already has an active Loan for the selected title.'],
+    ['RESERVATION_DUPLICATE', 'An active Reservation for this title already exists.'],
+  ])('shows the specific 422 message for %s and keeps the dialog open', async (code, message) => {
+    api.reservations.create.mockRejectedValue(new ApiError(code, 'Reservation rejected', 422));
+    const onReserved = vi.fn();
+    renderModal({ onReserved });
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Reservation' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(`${code}: ${message}`);
+    expect(screen.getByRole('dialog')).toBeVisible();
+    expect(onReserved).not.toHaveBeenCalled();
   });
 
   it('shows API business-rule errors without closing the modal', async () => {
