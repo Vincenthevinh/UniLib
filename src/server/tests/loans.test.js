@@ -431,7 +431,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
   });
 
   describe('AC-F05-06: Loan Renewal Policy (BR-03)', () => {
-    const baseDue = new Date('2026-12-09T10:00:00.000Z');
+    const baseDue = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
 
     it('AC-F05-06 (1st renewal): extends dueAt by +14 days when active, not overdue, not renewed, and no pending holds', async () => {
       const loanRecord = {
@@ -491,7 +491,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         id: loanId,
         readerId,
         copyId,
-        dueAt: new Date('2026-11-01T10:00:00.000Z'),
+        dueAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
         returnedAt: null,
         renewedAt: null,
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },

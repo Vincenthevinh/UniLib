@@ -9,6 +9,8 @@ describe('N4 business error mapping', () => {
     [{ code: 'COPY_NOT_AVAILABLE' }, 'Available'],
     [{ code: 'HOLD_NOT_ELIGIBLE' }, 'BR-08'],
     [{ status: 401 }, 'Sign in'],
+    [{ code: 'UNAUTHENTICATED', status: 401 }, 'Sign in'],
+    [{ code: 'DUPLICATE_RESOURCE', status: 409 }, 'already exists'],
   ])('shows guidance for %j', (error, text) => {
     expect(formatBusinessError(error)).toContain(text);
   });

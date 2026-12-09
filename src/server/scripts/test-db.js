@@ -22,4 +22,12 @@ run('scripts/check-data-design.js');
 const seconds = (performance.now() - started) / 1000;
 console.log('Database reset + seed + design checks: ' + seconds.toFixed(2) + 's');
 if (seconds >= 300) throw new Error('Database restore exceeded 5-minute gate');
-run('--experimental-vm-modules', 'node_modules/jest/bin/jest.js', '--runInBand', '--detectOpenHandles');
+const flags = process.argv.slice(2);
+const jestArgs = flags.filter(arg => arg !== '--service-coverage');
+if (flags.includes('--service-coverage')) {
+  jestArgs.push('--coverage', '--coverageProvider=v8',
+    '--collectCoverageFrom=services/*.js', '--collectCoverageFrom=src/modules/**/*.service.js',
+    '--coverageReporters=text', '--coverageReporters=json-summary',
+    '--coverageThreshold=' + JSON.stringify({ global: { lines: 80, statements: 80, functions: 80, branches: 80 } }));
+}
+run('--experimental-vm-modules', 'node_modules/jest/bin/jest.js', '--runInBand', '--detectOpenHandles', ...jestArgs);
