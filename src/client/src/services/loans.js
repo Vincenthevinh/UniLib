@@ -35,8 +35,7 @@ export const loans = Object.freeze({
     }
     return client.post('loans/return', { barcode, condition, ...(conditionNotes === undefined ? {} : { conditionNotes }) }, options);
   },
-  renew: (loanId, options) => isMockMode()
-    ? client.post('circulation/renew', { loanId }, options)
-    : client.post(`loans/${enc(loanId)}/renew`, {}, options),
+  renew: (loanId, options) =>
+    client.post(`loans/${enc(loanId)}/renew`, {}, options),
 });
 export default loans;
