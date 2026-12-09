@@ -5,7 +5,7 @@ import { Alert, Button } from './index';
 
 function defaultRouteForRole(role) {
   if (role === 'Reader') return '/reader/catalog';
-  if (role === 'Librarian') return '/librarian';
+  if (role === 'Librarian') return '/librarian/borrow';
   if (role === 'Administrator') return '/admin';
   return '/login';
 }

@@ -10,5 +10,5 @@ const navigation = [
   { to: '/librarian/overdue', label: 'Overdue Monitoring', code: 'SCR-12' },
 ];
 export default function LibrarianLayout() {
-  return <StaffLayout role="Librarian" title="Library Operations" subtitle="Library Operations" home="/librarian/catalog" navigation={navigation} navy />;
+  return <StaffLayout role="Librarian" title="Library Operations" subtitle="Library Operations" home="/librarian/borrow" navigation={navigation} navy />;
 }
