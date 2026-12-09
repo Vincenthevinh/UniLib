@@ -79,7 +79,7 @@ async function mockRequest(method, path, body) {
       if (String(body.password).length < 8) error(400, 'INVALID_PASSWORD', 'Use a password of at least 8 characters');
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) error(400, 'INVALID_EMAIL', 'Enter a valid email address');
       if (state.users.some((u) => u.username.toLowerCase() === body.username.toLowerCase() || u.email.toLowerCase() === body.email.toLowerCase())) error(409, 'USER_EXISTS', 'Username or email already exists');
-      const { password: _password, ...safe } = body;
+      const safe = Object.fromEntries(Object.entries(body).filter(([key]) => key !== 'password'));
       const user = { ...safe, id: uuid(), isActive: Boolean(body.isActive), createdAt: nowIso(), updatedAt: nowIso() };
       state.users.push(user); return clone(user);
     }
