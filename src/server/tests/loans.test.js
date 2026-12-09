@@ -471,7 +471,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         copyId,
         dueAt: baseDue,
         returnedAt: null,
-        renewedAt: new Date('2026-11-24T10:00:00.000Z'),
+        renewedAt: new Date(Date.now() - DAY_MS),
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },
       };
       mockPrisma.loan.findUnique.mockResolvedValue(alreadyRenewedLoan);
@@ -491,7 +491,7 @@ describe('Feature F05: Circulation API (Loans Checkout, Return, Renew)', () => {
         id: loanId,
         readerId,
         copyId,
-        dueAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+        dueAt: new Date(Date.now() - DAY_MS),
         returnedAt: null,
         renewedAt: null,
         copy: { id: copyId, titleId, barcode: 'UNI-001-01' },

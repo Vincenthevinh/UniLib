@@ -189,10 +189,57 @@ async function mockRequest(method, path, body) {
       reservation.status = 'Cancelled'; reservation.cancelledAt = nowIso(); return clone(reservation);
     }
   }
+  if (area === 'loans' && id && sub === 'renew' && method === 'POST' && parts.length === 3) {
+    const actor = requireRole('Reader', 'Librarian');
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      error(400, 'VALIDATION_ERROR', 'Invalid loan ID');
+    }
+    const loan = state.loans.find(
+      (l) => l.id === id
+    ) ?? error(404, 'LOAN_NOT_FOUND', 'Loan not found');
+
+    if (actor.role === 'Reader' && loan.readerId !== actor.id) {
+      error(403, 'FORBIDDEN', 'Readers may only renew their own loans');
+    }
+
+    if (loan.returnedAt) {
+      error(409, 'LOAN_ALREADY_RETURNED', 'Loan already returned');
+    }
+
+    if (loan.renewedAt) {
+      error(422, 'RENEWAL_LIMIT_EXCEEDED', 'Maximum one renewal');
+    }
+
+    if (isOverdue(loan)) {
+      error(422, 'OVERDUE_RENEWAL_DENIED', 'Loan is overdue');
+    }
+
+    const titleId = getCopy(loan.copyId).titleId;
+
+    if (state.reservations.some(
+      (r) => r.titleId === titleId && r.status === 'Pending'
+    )) {
+      error(422, 'PENDING_RESERVATION_EXISTS', 'Pending reservation exists');
+    }
+
+    loan.dueAt = new Date(
+      new Date(loan.dueAt).getTime() + 14 * 86400000
+    ).toISOString();
+
+    loan.renewedAt = nowIso();
+
+    return {
+      ...clone(loan),
+      loanId: loan.id,
+      dueDate: loan.dueAt,
+      newDueDate: loan.dueAt,
+      message: 'Loan successfully renewed for 14 additional calendar days (BR-03)',
+      renewalsCount: 1,
+      status: 'ACTIVE',
+    };
+  }
   if (area === 'circulation') {
-    const actor = id === 'renew' && method === 'POST'
-      ? requireRole('Reader', 'Librarian')
-      : requireRole('Librarian');
+    requireRole('Librarian');
     // N3 mock-only preview contract; Vinh must confirm the real F05 endpoint.
     if (id === 'eligibility' && method === 'GET') {
       const reader = state.users.find((u) => u.id === options.get('readerId') && u.role === 'Reader');
@@ -238,49 +285,7 @@ async function mockRequest(method, path, body) {
       }
       return { loan: clone(loan), copy: clone(copy), hold: clone(state.reservations.find((r) => r.heldCopyId === copy.id && r.status === 'Ready') || null) };
     }
-    if (id === 'renew' && method === 'POST') {
-      const loan = state.loans.find(
-        (l) => l.id === body?.loanId
-      ) ?? error(404, 'LOAN_NOT_FOUND', 'Loan not found');
 
-      if (actor.role === 'Reader' && loan.readerId !== actor.id) {
-        error(403, 'FORBIDDEN', 'Readers may only renew their own loans');
-      }
-
-      if (loan.returnedAt) {
-        error(409, 'LOAN_ALREADY_RETURNED', 'Loan already returned');
-      }
-
-      if (loan.renewedAt) {
-        error(422, 'RENEWAL_LIMIT_EXCEEDED', 'Maximum one renewal');
-      }
-
-      if (isOverdue(loan)) {
-        error(422, 'OVERDUE_RENEWAL_DENIED', 'Loan is overdue');
-      }
-
-      const titleId = getCopy(loan.copyId).titleId;
-
-      if (state.reservations.some(
-        (r) => r.titleId === titleId && r.status === 'Pending'
-      )) {
-        error(422, 'PENDING_RESERVATION_EXISTS', 'Pending reservation exists');
-      }
-
-      loan.dueAt = new Date(
-        new Date(loan.dueAt).getTime() + 14 * 86400000
-      ).toISOString();
-
-      loan.renewedAt = nowIso();
-
-      return {
-        ...clone(loan),
-        loanId: loan.id,
-        dueDate: loan.dueAt,
-        renewalsCount: 1,
-        status: 'ACTIVE',
-      };
-    }
   }
   if (area === 'dashboard') {
     const role = currentReader();
