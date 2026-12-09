@@ -142,6 +142,8 @@
   padding: clamp(28px, 4vw, 64px) clamp(24px, 4vw, 80px);
 }
 
+.reader-content > * { min-width: 0; }
+
 .reader-loading-reserve {
   min-height: 120px;
 }
