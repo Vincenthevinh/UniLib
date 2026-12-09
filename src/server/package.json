@@ -27,6 +27,7 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "node prisma/seed.js",
     "smoke": "node scripts/smoke.js",
+    "smoke:demo": "node scripts/smoke-demo.js",
     "design:check": "node scripts/check-data-design.js"
   },
   "prisma": {
