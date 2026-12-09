@@ -243,3 +243,42 @@ cd src/server
 npx prisma generate
 npx prisma migrate deploy
 ```
+
+---
+
+## Q6-W2: Demo tích hợp local (React + API + PostgreSQL)
+
+Môi trường demo độc lập, chỉ mở cổng loopback `127.0.0.1:18082`. PostgreSQL và API nằm trong mạng Docker riêng; không dùng DB development hay test DB. Frontend build với mock tắt và gọi API cùng origin qua Nginx.
+
+```powershell
+docker compose -f docker-compose.demo.yml up -d --build --wait
+# Chỉ seed lần đầu trên DB demo rỗng:
+docker compose -f docker-compose.demo.yml exec -T api npm run db:seed
+docker compose -f docker-compose.demo.yml exec -T api npm run seed:check
+```
+
+Mở http://127.0.0.1:18082. Tài khoản mẫu: `reader6`, `librarian1`, `admin` (mật khẩu demo mặc định `UniLibDemo!2026`). Chỉ dùng dữ liệu tổng hợp trên máy local, không mở cổng ra internet. Nếu override `DEMO_PASSWORD`, dùng cùng giá trị trong seed và smoke.
+
+Kiểm thử năm flow qua HTTP thật (smoke thay đổi dữ liệu demo; không chạy trên dữ liệu người dùng):
+
+```powershell
+$env:ALLOW_DEMO_SMOKE='true'
+npm --prefix src/server run smoke:demo
+# Chỉ reset DB demo cô lập này sau khi xác minh tên unilib_demo_w2.
+docker compose -f docker-compose.demo.yml exec -T api node -e "console.log(new URL(process.env.DATABASE_URL).pathname)"
+docker compose -f docker-compose.demo.yml exec -T api npm run db:reset
+docker compose -f docker-compose.demo.yml exec -T api npm run seed:check
+```
+
+`db:reset` xóa toàn bộ dữ liệu của DB demo; chỉ thực hiện khi muốn khôi phục fixture dùng một lần. Không dùng lệnh trên DB khác. Smoke browser đọc dữ liệu (Chrome đã cài, hoặc đặt `DEMO_BROWSER_CHANNEL=msedge`):
+
+```powershell
+npm install --no-package-lock --ignore-scripts
+node scripts/smoke-demo-browser.mjs
+```
+
+Coverage gate: `npm --prefix src/server run test:coverage` với PostgreSQL test riêng theo hướng dẫn Q1. Khi chạy Vite với API Docker 18081 thay vì server native 4000, đặt `VITE_PROXY_TARGET=http://127.0.0.1:18081`. Dừng demo bằng `docker compose -f docker-compose.demo.yml stop` (giữ volume).
+
+### Temporary public API demo for A6
+
+See [Q6 public demo handoff](src/W2/Q6-public-demo.md) for the isolated HTTPS API, Vercel rewrite, private demo credentials handoff, verification, and teardown. This is separate from the loopback demo and is not stable managed hosting.
