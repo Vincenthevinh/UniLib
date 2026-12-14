@@ -25,7 +25,7 @@ def ensure_services():
     if not is_url_reachable(f"{BASE_API_URL}/health"):
         print("[Service] Starting backend server...")
         be_proc = subprocess.Popen(
-            ["node", "src/server/server.js"],
+            ["node", "backend/server.js"],
             cwd=os.path.abspath("."),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
@@ -47,7 +47,7 @@ def ensure_services():
         print("[Service] Starting Vite client server...")
         fe_proc = subprocess.Popen(
             ["npm.cmd", "run", "dev"],
-            cwd=os.path.abspath("src/client"),
+            cwd=os.path.abspath("frontend"),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
         )
@@ -66,10 +66,10 @@ def ensure_services():
 
 def mark_clean_code_borrowed():
     try:
-        script = os.path.abspath("src/server/scripts/set_clean_code.js")
+        script = os.path.abspath("backend/scripts/set_clean_code.js")
         if os.path.exists(script):
             subprocess.run(
-                ["node", "--env-file=src/server/.env", "src/server/scripts/set_clean_code.js"],
+                ["node", "--env-file=backend/.env", "backend/scripts/set_clean_code.js"],
                 cwd=os.path.abspath("."),
                 capture_output=True,
                 text=True,

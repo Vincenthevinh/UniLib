@@ -2,7 +2,7 @@
 
 **T05 | N4-W2 | Nguyễn Thanh Thảo Nguyên (24127469)**
 
-Baseline: `main` a2e0d39, PA2 frozen ID registry and functional requirements, W2 API contract, PA4 §§2.4, 3.1–3.3 and V3 §4.2. Preserve TC-01–05 meanings from Vinh. TC-06–40 are proposed master IDs for PM review, not a change to frozen PA2 IDs. Grouped rows have independent subcases in upstream design; execute each subcase separately. P0 = critical business/security, P1 = important. Automation Yes = matching upstream test inspected or explicitly identified in handoff; Partial = candidate/partial coverage, not full execution; Planned = not verified. No execution result is implied. Test file names without prefix refer to src/server/tests or the relevant client test folder.
+Baseline: `main` a2e0d39, PA2 frozen ID registry and functional requirements, W2 API contract, PA4 §§2.4, 3.1–3.3 and V3 §4.2. Preserve TC-01–05 meanings from Vinh. TC-06–40 are proposed master IDs for PM review, not a change to frozen PA2 IDs. Grouped rows have independent subcases in upstream design; execute each subcase separately. P0 = critical business/security, P1 = important. Automation Yes = matching upstream test inspected or explicitly identified in handoff; Partial = candidate/partial coverage, not full execution; Planned = not verified. No execution result is implied. Test file names without prefix refer to backend/tests or the relevant client test folder.
 
 | ID | Title | Req/UC | Technique | Priority | Automated? | Source / mapping |
 |---|---|---|---|---|---|---|
@@ -43,7 +43,7 @@ Baseline: `main` a2e0d39, PA2 frozen ID registry and functional requirements, W2
 | TC-35 | Verify personal dashboard information when Reader has active loans and reservations | FR-F07-01; AC-F07-01 | UC, EP | P1 | Yes: dashboard.test.js | V3; A1 |
 | TC-36 | Verify restriction alerts when a Reader has overdue loans | FR-F07-02; FR-F05-07; BR-04 | DT, BVA | P0 | Partial: dashboard.test.js; loans.unit.test.js | V2/V3 |
 | TC-37 | Verify overdue contact details and numeric sort when Librarian loads overdue loans | FR-F07-03; AC-F07-02 | UC, BVA | P1 | Partial: dashboard.test.js; n4Rules.test.js authored | V3; N4 SCR-12 |
-| TC-38 | Verify atomic checkout when concurrent requests target the same physical copy | NFR-05; FR-F05-01/03 | COV, ST | P0 | Yes: tests/integration/concurrency.test.js | V4; N2 CK18 |
+| TC-38 | Verify atomic checkout when concurrent requests target the same physical copy | NFR-05; FR-F05-01/03 | COV, ST | P0 | Yes: backend/tests/integration/pa4/concurrency.test.js | V4; N2 CK18 |
 | TC-39 | Verify search latency when 100 simulated users query 10000 titles | NFR-01; FR-F04-01 | Load | P1 | Yes: tests/perf/search.k6.js (script) | V4; Q2 |
 | TC-40 | Verify loading, empty, error recovery and accessible layout when Staff or Reader screens are exercised | NFR-02/06/07/08; SCR-02/03/04/07/08/10/12 | UC, EP, audit | P1 | Partial: A1 UI tests; manual/Lighthouse/recovery pending | A1; N1–N4; separate NFR subcases |
 
@@ -51,6 +51,6 @@ Baseline: `main` a2e0d39, PA2 frozen ID registry and functional requirements, W2
 
 - F01–F07 covered; FR-F01-01..04, FR-F02-01..04, FR-F03-01..04, FR-F04-01..04, FR-F05-01..07, FR-F06-01..06, FR-F07-01..03 mapped (32/32 design-level FRs). NFR-01..08 mapped; NFR-08 recovery must be measured independently from UI errors.
 - TC-05 preserves both V3 subcases; checkout, reservation and renewal detailed rule IDs remain in 03d/03e. Invalid identifier/no-token subcases (N2 CK16/17) are included in TC-04/24; no silent deletion of the original design tables.
-- Sources: `02f-design-techniques.md`, `02g-ui-nfr-approach.md`, `03a-ep-bva-circulation.md`, `03b-ep-bva-catalog-copies.md`, `03c-state-transition-reservations.md`, `03d-decision-checkout.md`, `03e-decision-reservation-renewal.md`, `04b-tc-specs-01-05.md`, `src/W2/{A1,Q2,Q3,V2,V3,V4}-W2.md`.
+- Sources: `02f-design-techniques.md`, `02g-ui-nfr-approach.md`, `03a-ep-bva-circulation.md`, `03b-ep-bva-catalog-copies.md`, `03c-state-transition-reservations.md`, `03d-decision-checkout.md`, `03e-decision-reservation-renewal.md`, `04b-tc-specs-01-05.md`, `docs/reports/W2/{A1,Q2,Q3,V2,V3,V4}-W2.md`.
 - N4 acceptance demo: create disposable Reader, deactivate via SCR-02, sign in using a separate browser session, expect 403/no token, reactivate with admin and confirm login. Do not deactivate the only Administrator.
 - Review with Vinh pending. This is a master list, not a run report; no claim of 40 executed or passed tests.

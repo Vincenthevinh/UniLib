@@ -66,8 +66,8 @@ This table records only checks performed for A1-W2. “Pending” is not a pass.
 
 | Check | Acceptance criterion | Actual result |
 | --- | --- | --- |
-| Client component and hook tests | Focused state behavior and existing client tests pass | See the exact final command and result in [`src/W2/A1-W2.md`](../../src/W2/A1-W2.md). |
-| Lint and production build | No new lint errors; production bundle builds | See the exact final command and result in [`src/W2/A1-W2.md`](../../src/W2/A1-W2.md). |
+| Client component and hook tests | Focused state behavior and existing client tests pass | See the exact final command and result in [`src/W2/A1-W2.md`](../reports/W2/A1-W2.md). |
+| Lint and production build | No new lint errors; production bundle builds | See the exact final command and result in [`src/W2/A1-W2.md`](../reports/W2/A1-W2.md). |
 | `/dev/states` | Route displays all five skeletons, empty state, and retryable error state in development | Browser smoke check: **PASS** after the recorded final verification. This is a local development route check, not Lighthouse or browser-matrix evidence. |
 | NFR-02 LCP P90 | <= 2.5 seconds at P90 on agreed standard-broadband and 4G profiles | **Not measured** for A1-W2. |
 | NFR-06 Lighthouse/contrast/keyboard | Score >= 85, contrast >= 4.5:1, keyboard access to all controls | **Not measured** as a full screen audit. Component semantics and reduced-motion styling are implemented, but they do not prove the NFR threshold. |
@@ -84,4 +84,4 @@ This table records only checks performed for A1-W2. “Pending” is not a pass.
 
 ## 6. Design reference limitation
 
-No Figma URL, access token, or inspectable Figma file was present in the repository/context for this task, so the live Figma design could not be checked. The Reader shell was aligned to the available static screen references [`SCR-05.png`](../../docs/design/screens/SCR-05.png) and [`SCR-11.png`](../../docs/design/screens/SCR-11.png); this is not a Figma sign-off or pixel-accurate comparison.
+No Figma URL, access token, or inspectable Figma file was present in the repository/context for this task, so the live Figma design could not be checked. The Reader shell was aligned to the available static screen references [`SCR-05.png`](../design/screens/SCR-05.png) and [`SCR-11.png`](../design/screens/SCR-11.png); this is not a Figma sign-off or pixel-accurate comparison.

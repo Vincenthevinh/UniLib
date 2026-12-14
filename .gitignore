@@ -32,3 +32,9 @@ pnpm-debug.log*
 Thumbs.db
 Desktop.ini
 ~$*
+
+# Python cache and browser test artifacts
+__pycache__/
+*.pyc
+playwright-report/
+test-results/

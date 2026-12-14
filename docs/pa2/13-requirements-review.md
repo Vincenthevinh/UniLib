@@ -7,7 +7,7 @@
 **Reviewer:** Trần Hà Anh Quân (Developer)  
 **Review Dates:** Sunday, November 01, 2026 (TA Feedback) & Monday, November 02, 2026 (Formal Internal Walkthrough)  
 **Status:** Baselined & Approved (Sign-off Locked for Slot S6 Assembly)  
-**Baseline Reference:** PA0 Team Contract §3.1, §3.5; PA1 Baseline WBS 2.0; Master ID Registry v1.0.0-frozen; [05-functional-requirements.md](05-functional-requirements.md); [07-business-rules.md](07-business-rules.md); [08-acceptance-criteria.md](08-acceptance-criteria.md); [11-prototype.md](../../pa/PA2/11-prototype.md); [12-traceability-matrix.md](12-traceability-matrix.md); [pa2-quan-technical-review.md](../../docs/architecture/pa2-quan-technical-review.md)  
+**Baseline Reference:** PA0 Team Contract §3.1, §3.5; PA1 Baseline WBS 2.0; Master ID Registry v1.0.0-frozen; [05-functional-requirements.md](05-functional-requirements.md); [07-business-rules.md](07-business-rules.md); [08-acceptance-criteria.md](08-acceptance-criteria.md); [11-prototype.md](../../pa/PA2/11-prototype.md); [12-traceability-matrix.md](12-traceability-matrix.md); [pa2-quan-technical-review.md](../architecture/pa2-quan-technical-review.md)
 
 ---
 

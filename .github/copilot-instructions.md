@@ -33,4 +33,4 @@ UniLib is a university library management web application.
 - Record meaningful AI usage in the PA AI Usage Log.
 - Quân owns the PA1 Section 3.2 technology proposal; Ánh reviews it before team confirmation.
 - Treat React, Node.js, Express, and PostgreSQL as proposals until that review and confirmation.
-- Preserve the required `src/` skeleton; create its internal application structure only after team confirmation.
+- Use the W3 layout: backend/, frontend/, database/, deployment/, docs/. Preserve API contracts and review changes.

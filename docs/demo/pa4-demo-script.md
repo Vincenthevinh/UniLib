@@ -21,6 +21,6 @@
 
 ## Giới hạn bằng chứng
 
-- Tập ảnh đủ 12 mã SCR và phù hợp để minh họa giao diện checkout nêu trên; nguồn chụp SCR-01 không xác minh độc lập được. Nội dung từng ảnh và trạng thái thao tác được ghi trong [A6-W2 §4](../../src/W2/A6-W2.md).
+- Tập ảnh đủ 12 mã SCR và phù hợp để minh họa giao diện checkout nêu trên; nguồn chụp SCR-01 không xác minh độc lập được. Nội dung từng ảnh và trạng thái thao tác được ghi trong [A6-W2 §4](../reports/W2/A6-W2.md).
 - Đây không phải live-demo script để gửi API hoặc thay đổi dữ liệu. Không suy diễn kết quả nghiệp vụ từ các form chưa submit.
 - Không tiếp tục deploy Vercel, không chụp lại ảnh đã đạt, không dùng ảnh cũ của nhóm thay thế, và không chạy lại A1–A5.

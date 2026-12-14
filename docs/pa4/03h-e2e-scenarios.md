@@ -1,6 +1,6 @@
 # PA4 §3h — System test scenarios: năm luồng demo W2
 
-Nguồn luồng và dữ liệu: [bảng F1–F5 của Q1](../../src/server/README.md#L303), [seed](../../src/server/prisma/seed.js), [contract W2](../api/contract-w2.md), [test levels](02-test-levels.md). Sử dụng hệ thống thật: SPA, REST và PostgreSQL. Mỗi scenario độc lập bắt đầu từ seed Q1 trong DB test riêng; mở browser context mới cho mỗi người dùng. Không chạy reset trên DB demo. Với mỗi thao tác ghi, đối chiếu response và trạng thái quan sát được ở màn hình kế tiếp, không chỉ HTTP 2xx.
+Nguồn luồng và dữ liệu: [bảng F1–F5 của Q1](../../backend/README.md#L303), [seed](../../backend/prisma/seed.js), [contract W2](../api/contract-w2.md), [test levels](02-test-levels.md). Sử dụng hệ thống thật: SPA, REST và PostgreSQL. Mỗi scenario độc lập bắt đầu từ seed Q1 trong DB test riêng; mở browser context mới cho mỗi người dùng. Không chạy reset trên DB demo. Với mỗi thao tác ghi, đối chiếu response và trạng thái quan sát được ở màn hình kế tiếp, không chỉ HTTP 2xx.
 
 **Xung đột số hiệu:** đề bài gọi TC-16..20 là năm system scenarios nhưng [danh mục PA4](04a-tc-list.md) đã gán TC-16, 17, 18 cho copy và TC-19, 20 cho catalog. Các ID **SYS-F1..F5** dưới đây là ID scenario, không thay thế TC. Các TC dẫn dưới đây là tham chiếu coverage hiện hành, không phải mapping 1:1 mới. Đề nghị Vinh và người quản lý danh mục phê duyệt cross-reference/nhóm ID riêng trước khi đóng traceability.
 
@@ -67,4 +67,4 @@ Nguồn luồng và dữ liệu: [bảng F1–F5 của Q1](../../src/server/READ
 
 ## Bằng chứng thực thi
 
-[Smoke TypeScript](../../e2e/reader.spec.ts) và [biên bản A4](../../src/W2/A4-W2.md) ghi phạm vi tự động hóa và hai lần chạy. Kết quả smoke không phải chứng nhận cả năm scenario release/UAT đã thực thi đầy đủ.
+[Smoke TypeScript](../../frontend/e2e/reader.spec.ts) và [biên bản A4](../reports/W2/A4-W2.md) ghi phạm vi tự động hóa và hai lần chạy. Kết quả smoke không phải chứng nhận cả năm scenario release/UAT đã thực thi đầy đủ.
