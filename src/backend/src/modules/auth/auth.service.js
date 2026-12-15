@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../../../db.js';
 import env from '../../../config/env.js';
 import { AppError } from '../../middlewares/errorHandler.js';
+import { revokeToken } from './tokenRevocation.js';
 
 export const authService = {
   /**
@@ -61,6 +63,7 @@ export const authService = {
       {
         sub: user.id,
         role: user.role,
+        jti: randomUUID(),
       },
       secret,
       {
@@ -83,11 +86,12 @@ export const authService = {
   },
 
   /**
-   * Handle user logout.
-   * With stateless JWT, server-side session state is omitted.
-   * Client-side must purge the stored token from storage.
+   * Handle user logout and revoke the presented Bearer token (TC-09).
    */
-  async logout(userId) { // eslint-disable-line no-unused-vars
+  async logout(_userId, rawToken) {
+    if (rawToken) {
+      revokeToken(rawToken);
+    }
     return {
       success: true,
       message: 'Logged out successfully. Please clear the client-side session token.',
