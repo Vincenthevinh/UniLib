@@ -6,7 +6,7 @@ All JSON errors use { "error": { "code": "SOME_CODE", "message": "Human-readable
 
 ## Auth contract (integration with Vinh)
 
-Authorization: Bearer JWT with claims sub (User UUID) and role (Reader, Librarian, Administrator). Active status and role are verified against database per request. The temporary middleware in src/server/middleware/auth.js is replaceable when Vinh merges F01. Do not trust readerId supplied by the client.
+Authorization: Bearer JWT with claims sub (User UUID) and role (Reader, Librarian, Administrator). Active status and role are verified against database per request. The temporary middleware in backend/middleware/auth.js is replaceable when Vinh merges F01. Do not trust readerId supplied by the client.
 
 ## F02-F04 Catalog and Inventory
 

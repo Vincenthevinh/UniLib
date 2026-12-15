@@ -29,7 +29,7 @@ Mọi số liệu, trạng thái `Done / Pass`, và đánh giá đóng góp tron
 | **File trong repo** | Đường dẫn tương đối từ repo root hoặc từ `docs/pa5/` | `W3/W3-VD1.md`, `backend/src/modules/auth/auth.service.js` | `C:\Users\...\file.js`, `file:///F:/...` |
 | **Pull Request / Issue** | Markdown link tới GitHub PR/Issue kèm mã số | `[PR #152](https://github.com/Vincenthevinh/UniLib/pull/152)` | Chỉ ghi `"đã merge PR"` không có số |
 | **Release Tag / Commit** | Tên tag hoặc short SHA (7 ký tự) kèm URL GitHub | `` `v0.5-pa5` `` (`https://github.com/Vincenthevinh/UniLib/releases/tag/v0.5-pa5`) | `"bản mới nhất trên máy"` |
-| **Báo cáo W3 (Handoff)** | Link tới file báo cáo công việc W3 tại thư mục `W3/` | `[W3-VD1](../../W3/W3-VD1.md)` | Link trỏ về nháp cá nhân ngoài repo |
+| **Báo cáo W3 (Handoff)** | Link tới file báo cáo công việc W3 tại thư mục `docs/reports/W3/` | `[W3-VD1](../reports/W3/W3-VD1.md)` | Link trỏ về nháp cá nhân ngoài repo |
 | **Ảnh chụp / Log kiểm thử** | Lưu tại `docs/pa5/evidence/<tên-file>` (PNG/TXT/MD), đặt tên theo `<task-id>-<mo-ta>.<ext>` | `docs/pa5/evidence/W3-Q1-ci-pass.png` | Dán ảnh base64 quá lớn hoặc thiếu chú thích |
 
 > **Bảo mật & Liêm chính:** Tuyệt đối **không** commit mật khẩu thật, token, API key, `.env` thật hoặc dữ liệu cá nhân (PII) vào tài liệu hay ảnh chụp. Mọi hỗ trợ từ GenAI phải được ghi nhận trung thực vào mục **AI Usage Log**.

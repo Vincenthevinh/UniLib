@@ -4,7 +4,7 @@ Final project for Introduction to Software Engineering course · FIT HCMUS · 20
 
 [![CI - Test & Lint](https://github.com/Vincenthevinh/UniLib/actions/workflows/ci.yml/badge.svg)](https://github.com/Vincenthevinh/UniLib/actions)
 [![Release W2](https://img.shields.io/badge/Release-v0.4--w2--testing-blue)](https://github.com/Vincenthevinh/UniLib/releases)
-[![PA4 Software Testing](https://img.shields.io/badge/PA4-Software%20Testing%20v1.0.0-success)](pa/PA4/PA4-TestPlan-TestCases.docx)
+[![PA4 Software Testing](https://img.shields.io/badge/PA4-Software%20Testing%20v1.0.0-success)](pa/PA4/T05-PA4.docx)
 
 UniLib là Hệ thống Quản lý Thư viện Đại học (University Library Management System) được phát triển bởi **Nhóm T05** (Lớp Nhập môn Công nghệ Phần mềm — HK1/2026-2027, Khoa CNTT, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM).
 
@@ -32,7 +32,7 @@ UniLib là Hệ thống Quản lý Thư viện Đại học (University Library 
 
 Make sure the following are installed before getting started:
 
-- [Node.js 20+](https://nodejs.org) (Khuyến nghị: Node.js 22 LTS)
+- [Node.js 22+](https://nodejs.org) (Khuyến nghị: Node.js 22 LTS)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop) (để chạy PostgreSQL 16)
 - [Git](https://git-scm.com)
 - [npm](https://www.npmjs.com) (>= 10.x)
@@ -53,22 +53,22 @@ cd UniLib
 Khởi động container PostgreSQL 16 trên cổng host `55432` (tránh xung đột cổng mặc định `5432` trên Windows):
 
 ```bash
-docker compose up -d db
+docker compose -f deployment/docker-compose.yml up -d db
 ```
 
 Verify container database đang hoạt động:
 
 ```bash
-docker compose ps
+docker compose -f deployment/docker-compose.yml ps
 # unilib_db   running   127.0.0.1:55432->5432/tcp (healthy)
 ```
 
-*(Tùy chọn: Nếu muốn chạy cả Backend API trong Docker container mà không cần cài Node cục bộ, chạy `docker compose up -d` $\rightarrow$ API lắng nghe tại `http://localhost:18081`).*
+*(Tùy chọn: Nếu muốn chạy cả Backend API trong Docker container mà không cần cài Node cục bộ, chạy `docker compose -f deployment/docker-compose.yml up -d` $\rightarrow$ API lắng nghe tại `http://localhost:18081`).*
 
 ### 3. Set up Backend
 
 ```bash
-cd src/server
+cd backend
 copy .env.example .env      # Windows
 # cp .env.example .env      # macOS / Linux
 npm ci
@@ -77,7 +77,7 @@ npm ci
 ### 4. Set up Frontend
 
 ```bash
-cd ../client
+cd ../frontend
 copy .env.example .env      # Windows
 # cp .env.example .env      # macOS / Linux
 npm ci
@@ -87,10 +87,10 @@ npm ci
 
 ### 5. Migrate database & Seed data
 
-Mở terminal tại thư mục `src/server`:
+Mở terminal tại thư mục `backend`:
 
 ```bash
-cd src/server
+cd backend
 npx prisma migrate deploy
 npm run db:seed             # hoặc: npm run prisma:seed
 ```
@@ -112,14 +112,14 @@ Mở **2 terminal riêng biệt**:
 
 ```bash
 # Terminal 1 — Backend API (Node.js 22 + Express)
-cd src/server
+cd backend
 npm run dev
 # → Server chạy tại: http://localhost:4000
 ```
 
 ```bash
 # Terminal 2 — Frontend Client (React 18 + Vite)
-cd src/client
+cd frontend
 npm run dev
 # → Client chạy tại: http://localhost:5173
 ```
@@ -132,7 +132,7 @@ npm run dev
 |---|---|
 | http://localhost:4000/api/health | `{"status":"ok","database":"connected","timestamp":"..."}` |
 | http://localhost:5173 | Giao diện UniLib React SPA (`SCR-01` Login) |
-| http://localhost:5555 | Prisma Studio UI (chạy lệnh `npx prisma studio` tại `src/server`) |
+| http://localhost:5555 | Prisma Studio UI (chạy lệnh `npx prisma studio` tại `backend`) |
 
 ## W2 Release Features & Verification (F01–F07 Scope)
 
@@ -165,7 +165,7 @@ npm run dev:server    # Khởi chạy riêng Backend API dev server
 npm run dev:client    # Khởi chạy riêng Frontend Client Vite dev server
 ```
 
-### Backend (`src/server`)
+### Backend (`backend`)
 
 ```bash
 npm run dev           # Chạy API server chế độ dev với nodemon (cổng 4000)
@@ -180,7 +180,7 @@ npm run lint          # Kiểm tra chuẩn mã nguồn Backend qua ESLint
 npm run lint:fix      # Tự động sửa các lỗi ESLint có thể fix được
 ```
 
-### Frontend (`src/client`)
+### Frontend (`frontend`)
 
 ```bash
 npm run dev           # Chạy Vite development server (cổng 5173)
@@ -227,19 +227,19 @@ feature/V*-W2, Q*-W2, ...   ← Mỗi task/công việc phát triển trên 1 nh
 ## Troubleshooting
 
 **`P1001: Can't reach database server`**
-- Đảm bảo container PostgreSQL đang chạy bằng lệnh: `docker compose up -d db`.
-- Kiểm tra xem cổng host `55432` có bị chiếm dụng hay không. Kiểm tra chuỗi `DATABASE_URL` trong `src/server/.env` phải trỏ đúng tới `localhost:55432`.
+- Đảm bảo container PostgreSQL đang chạy bằng lệnh: `docker compose -f deployment/docker-compose.yml up -d db`.
+- Kiểm tra xem cổng host `55432` có bị chiếm dụng hay không. Kiểm tra chuỗi `DATABASE_URL` trong `backend/.env` phải trỏ đúng tới `localhost:55432`.
 
 **`Port 4000 already in use`**
-- Nếu cổng 4000 bị ứng dụng khác chiếm dụng, bạn có thể đổi `PORT=4001` trong `src/server/.env`, sau đó cập nhật target trong `src/client/vite.config.js` (`target: 'http://localhost:4001'`).
+- Nếu cổng 4000 bị ứng dụng khác chiếm dụng, bạn có thể đổi `PORT=4001` trong `backend/.env`, sau đó cập nhật target trong `frontend/vite.config.js` (`target: 'http://localhost:4001'`).
 
 **`Lỗi CORS hoặc không gọi được API từ Frontend`**
 - Đảm bảo backend đang chạy tại `http://localhost:4000`.
-- Kiểm tra file `src/client/.env` có `VITE_USE_MOCK=false` và `VITE_API_BASE_URL=/api` để Vite dev server tự động chuyển tiếp request tới backend.
+- Kiểm tra file `frontend/.env` có `VITE_USE_MOCK=false` và `VITE_API_BASE_URL=/api` để Vite dev server tự động chuyển tiếp request tới backend.
 
 **`Prisma schema out of sync hoặc thiếu Migration`**
 ```bash
-cd src/server
+cd backend
 npx prisma generate
 npx prisma migrate deploy
 ```
@@ -251,10 +251,10 @@ npx prisma migrate deploy
 Môi trường demo độc lập, chỉ mở cổng loopback `127.0.0.1:18082`. PostgreSQL và API nằm trong mạng Docker riêng; không dùng DB development hay test DB. Frontend build với mock tắt và gọi API cùng origin qua Nginx.
 
 ```powershell
-docker compose -f docker-compose.demo.yml up -d --build --wait
+docker compose -f deployment/docker-compose.demo.yml up -d --build --wait
 # Chỉ seed lần đầu trên DB demo rỗng:
-docker compose -f docker-compose.demo.yml exec -T api npm run db:seed
-docker compose -f docker-compose.demo.yml exec -T api npm run seed:check
+docker compose -f deployment/docker-compose.demo.yml exec -T api npm run db:seed
+docker compose -f deployment/docker-compose.demo.yml exec -T api npm run seed:check
 ```
 
 Mở http://127.0.0.1:18082. Tài khoản mẫu: `reader6`, `librarian1`, `admin` (mật khẩu demo mặc định `UniLibDemo!2026`). Chỉ dùng dữ liệu tổng hợp trên máy local, không mở cổng ra internet. Nếu override `DEMO_PASSWORD`, dùng cùng giá trị trong seed và smoke.
@@ -263,11 +263,11 @@ Kiểm thử năm flow qua HTTP thật (smoke thay đổi dữ liệu demo; khô
 
 ```powershell
 $env:ALLOW_DEMO_SMOKE='true'
-npm --prefix src/server run smoke:demo
+npm --prefix backend run smoke:demo
 # Chỉ reset DB demo cô lập này sau khi xác minh tên unilib_demo_w2.
-docker compose -f docker-compose.demo.yml exec -T api node -e "console.log(new URL(process.env.DATABASE_URL).pathname)"
-docker compose -f docker-compose.demo.yml exec -T api npm run db:reset
-docker compose -f docker-compose.demo.yml exec -T api npm run seed:check
+docker compose -f deployment/docker-compose.demo.yml exec -T api node -e "console.log(new URL(process.env.DATABASE_URL).pathname)"
+docker compose -f deployment/docker-compose.demo.yml exec -T api npm run db:reset
+docker compose -f deployment/docker-compose.demo.yml exec -T api npm run seed:check
 ```
 
 `db:reset` xóa toàn bộ dữ liệu của DB demo; chỉ thực hiện khi muốn khôi phục fixture dùng một lần. Không dùng lệnh trên DB khác. Smoke browser đọc dữ liệu (Chrome đã cài, hoặc đặt `DEMO_BROWSER_CHANNEL=msedge`):
@@ -277,8 +277,26 @@ npm install --no-package-lock --ignore-scripts
 node scripts/smoke-demo-browser.mjs
 ```
 
-Coverage gate: `npm --prefix src/server run test:coverage` với PostgreSQL test riêng theo hướng dẫn Q1. Khi chạy Vite với API Docker 18081 thay vì server native 4000, đặt `VITE_PROXY_TARGET=http://127.0.0.1:18081`. Dừng demo bằng `docker compose -f docker-compose.demo.yml stop` (giữ volume).
+Coverage gate: `npm --prefix backend run test:coverage` với PostgreSQL test riêng theo hướng dẫn Q1. Khi chạy Vite với API Docker 18081 thay vì server native 4000, đặt `VITE_PROXY_TARGET=http://127.0.0.1:18081`. Dừng demo bằng `docker compose -f deployment/docker-compose.demo.yml stop` (giữ volume).
 
 ### Temporary public API demo for A6
 
-See [Q6 public demo handoff](src/W2/Q6-public-demo.md) for the isolated HTTPS API, Vercel rewrite, private demo credentials handoff, verification, and teardown. This is separate from the loopback demo and is not stable managed hosting.
+See [Q6 public demo handoff](docs/reports/W2/Q6-public-demo.md) for the isolated HTTPS API, Vercel rewrite, private demo credentials handoff, verification, and teardown. This is separate from the loopback demo and is not stable managed hosting.
+
+### W3 D1 baseline verification (from repository root)
+
+```bash
+npm ci
+npm --prefix backend ci
+npm --prefix frontend ci
+docker compose -p unilib-a4 -f deployment/docker-compose.test.yml up -d --wait
+npm --prefix backend run test:coverage
+npm --prefix backend run test:integration
+npm --prefix frontend test
+npm --prefix frontend run build
+npm run test:e2e
+# After testing, stop only the disposable test database:
+docker compose -p unilib-a4 -f deployment/docker-compose.test.yml down
+```
+
+Do not run the DB-mutating suites concurrently: they use the same isolated unilib_test database. Playwright needs an installed Chromium browser (npx playwright install chromium) or Edge on Windows. Historical source snapshots are accessible via tags pa3-final and pa4-final. See [deployment notes](deployment/README.md).

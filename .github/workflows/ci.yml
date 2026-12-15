@@ -39,7 +39,7 @@ jobs:
           fi
 
   server-ci:
-    name: server-ci (src/server)
+    name: server-ci (backend)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -65,26 +65,26 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: 'src/server/package-lock.json'
+          cache-dependency-path: 'backend/package-lock.json'
 
       - name: Install server dependencies
-        working-directory: src/server
+        working-directory: backend
         run: |
           npm ci
           npx prisma generate
 
       - name: Run server linter
-        working-directory: src/server
+        working-directory: backend
         run: npm run lint
 
       - name: Run server test suite
-        working-directory: src/server
+        working-directory: backend
         env:
           TEST_DATABASE_URL: postgresql://unilib:unilib_dev_only@127.0.0.1:5432/unilib_test?schema=public
         run: npm run test:coverage
 
   client-ci:
-    name: client-ci (src/client)
+    name: client-ci (frontend)
     runs-on: ubuntu-latest
 
     steps:
@@ -96,20 +96,20 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
-          cache-dependency-path: 'src/client/package-lock.json'
+          cache-dependency-path: 'frontend/package-lock.json'
 
       - name: Install client dependencies
-        working-directory: src/client
+        working-directory: frontend
         run: npm ci
 
       - name: Run client linter
-        working-directory: src/client
+        working-directory: frontend
         run: npm run lint
 
       - name: Run client test suite
-        working-directory: src/client
+        working-directory: frontend
         run: npm test
 
       - name: Build client production bundle
-        working-directory: src/client
+        working-directory: frontend
         run: npm run build

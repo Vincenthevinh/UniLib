@@ -1,8 +1,8 @@
 # PA3 - Data Diagram and Data Specification
 
 Owner: Tran Ho Anh Quan (W1-Q1, W1-Q4).
-Source: src/server/prisma/schema.prisma.
-ERD source: docs/design/erd.dbml, export: docs/design/erd.png.
+Source: backend/prisma/schema.prisma.
+ERD source: database/erd.dbml, export: docs/design/erd.png.
 
 ## Entities and relationships
 
