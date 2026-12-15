@@ -13,6 +13,7 @@ import {
 } from '../../helpers/integration-env.js';
 import { seedPa4TestAccounts } from './fixtures/pa4-test-accounts.js';
 
+// @TC-38
 describe('NFR-05 Concurrency Integration: Parallel Checkout on Same Copy', () => {
   let fixture;
   let librarianToken;

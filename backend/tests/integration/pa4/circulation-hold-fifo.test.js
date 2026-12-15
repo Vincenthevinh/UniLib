@@ -33,6 +33,7 @@ const DO_NOT_FAKE_TIMERS = [
   'queueMicrotask',
 ];
 
+// @TC-25 @TC-27 @TC-32 @TC-34
 describe('Supertest E2E Flow: Checkout -> Return -> Hold Allocated -> Reader Checkout -> 72h Expiry -> FIFO Advance', () => {
   let fixture;
   let tokens;

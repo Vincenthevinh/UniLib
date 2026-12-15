@@ -88,6 +88,7 @@ describe('Feature F07: Reader Dashboard & Librarian Overdue API', () => {
         .expect(403);
     });
 
+    // @TC-35 @TC-36
     it('returns active loans with dueDate, canRenew, reservations + queuePosition, overdue flags, and restrictions', async () => {
       const now = Date.now();
       const dayMs = 24 * 60 * 60 * 1000;
@@ -316,6 +317,7 @@ describe('Feature F07: Reader Dashboard & Librarian Overdue API', () => {
   });
 
   describe('GET /api/librarian/overdue (FR-F07-03, AC-F07-02)', () => {
+    // @TC-37
     it('enforces RBAC: 401 without token, 403 for Reader and Administrator', async () => {
       await request(app).get('/api/librarian/overdue').expect(401);
       await request(app)
