@@ -389,6 +389,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
   // 2. RETURN & BR-07, BR-08, FR-F05-04, FR-F05-05
   // --------------------------------------------------------------------------
   describe('loansService.returnBook', () => {
+    // @TC-26 @TC-27
     // @TC-26
     it('AC-F05-04: Returns book, sets returnedAt, and restores status to Available when no holds exist', async () => {
       tx.bookCopy.findUnique.mockResolvedValueOnce({
@@ -425,6 +426,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       expect(res.hold).toBeNull();
     });
 
+    // @TC-27
     it('AC-F05-05: Returns book and routes to top FIFO pending reservation (Reserved, 72h window) (BR-07, BR-08)', async () => {
       tx.bookCopy.findUnique.mockResolvedValueOnce({
         id: copyId,
@@ -518,6 +520,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       expect(res.copy.conditionNotes).toBe('Trang 25 bị rách nhẹ');
     });
 
+    // @TC-27
     it('Marks copy Damaged when condition is Damaged', async () => {
       tx.bookCopy.findUnique.mockResolvedValueOnce({
         id: copyId,
@@ -638,6 +641,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
   // 3. RENEW & BR-03, FR-F05-06
   // --------------------------------------------------------------------------
   describe('loansService.renewLoan', () => {
+    // @TC-28
     const baseDue = new Date('2026-12-10T10:00:00.000Z');
 
     it('AC-F05-06: 1st renewal extends dueAt by +14 days when active, not overdue, not renewed, and no pending holds (BR-03)', async () => {
@@ -669,6 +673,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
     });
 
     describe('BR-03 BVA: Renewal count (0, 1, 2 renewals)', () => {
+      // @TC-28 @TC-29
       it('BVA: 0 prior renewals -> ALLOWED (1st renewal)', async () => {
         const loanRecord = {
           id: loanId,
@@ -736,6 +741,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
     });
 
     describe('BR-03 BVA: Days relative to dueAt (-1 day, 0 day, +1 day)', () => {
+      // @TC-28 @TC-29
       it('BVA: -1 day before dueAt (dueAt = now + 1 day) -> ALLOWED', async () => {
         const tomorrowDue = new Date(fixedNow.getTime() + 1 * 24 * 60 * 60 * 1000);
         const loanRecord = {
@@ -808,6 +814,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
     });
 
     describe('BR-03 BVA: Pending reservations on title (0, 1, 2 reservations)', () => {
+      // @TC-28 @TC-29
       it('BVA: 0 pending reservations -> ALLOWED', async () => {
         const loanRecord = {
           id: loanId,
@@ -876,6 +883,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-29
     it('Rejects Reader from renewing another Reader loan (403 FORBIDDEN)', async () => {
       mockPrisma.loan.findUnique.mockResolvedValueOnce({
         id: loanId,
@@ -918,6 +926,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       expect(res.renewalsCount).toBe(1);
     });
 
+    // @TC-29
     it('Rejects renewal if loan already returned (409 LOAN_ALREADY_RETURNED)', async () => {
       const loanRecord = {
         id: loanId,
@@ -944,6 +953,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
   // 4. OVERDUE DERIVED LOGIC & FR-F05-07
   // --------------------------------------------------------------------------
   describe('loansService.listOverdue (derived: dueAt < now && returnedAt null)', () => {
+    // @TC-36 @TC-37
     it('FR-F05-07: lists active overdue loans and calculates daysOverdue / lateDays', async () => {
       const pastDue = new Date(fixedNow.getTime() - 5 * 24 * 60 * 60 * 1000);
       mockPrisma.loan.findMany.mockResolvedValueOnce([
