@@ -1,0 +1,27 @@
+# PA5 §2.5 — Deviations from the Design
+
+* **Task:** `W3-VD2` — §2.2 Feature Status + §2.5 Deviations from Design
+* **Owner:** Nguyễn Phan Thế Vinh (23127520 — Backend Lead · PM · Auth / Users / Circulation / Dashboard)
+* **Tham chiếu chuẩn:** [`docs/pa3/architecture.md`](../pa3/architecture.md), [`docs/pa3/08-changes-since-pa2.md`](../pa3/08-changes-since-pa2.md), [`docs/api/contract-w2.md`](../api/contract-w2.md), [`docs/pa3/06-ui-screen-specs.md`](../pa3/06-ui-screen-specs.md)
+
+---
+
+## 1. Bảng Các điểm Sai khác so với Thiết kế PA3 (Implementation Deviations)
+
+| # | Hạng mục / Module | Thiết kế trong PA3 | Hiện thực Thực tế trong PA5 | Lý do Sai khác (Reason) | Ảnh hưởng (Impact) | Bằng chứng (Evidence) |
+| :-: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DEV-01** | **Cấu trúc Thư mục Repository** | Mã nguồn đặt tại `src/server/`, `src/client/`, các file Docker Compose ở root, ERD và Lighthouse nằm rải rác trong `docs/`. | Tái cấu trúc thành 5 thư mục chuẩn: `backend/`, `frontend/`, `database/`, `deployment/`, `docs/`, cùng `frontend/e2e/` và `backend/tests/integration/pa4/`. | Chuẩn hóa cấu trúc dự án theo mẫu tham chiếu (`ViVouch`) cho giai đoạn PA5, tách rõ mã nguồn chạy, dữ liệu/migration, cấu hình triển khai và tài liệu. | Cập nhật toàn bộ đường dẫn trong `package.json`, CI workflows, Jest/Vitest/Playwright config và tài liệu; không thay đổi schema DB hay logic nghiệp vụ. | [PR #154](https://github.com/Vincenthevinh/UniLib/pull/154), [`W3-QC1`](../reports/W3/W3-QC1.md) |
+| **DEV-02** | **Dual Router Architecture (`backend/routes/` vs `backend/src/modules/`)** | `docs/pa3/architecture.md` mô tả một tầng Express routes/controllers thống nhất trong `src/modules/`. | `backend/app.js` mount song song 2 nhóm router: `/api/books`, `/api/copies`, `/api/reservations` dùng `backend/routes/*.js` (`booksRouter`, `copiesRouter`, `reservationsRouter`), trong khi `/api/v1/books`, `/api/v1/copies`, `/api/v1/reservations` dùng `backend/src/modules/*`. Các module `auth`, `users`, `loans`, `dashboard` dùng chung `backend/src/modules/*` cho cả `/api/*` và `/api/v1/*`. | Tích hợp nhanh các module F02/F03/F06 hoàn chỉnh của Tech Lead mà không phá vỡ cấu trúc skeleton `src/modules/*` và các unit test hiện có (`modules.test.js`, `openapi.test.js`). | Cần giữ đồng bộ contract giữa `/api/*` và `/api/v1/*` khi bảo trì; Frontend và `contract-w2.md` sử dụng `/api/*` làm chuẩn tích hợp chính. | [`backend/app.js`](../../backend/app.js#L17-L99) |
+| **DEV-03** | **Alias Endpoints & Versioned Prefix (`/api/*` & `/api/v1/*`)** | Thiết kế ban đầu chuẩn hóa theo từng nhóm resource (`/api/dashboard/reader`, `/api/loans/checkout`, `/api/loans/return`, `/api/loans/overdue`). | `backend/app.js` và `loans.routes.js` cung cấp thêm các alias: prefix `/api/v1/*` song song `/api/*`; alias top-level `GET /api/me/dashboard` và `GET /api/librarian/overdue`; và các cặp route `POST /api/loans` \| `POST /api/loans/checkout`, `POST /api/loans/:id/return` \| `POST /api/loans/return`, `GET /api/loans/overdue` \| `GET /api/loans`. | Bảo đảm tương thích ngược với Frontend (`endpoints.js`), bộ test PA4/RTM (`v1` prefix) và các endpoint đã đóng băng trong `contract-w2.md` (`ALIAS_OK`). | Client không bị gãy khi chuyển đổi giữa PA3 và PA5; bộ kiểm thử RBAC (`rbac.test.js`) phải kiểm tra đồng bộ cả route chính lẫn alias để tránh lọt quyền. | [`backend/app.js`](../../backend/app.js#L80-L99), [`loans.routes.js`](../../backend/src/modules/loans/loans.routes.js#L7-L20), [`contract-w2.md`](../api/contract-w2.md) |
+| **DEV-04** | **Thu hồi JWT In-Memory (`tokenRevocation.js`) cho `TC-09`** | `docs/pa3/data-design.md` chỉ thiết kế 5 bảng chuẩn hóa (`users`, `books`, `book_copies`, `loans`, `reservations`), không có bảng `revoked_tokens` hay Redis. | Lưu `jti` và SHA-256 hash của JWT đã logout trong bộ nhớ tiến trình Node (`tokenRevocation.js`) đến thời điểm `exp`, middleware `auth.js` trả `401 UNAUTHENTICATED` cho token đã thu hồi. | Đáp ứng `FR-F01-03` / `TC-09` khi đăng xuất mà vẫn giữ nguyên 5 bảng chuẩn hóa của DB theo `check-data-design.js`. | Hoạt động đúng với mô hình single-instance API (`PA3` C4-L2); nếu triển khai multi-instance trên production cần thay thế bằng Redis hoặc bảng DB riêng. | [PR #155](https://github.com/Vincenthevinh/UniLib/pull/155), [`W3-VC1`](../reports/W3/W3-VC1.md), [`tokenRevocation.js`](../../backend/src/modules/auth/tokenRevocation.js) |
+
+---
+
+## 2. Tính Nhất quán với `docs/pa3/08-changes-since-pa2.md`
+
+Các quyết định thiết kế đã ghi nhận trong [`docs/pa3/08-changes-since-pa2.md`](../pa3/08-changes-since-pa2.md) tiếp tục được giữ nguyên và nhất quán hoàn toàn trong PA5:
+
+1. **`CHG-01` (Derived Overdue):** Trạng thái `Overdue` của khoản mượn tiếp tục được tính tại thời điểm truy vấn (`returnedAt IS NULL AND dueAt < NOW()`) thay vì lưu cột enum `LoanStatus` trong DB (`F05`, `F07`, `UC-07`, `UC-12`, `SCR-12`).
+2. **`CHG-02` (Reservation Lifecycle & 72h Hold):** Giữ nguyên 5 trạng thái `Pending`, `Ready`, `Fulfilled`, `Cancelled`, `Expired` và thời hạn giữ chỗ `72h` sau khi phân bổ (`F06`, `UC-10`, `UC-11`, `SCR-10`).
+3. **`CHG-03` (BookCopy Status Enum):** Sử dụng 5 trạng thái `Available`, `Borrowed`, `Reserved`, `Damaged`, `Lost` kèm `condition_notes` dạng text mô tả, không thêm enum `Maintenance` (`F03`, `F05`, `UC-04`, `UC-08`).
+4. **`CHG-04` (SCR-10 Hold Shelf View):** Giữ màn hình chức năng `SCR-10` hiển thị hàng đợi `Ready` / `Pending` FIFO phục vụ `UC-11` và `F06` trong khi bảo toàn mã `SCR-10` đã đóng băng.
