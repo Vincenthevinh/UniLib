@@ -8,13 +8,13 @@ Baseline: `main` a2e0d39, PA2 frozen ID registry and functional requirements, W2
 |---|---|---|---|---|---|---|
 | TC-01 | Verify successful login and JWT issuance when credentials are valid | FR-F01-01/02; AC-F01-01; UC-01; NFR-03/04 | UC, EP | P0 | Yes: auth.test.js | V3 TC-01 |
 | TC-02 | Verify login rejection when credentials are invalid | FR-F01-01; AC-F01-02; UC-01 | EP | P0 | Yes: auth.test.js | V3 TC-02 |
-| TC-03 | Verify login rejection when an account is deactivated | FR-F01-04; AC-F01-04; BR-10 | ST, UC | P0 | Partial: auth.test.js, users.test.js; UI flow pending | V3 TC-03 |
+| TC-03 | Verify login rejection when an account is deactivated | FR-F01-04; AC-F01-04; BR-10 | ST, UC | P0 | Yes: auth.test.js, f01-f05.integration.test.js (UI flow pending) | V3 TC-03 |
 | TC-04 | Verify protected route denial when JWT is missing or role is incorrect | FR-F01-02; AC-F01-03; BR-10; NFR-04 | DT, COV | P0 | Yes: rbac.test.js | V3 TC-04 |
 | TC-05 | Verify checkout denial when the Reader has three active loans or an overdue loan | FR-F05-01/02; BR-01/04; UC-07 | DT, BVA | P0 | Yes: loans.unit.test.js | V3 TC-05; N2 CK02/03/12; V2 L04/05 |
-| TC-06 | Verify user creation when account data is valid | FR-F01-04; NFR-03 | UC, EP | P0 | Yes: users.test.js | V3; N4 SCR-02 |
-| TC-07 | Verify user creation rejection when account data is invalid or duplicate | FR-F01-04 | EP, BVA | P1 | Partial: users.test.js; n4Rules.test.js authored | V3; N4 validation |
-| TC-08 | Verify role and activation changes when Administrator confirms an action | FR-F01-04; BR-10 | UC, ST | P0 | Partial: users.test.js; UI confirm planned | V3; N4 SCR-02 |
-| TC-09 | Verify session clearing when a user logs out | FR-F01-03; UC-01 | ST | P0 | Planned: UI/API | N1; V3 |
+| TC-06 | Verify user creation when account data is valid | FR-F01-04; NFR-03 | UC, EP | P0 | Yes: users.test.js, f01-f05.integration.test.js | V3; N4 SCR-02 |
+| TC-07 | Verify user creation rejection when account data is invalid or duplicate | FR-F01-04 | EP, BVA | P1 | Yes: users.test.js, f01-f05.integration.test.js | V3; N4 validation |
+| TC-08 | Verify role and activation changes when Administrator confirms an action | FR-F01-04; BR-10 | UC, ST | P0 | Yes: users.test.js, f01-f05.integration.test.js (UI confirm planned) | V3; N4 SCR-02 |
+| TC-09 | Verify session clearing when a user logs out | FR-F01-03; UC-01 | ST | P0 | Yes: auth.test.js, f01-f05.integration.test.js (UI/API) | N1; V3 |
 | TC-10 | Verify title creation and editing when metadata is valid | FR-F02-01/02 | UC, EP | P0 | Partial: db.integration.test.js | Q2 EP; N2 |
 | TC-11 | Verify title validation when ISBN is duplicate or field bounds are violated | FR-F02-01/02 | EP, BVA | P0 | Partial: books.test.js; catalogValidation.test.js | Q2 ISBN/year/text BVA |
 | TC-12 | Verify title deactivation when no copies or active reservations exist | FR-F02-03; BR-09 | DT, ST | P0 | Partial: db.integration.test.js | Q2 BR-09; N2 |
@@ -28,10 +28,10 @@ Baseline: `main` a2e0d39, PA2 frozen ID registry and functional requirements, W2
 | TC-20 | Verify search filtering and sorting when category, availability or order changes | FR-F04-02 | EP | P1 | Partial: books.test.js; db.integration.test.js | Q2 |
 | TC-21 | Verify catalog pagination when page boundaries or invalid parameters are requested | FR-F04-04 | BVA | P1 | Yes: books.test.js (representative) | Q2 page/pageSize BVA |
 | TC-22 | Verify an empty search result when no titles match | FR-F04-01/04 | EP | P1 | Yes: books.test.js | Q2; A1 empty state |
-| TC-23 | Verify checkout and 14-day due date when an active eligible Reader borrows an Available copy | FR-F05-01/02/03; BR-01/02; UC-07 | DT, BVA | P0 | Partial: loans.unit.test.js | N2 CK04; V2 L01–03 |
-| TC-24 | Verify checkout rejection when Reader is inactive or copy cannot circulate | FR-F05-01/02; BR-10; NFR-05 | DT, EP | P0 | Partial: loans.unit.test.js | N2 CK01/08–11/15/18–20 |
+| TC-23 | Verify checkout and 14-day due date when an active eligible Reader borrows an Available copy | FR-F05-01/02/03; BR-01/02; UC-07 | DT, BVA | P0 | Yes: loans.unit.test.js, f01-f05.integration.test.js | N2 CK04; V2 L01–03 |
+| TC-24 | Verify checkout rejection when Reader is inactive or copy cannot circulate | FR-F05-01/02; BR-10; NFR-05 | DT, EP | P0 | Yes: loans.unit.test.js, f01-f05.integration.test.js | N2 CK01/08–11/15/18–20 |
 | TC-25 | Verify held-copy checkout when pickup belongs to the assigned Reader before expiry | FR-F06-06; BR-08; FR-F05-03 | DT, ST, BVA | P0 | Partial: circulation-hold-fifo.test.js | N2 CK05–07/13/14; Q3 ST-R5/R9 |
-| TC-26 | Verify return and copy release when no eligible Pending hold exists | FR-F05-04/05; UC-08 | ST | P0 | Partial: loans.unit.test.js; reservations.test.js | V2; Q3 ST-R2/R7 |
+| TC-26 | Verify return and copy release when no eligible Pending hold exists | FR-F05-04/05; UC-08 | ST | P0 | Yes: loans.unit.test.js, f01-f05.integration.test.js | V2; Q3 ST-R2/R7 |
 | TC-27 | Verify return routing when a FIFO queue exists or a copy is damaged or lost | FR-F05-04/05; FR-F06-03/04; BR-07/08 | DT, ST | P0 | Partial: circulation-hold-fifo.test.js; loans.unit.test.js | V2; Q3; N3 |
 | TC-28 | Verify one renewal of 14 days when the loan is active and eligible | FR-F05-06; BR-03; UC-09 | DT, BVA | P0 | Partial: loans.unit.test.js | N3 DT-REN-07–10; V2 R01 |
 | TC-29 | Verify renewal denial when loan is returned, already renewed, overdue, queued, missing or unauthorized | FR-F05-06; BR-03/10 | DT, EP, BVA | P0 | Partial: loans.unit.test.js | N3 DT-REN-01–06/10–12 |

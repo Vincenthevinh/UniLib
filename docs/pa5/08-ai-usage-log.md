@@ -12,4 +12,4 @@
 | # | Member | Tool | Task / purpose | How the output was verified and changed |
 | :-: | :--- | :--- | :--- | :--- |
 | 1 | Nguyễn Phan Thế Vinh | Gemini 4 Hydrogen (Medium) | Khởi tạo khung `pa/PA5/T05-PA5.docx`, cấu trúc `docs/pa5/` và bảng phân công section | Đối chiếu 100% heading với template `PA5-Implementation-Testing-Deployment.docx`, kiểm tra owner duy nhất và quy tắc evidence |
-| 2 | `[Thành viên]` | `[Tool]` | `[Tác vụ]` | `[Cách kiểm chứng & chỉnh sửa]` |
+| 2 | Nguyễn Phan Thế Vinh | Gemini 4 Hydrogen (Medium) | W3-VC1: Cài đặt thu hồi JWT khi logout (`TC-09`), bổ sung `@TC-xx` mapping và bộ integration test `F01/F05` chạy trên PostgreSQL thật (`test:db`) | Rà soát code `tokenRevocation.js`, `auth.service.js`, `middlewares/auth.js`; chạy `npm run lint` (0 errors, 0 warnings) và `npm run test:db` pass 2 lần liên tiếp từ DB sạch |

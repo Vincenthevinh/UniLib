@@ -29,6 +29,7 @@ beforeEach(async () => {
 
 describe('Feature F01: Authentication & Session Verification', () => {
   /**
+   * @TC-01
    * AC-F01-01: Valid Credential Authentication & Role-Based Session Redirection
    */
   describe('AC-F01-01: Valid Credential Login', () => {
@@ -98,6 +99,7 @@ describe('Feature F01: Authentication & Session Verification', () => {
   });
 
   /**
+   * @TC-02
    * AC-F01-02: Rejection of Invalid or Mismatched Credentials
    */
   describe('AC-F01-02: Rejection of Invalid Credentials', () => {
@@ -158,6 +160,7 @@ describe('Feature F01: Authentication & Session Verification', () => {
   });
 
   /**
+   * @TC-03
    * AC-F01-04: Authentication Rejection for Deactivated / Inactive Accounts
    */
   describe('AC-F01-04: Deactivated Account Rejection', () => {
@@ -186,6 +189,26 @@ describe('Feature F01: Authentication & Session Verification', () => {
         message: 'Your account has been deactivated. Please contact the library administration.',
         details: null,
       });
+    });
+
+    // @TC-03
+    it('rejects existing token on GET /api/auth/me with HTTP 401 once account is deactivated', async () => {
+      const token = jwt.sign({ sub: readerId, role: 'Reader' }, testSecret, { algorithm: 'HS256' });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: readerId,
+        username: 'deactivated_user',
+        email: 'deactivated@university.edu',
+        fullName: 'Deactivated User',
+        role: 'Reader',
+        isActive: false,
+      });
+
+      const res = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(401);
+      expect(res.body.error.code).toBe('UNAUTHENTICATED');
     });
   });
 
@@ -236,6 +259,7 @@ describe('Feature F01: Authentication & Session Verification', () => {
   });
 
   /**
+   * @TC-09
    * Logout Endpoint: POST /api/auth/logout
    */
   describe('POST /api/auth/logout', () => {
@@ -244,6 +268,61 @@ describe('Feature F01: Authentication & Session Verification', () => {
       expect(res.status).toBe(200);
       expect(res.body.success).toBe(true);
       expect(res.body.message).toContain('Logged out successfully');
+    });
+
+    // @TC-09
+    it('revokes the presented Bearer token on logout so subsequent requests with the old token fail with 401', async () => {
+      mockPrisma.user.findFirst.mockResolvedValue({
+        id: readerId,
+        username: 'reader_john',
+        email: 'reader_john@university.edu',
+        fullName: 'John Reader',
+        passwordHash: validHash,
+        role: 'Reader',
+        isActive: true,
+      });
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: readerId,
+        username: 'reader_john',
+        email: 'reader_john@university.edu',
+        fullName: 'John Reader',
+        role: 'Reader',
+        isActive: true,
+      });
+
+      const loginRes = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'reader_john', password: validPassword });
+      expect(loginRes.status).toBe(200);
+      const oldToken = loginRes.body.token;
+
+      await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${oldToken}`)
+        .expect(200);
+
+      const logoutRes = await request(app)
+        .post('/api/auth/logout')
+        .set('Authorization', `Bearer ${oldToken}`);
+      expect(logoutRes.status).toBe(200);
+      expect(logoutRes.body.success).toBe(true);
+
+      const afterLogout = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${oldToken}`);
+      expect(afterLogout.status).toBe(401);
+      expect(afterLogout.body.error.code).toBe('UNAUTHENTICATED');
+
+      // Re-login issues a fresh token that works
+      const reloginRes = await request(app)
+        .post('/api/auth/login')
+        .send({ username: 'reader_john', password: validPassword });
+      expect(reloginRes.status).toBe(200);
+      expect(reloginRes.body.token).not.toBe(oldToken);
+      await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${reloginRes.body.token}`)
+        .expect(200);
     });
   });
 });

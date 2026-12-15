@@ -16,7 +16,9 @@ export const authController = {
 
   async logout(req, res, next) {
     try {
-      const result = await authService.logout(req.user?.id);
+      const authHeader = req.headers.authorization || '';
+      const rawToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      const result = await authService.logout(req.user?.id, rawToken);
       res.status(200).json({
         success: true,
         message: result.message,

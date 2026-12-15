@@ -138,6 +138,7 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
   });
 
   /**
+   * @TC-06
    * Administrator Operations: Create User (POST /api/users)
    */
   describe('POST /api/users (Administrator Only)', () => {
@@ -198,6 +199,7 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
       );
     });
 
+    // @TC-07
     it('rejects duplicate username or email with HTTP 409 Conflict', async () => {
       mockPrisma.user.findUnique.mockResolvedValue({
         id: adminId,
@@ -247,9 +249,67 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
 
       expect(res.status).toBe(403);
     });
+
+    // @TC-07
+    it.each([
+      ['username too short (2 chars)', { username: 'ab', email: 'ab@university.edu', fullName: 'AB', password: 'Password123!', role: 'Reader' }],
+      ['password too short (5 chars)', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: '12345', role: 'Reader' }],
+      ['password exceeds 72 UTF-8 bytes', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'a'.repeat(73), role: 'Reader' }],
+      ['invalid email format', { username: 'valid_user', email: 'not-an-email', fullName: 'Valid', password: 'Password123!', role: 'Reader' }],
+      ['role outside enum', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'Password123!', role: 'SuperAdmin' }],
+    ])('rejects invalid user creation payload (%s) with HTTP 400 VALIDATION_ERROR', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+    });
+
+    // @TC-07
+    it.each([
+      ['username at min boundary (3 chars)', { username: 'abc', email: 'abc@university.edu', fullName: 'ABC', password: 'Password123!', role: 'Reader' }],
+      ['password at min boundary (6 chars)', { username: 'minpass', email: 'minpass@university.edu', fullName: 'Min Pass', password: '123456', role: 'Reader' }],
+    ])('accepts valid boundary payload (%s) with HTTP 201', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+      mockPrisma.user.findFirst.mockResolvedValue(null);
+      mockPrisma.user.create.mockResolvedValue({
+        id: '66666666-6666-4666-8666-666666666666',
+        username: payload.username,
+        email: payload.email,
+        fullName: payload.fullName,
+        role: payload.role,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.username).toBe(payload.username);
+    });
   });
 
   /**
+   * @TC-08
    * Administrator Operations: Update User (PATCH /api/users/:id)
    */
   describe('PATCH /api/users/:id (Administrator Only)', () => {
@@ -316,9 +376,67 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
 
       expect(res.status).toBe(403);
     });
+
+    // @TC-07
+    it.each([
+      ['username too short (2 chars)', { username: 'ab', email: 'ab@university.edu', fullName: 'AB', password: 'Password123!', role: 'Reader' }],
+      ['password too short (5 chars)', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: '12345', role: 'Reader' }],
+      ['password exceeds 72 UTF-8 bytes', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'a'.repeat(73), role: 'Reader' }],
+      ['invalid email format', { username: 'valid_user', email: 'not-an-email', fullName: 'Valid', password: 'Password123!', role: 'Reader' }],
+      ['role outside enum', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'Password123!', role: 'SuperAdmin' }],
+    ])('rejects invalid user creation payload (%s) with HTTP 400 VALIDATION_ERROR', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+    });
+
+    // @TC-07
+    it.each([
+      ['username at min boundary (3 chars)', { username: 'abc', email: 'abc@university.edu', fullName: 'ABC', password: 'Password123!', role: 'Reader' }],
+      ['password at min boundary (6 chars)', { username: 'minpass', email: 'minpass@university.edu', fullName: 'Min Pass', password: '123456', role: 'Reader' }],
+    ])('accepts valid boundary payload (%s) with HTTP 201', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+      mockPrisma.user.findFirst.mockResolvedValue(null);
+      mockPrisma.user.create.mockResolvedValue({
+        id: '66666666-6666-4666-8666-666666666666',
+        username: payload.username,
+        email: payload.email,
+        fullName: payload.fullName,
+        role: payload.role,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.username).toBe(payload.username);
+    });
   });
 
   /**
+   * @TC-08
    * Administrator Operations: Update User Status (PATCH /api/users/:id/status)
    */
   describe('PATCH /api/users/:id/status (Administrator Only)', () => {
@@ -367,9 +485,67 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
 
       expect(res.status).toBe(403);
     });
+
+    // @TC-07
+    it.each([
+      ['username too short (2 chars)', { username: 'ab', email: 'ab@university.edu', fullName: 'AB', password: 'Password123!', role: 'Reader' }],
+      ['password too short (5 chars)', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: '12345', role: 'Reader' }],
+      ['password exceeds 72 UTF-8 bytes', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'a'.repeat(73), role: 'Reader' }],
+      ['invalid email format', { username: 'valid_user', email: 'not-an-email', fullName: 'Valid', password: 'Password123!', role: 'Reader' }],
+      ['role outside enum', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'Password123!', role: 'SuperAdmin' }],
+    ])('rejects invalid user creation payload (%s) with HTTP 400 VALIDATION_ERROR', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+    });
+
+    // @TC-07
+    it.each([
+      ['username at min boundary (3 chars)', { username: 'abc', email: 'abc@university.edu', fullName: 'ABC', password: 'Password123!', role: 'Reader' }],
+      ['password at min boundary (6 chars)', { username: 'minpass', email: 'minpass@university.edu', fullName: 'Min Pass', password: '123456', role: 'Reader' }],
+    ])('accepts valid boundary payload (%s) with HTTP 201', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+      mockPrisma.user.findFirst.mockResolvedValue(null);
+      mockPrisma.user.create.mockResolvedValue({
+        id: '66666666-6666-4666-8666-666666666666',
+        username: payload.username,
+        email: payload.email,
+        fullName: payload.fullName,
+        role: payload.role,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.username).toBe(payload.username);
+    });
   });
 
   /**
+   * @TC-08
    * Administrator Operations: Update User Role (PATCH /api/users/:id/role)
    */
   describe('PATCH /api/users/:id/role (Administrator Only)', () => {
@@ -433,6 +609,63 @@ describe('Feature F01: User Management & RBAC Protection (/api/users)', () => {
         .send({ role: 'Administrator' });
 
       expect(res.status).toBe(403);
+    });
+
+    // @TC-07
+    it.each([
+      ['username too short (2 chars)', { username: 'ab', email: 'ab@university.edu', fullName: 'AB', password: 'Password123!', role: 'Reader' }],
+      ['password too short (5 chars)', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: '12345', role: 'Reader' }],
+      ['password exceeds 72 UTF-8 bytes', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'a'.repeat(73), role: 'Reader' }],
+      ['invalid email format', { username: 'valid_user', email: 'not-an-email', fullName: 'Valid', password: 'Password123!', role: 'Reader' }],
+      ['role outside enum', { username: 'valid_user', email: 'v@university.edu', fullName: 'Valid', password: 'Password123!', role: 'SuperAdmin' }],
+    ])('rejects invalid user creation payload (%s) with HTTP 400 VALIDATION_ERROR', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      expect(mockPrisma.user.create).not.toHaveBeenCalled();
+    });
+
+    // @TC-07
+    it.each([
+      ['username at min boundary (3 chars)', { username: 'abc', email: 'abc@university.edu', fullName: 'ABC', password: 'Password123!', role: 'Reader' }],
+      ['password at min boundary (6 chars)', { username: 'minpass', email: 'minpass@university.edu', fullName: 'Min Pass', password: '123456', role: 'Reader' }],
+    ])('accepts valid boundary payload (%s) with HTTP 201', async (_label, payload) => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        id: adminId,
+        username: 'admin',
+        role: 'Administrator',
+        isActive: true,
+      });
+      mockPrisma.user.findFirst.mockResolvedValue(null);
+      mockPrisma.user.create.mockResolvedValue({
+        id: '66666666-6666-4666-8666-666666666666',
+        username: payload.username,
+        email: payload.email,
+        fullName: payload.fullName,
+        role: payload.role,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      });
+
+      const res = await request(app)
+        .post('/api/users')
+        .set('Authorization', `Bearer ${createToken(adminId, 'Administrator')}`)
+        .send(payload);
+
+      expect(res.status).toBe(201);
+      expect(res.body.user.username).toBe(payload.username);
     });
   });
 

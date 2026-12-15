@@ -113,6 +113,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
   // 1. CHECKOUT & BR-01, BR-02, BR-04, FR-F06-06
   // --------------------------------------------------------------------------
   describe('loansService.checkout', () => {
+    // @TC-23
     it('AC-F05-01: Successfully checks out Available copy with +14 days dueAt (BR-02)', async () => {
       const res = await loansService.checkout(
         { readerId, barcode: 'UNI-001-01' },
@@ -230,6 +231,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-05
     describe('BR-01 BVA: Active loans boundary (0, 1, 2, 3, 4 loans)', () => {
       it('BVA: 0 active loans -> ALLOWED', async () => {
         tx.loan.count.mockResolvedValueOnce(0).mockResolvedValueOnce(0);
@@ -272,6 +274,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-05
     describe('BR-04: Overdue borrowing suspension', () => {
       it('0 overdue loans -> ALLOWED', async () => {
         tx.loan.count.mockResolvedValueOnce(1).mockResolvedValueOnce(0);
@@ -301,6 +304,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-24
     it('Rejects checkout for inactive Reader account (422 READER_INACTIVE)', async () => {
       tx.user.findUnique.mockResolvedValueOnce({
         id: readerId,
@@ -318,6 +322,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-24
     it('Rejects checkout if reader not found (404 READER_NOT_FOUND)', async () => {
       tx.user.findUnique.mockResolvedValueOnce(null);
 
@@ -329,6 +334,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-24
     it('Rejects checkout if copy not found (404 COPY_NOT_FOUND)', async () => {
       mockPrisma.bookCopy.findUnique.mockResolvedValueOnce(null);
 
@@ -340,6 +346,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-24
     it('Rejects checkout if copy is Borrowed or Damaged (409 COPY_NOT_AVAILABLE)', async () => {
       tx.bookCopy.findUnique.mockResolvedValueOnce({
         id: copyId,
@@ -382,6 +389,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
   // 2. RETURN & BR-07, BR-08, FR-F05-04, FR-F05-05
   // --------------------------------------------------------------------------
   describe('loansService.returnBook', () => {
+    // @TC-26
     it('AC-F05-04: Returns book, sets returnedAt, and restores status to Available when no holds exist', async () => {
       tx.bookCopy.findUnique.mockResolvedValueOnce({
         id: copyId,
@@ -988,6 +996,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
   // 5. RESTFUL ENDPOINTS INTEGRATION: POST /api/v1/loans, POST /:id/return
   // --------------------------------------------------------------------------
   describe('RESTful API Endpoints (POST /api/v1/loans, POST /:id/return, Error Envelopes)', () => {
+    // @TC-23
     it('POST /api/v1/loans routes to checkout with Librarian authorization', async () => {
       const res = await request(app)
         .post('/api/v1/loans')
@@ -1003,6 +1012,7 @@ describe('Unit Tests: Loans Module (Circulation Rules BR-01..04, BR-08, FR-F05-0
       });
     });
 
+    // @TC-26
     it('POST /api/v1/loans/:id/return routes to returnBook', async () => {
       mockPrisma.loan.findUnique.mockResolvedValueOnce({
         id: loanId,

@@ -3,6 +3,7 @@ import { prisma } from '../../db.js';
 import env from '../../config/env.js';
 import { AppError } from './errorHandler.js';
 import { HttpError } from '../../lib/errors.js';
+import { isTokenRevoked } from '../modules/auth/tokenRevocation.js';
 
 /**
  * Authentication Middleware:
@@ -39,6 +40,10 @@ export async function authenticate(req, res, next) {
     if (typeof payload.sub !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payload.sub) ||
         typeof payload.role !== 'string' || !['reader', 'librarian', 'administrator'].includes(payload.role.toLowerCase())) {
       throw new HttpError(401, 'UNAUTHENTICATED', 'Invalid token claims');
+    }
+
+    if (isTokenRevoked(token, payload)) {
+      throw new HttpError(401, 'UNAUTHENTICATED', 'Token has been revoked');
     }
 
     const user = await prisma.user.findUnique({
