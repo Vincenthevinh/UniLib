@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { SkeletonTable, EmptyState, ErrorBanner } from '../../components';
+import { SkeletonTable, EmptyState, ErrorBanner, Modal } from '../../components';
 import { staffManagement } from '../../services/staffManagement.js';
 import { useN4Query } from '../../hooks/useN4Query.js';
 import { formatBusinessError } from '../../api/businessErrors.js';
@@ -14,6 +14,7 @@ export default function AdminUsers() {
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [creating, setCreating] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
   const query = useCallback(async () => { const result = await staffManagement.users(page, { ...(search ? { search } : {}), ...(roleFilter ? { role: roleFilter } : {}), ...(statusFilter ? { isActive: statusFilter === 'active' } : {}) }); return { items: rowsOf(result), pagination: result.pagination ?? result.data?.pagination ?? { totalPages: Math.ceil((result.total ?? result.data?.total ?? 0) / 10) } }; }, [page, search, roleFilter, statusFilter]);
   const { data, loading, error, reload } = useN4Query(query);
   const [form, setForm] = useState(blank);
@@ -35,19 +36,34 @@ export default function AdminUsers() {
     void mutate(() => staffManagement.create({ ...form, username: form.username.trim(), email: form.email.trim().toLowerCase(), fullName: form.fullName.trim() }), 'User created.', () => { setForm(blank); setCreating(false); });
   }
   function changeRole(user, role) {
-    if (role === user.role || !window.confirm(`Change role of ${user.username} to ${role}?`)) return;
-    void mutate(() => staffManagement.role(user.id, role), 'Role updated.');
+    if (busy || confirmation || role === user.role) return;
+    setConfirmation({ user, role, kind: 'role' });
   }
   function changeStatus(user) {
-    const action = user.isActive ? 'Deactivate' : 'Activate';
-    if (!window.confirm(`${action} ${user.username}?`)) return;
-    void mutate(() => staffManagement.status(user.id, !user.isActive), `${action} completed.`);
+    if (busy || confirmation) return;
+    setConfirmation({ user, kind: 'status', isActive: !user.isActive });
   }
+  function confirmChange() {
+    if (!confirmation || lock.current) return;
+    const { user, kind, role, isActive } = confirmation;
+    const operation = kind === 'role'
+      ? () => staffManagement.role(user.id, role)
+      : () => staffManagement.status(user.id, isActive);
+    const success = kind === 'role' ? 'Role updated.' : `${isActive ? 'Activate' : 'Deactivate'} completed.`;
+    setConfirmation(null);
+    void mutate(operation, success);
+  }
+  const confirmationTitle = confirmation?.kind === 'role' ? 'Confirm role change' : confirmation?.isActive ? 'Confirm activation' : 'Confirm deactivation';
   const rows = data?.items ?? [];
   const totalPages = Math.max(1, data?.pagination?.totalPages ?? 1);
   return <section className="staff-page" aria-labelledby="users-title">
     <header className="staff-heading"><div><h1 id="users-title">User Management</h1></div><button className="staff-primary" disabled={busy || loading} onClick={() => { setForm(blank); setErrors({}); setNotice(null); setCreating(true); }}>+ Create user</button></header>
     {notice && !creating && (notice.error ? <ErrorBanner title="Operation failed" message={notice.message} /> : <p className="staff-notice" role="status">{notice.message}</p>)}
+    {confirmation && <Modal isOpen title={confirmationTitle} onClose={() => setConfirmation(null)} disableClose={busy}
+      footer={<><button type="button" className="staff-secondary" onClick={() => setConfirmation(null)}>Cancel</button><button type="button" className={confirmation.kind === 'status' && !confirmation.isActive ? 'staff-danger' : 'staff-primary'} disabled={busy} onClick={confirmChange}>Confirm</button></>}>
+      <p>{confirmation.kind === 'role' ? `Change ${confirmation.user.username} from ${confirmation.user.role} to ${confirmation.role}?` : `${confirmation.isActive ? 'Activate' : 'Deactivate'} account ${confirmation.user.username}?`}</p>
+      <p className="staff-hint">This changes the account’s access permissions.</p>
+    </Modal>}
     {creating && <FormDialog title="Create user" busy={busy} onClose={() => { setCreating(false); setForm(blank); setErrors({}); }}><form className="staff-form" onSubmit={create} noValidate>
       { [['username','Username','text'],['email','Email','email'],['fullName','Full name','text'],['password','Initial password','password']].map(([key,label,type]) => <label className="staff-field" key={key}>{label}<input type={type} autoComplete={key === 'password' ? 'new-password' : undefined} value={form[key]} disabled={busy} aria-invalid={Boolean(errors[key])} aria-describedby={errors[key] ? `n4-${key}` : undefined} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}/>{errors[key] && <small className="staff-error" id={`n4-${key}`}>{errors[key]}</small>}</label>)}
       <label className="staff-field">Role<select disabled={busy} value={form.role} onChange={e => setForm(f => ({ ...f, role: e.target.value }))}>{roles.map(r => <option key={r}>{r}</option>)}</select></label>
