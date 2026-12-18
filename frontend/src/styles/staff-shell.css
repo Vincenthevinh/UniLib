@@ -28,3 +28,22 @@
   .staff-shell-profile > div { min-width: 0; }
   .staff-shell-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 180px; }
 }
+
+/* Staff and administration shells follow the PA2 navigation structure. */
+.staff-shell { background: #f5f7fa; }
+.staff-shell-brand { display: flex; align-items: center; gap: 10px; }
+.staff-brand-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: #2563a6; color: white; flex-shrink: 0; }
+.staff-shell .nav-item { justify-content: flex-start; gap: 12px; padding: 12px; }
+.staff-shell .nav-item svg { flex: 0 0 19px; }
+.staff-shell .shell-sidebar--navy .nav-item--active { background: #2563a6; color: #fff; }
+.staff-shell .shell-sidebar--navy .staff-shell-profile small { color: var(--color-text-sidebar-muted); }
+.staff-shell .shell-sidebar--navy .staff-shell-account .ui-btn { color: #fff; border-color: #8297b0; background: transparent; }
+.staff-shell .shell-sidebar--navy .staff-shell-account .ui-btn:hover { background: #23456b; }
+.staff-shell--admin .staff-shell-brand { padding: 0; color: var(--color-text-primary); }
+.staff-shell--admin .staff-shell-topbar { min-height: 68px; }
+@media (max-width: 700px) {
+  .staff-shell { flex-direction: column; }
+  .staff-shell .shell-sidebar { position: static; width: 100%; height: auto; }
+  .staff-shell .nav-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .staff-shell .staff-shell-topbar { position: static; min-height: 64px; height: auto; flex-wrap: wrap; padding-block: 12px; }
+}

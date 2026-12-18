@@ -11,13 +11,13 @@ import ReaderDashboard from '../pages/reader/ReaderDashboard.jsx';
 const Login = lazy(() => import('../pages/Login.jsx'));
 const Catalog = lazy(() => import('../pages/reader/Catalog.jsx'));
 const BookDetail = lazy(() => import('../pages/reader/BookDetail.jsx'));
-const StaffCatalog = lazy(() => import('../pages/librarian/Catalog.jsx'));
-const Copies = lazy(() => import('../pages/librarian/Copies.jsx'));
-const Borrow = lazy(() => import('../pages/librarian/Borrow.jsx'));
-const Return = lazy(() => import('../pages/librarian/Return.jsx'));
+const StaffCatalog = lazy(() => import('../pages/librarian/LibrarianCatalog.jsx'));
+const Copies = lazy(() => import('../pages/librarian/CopiesInventory.jsx'));
+const Borrow = lazy(() => import('../pages/librarian/CirculationBorrow.jsx'));
+const Return = lazy(() => import('../pages/librarian/CirculationReturn.jsx'));
 const HoldShelf = lazy(() => import('../pages/librarian/HoldShelf.jsx'));
-const Overdue = lazy(() => import('../pages/librarian/Overdue.jsx'));
-const Users = lazy(() => import('../pages/admin/Users.jsx'));
+const Overdue = lazy(() => import('../pages/librarian/OverdueMonitoring.jsx'));
+const Users = lazy(() => import('../pages/admin/AdminUsers.jsx'));
 
 function RouteLoading() {
   return <main className="route-loading" aria-live="polite" aria-busy="true">
