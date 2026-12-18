@@ -2,7 +2,7 @@ import { fixtures, clone, copySummary, isOverdue, queuePosition } from '../mocks
 
 // Vite accepts only public VITE_ variables. No server secrets are used here.
 const env = import.meta.env ?? {};
-const mockMode = env.VITE_USE_MOCK === 'true';
+const mockMode = import.meta.env.PROD !== true && env.VITE_USE_MOCK === 'true';
 const baseUrl = String(env.VITE_API_BASE_URL || '/api').replace(/\/+$/, '');
 const storageKey = 'unilib_access_token';
 let memoryToken = null;
@@ -15,7 +15,7 @@ export function setToken(value) {
   }
 }
 export function getToken() {
-  return (typeof sessionStorage !== 'undefined' && sessionStorage.getItem(storageKey)) || memoryToken;
+  return typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(storageKey) : memoryToken;
 }
 export const clearToken = () => setToken(null);
 export class ApiError extends Error {

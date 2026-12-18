@@ -6,7 +6,7 @@ export const users = Object.freeze({
   create: (data, options) => client.post('users', data, options),
   update: (id, patch, options) => client.patch(`users/${enc(id)}`, patch, options),
   setStatus: (id, isActive, options) => client.patch(
-    isMockMode() ? `users/${enc(id)}` : `users/${enc(id)}/status`,
+    isMockMode() && !options?.liveOnly ? `users/${enc(id)}` : `users/${enc(id)}/status`,
     { isActive }, options,
   ),
 });
