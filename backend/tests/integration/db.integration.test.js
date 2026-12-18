@@ -447,4 +447,70 @@ describeDb('PostgreSQL 16 Dedicated Test DB (unilib_test): F07 & NFR-05 Concurre
     expect((await prisma.user.findUnique({ where: { id: reader1.id } })).email).toBe('updated@example.test');
   });
 
+  it('TC-11: title field boundaries reject invalid writes and persist valid limits', async () => {
+    const auth = 'Bearer ' + signToken(librarianUser);
+    const endpoint = '/api/books/' + title1.id;
+    for (const [field, max] of [['isbn',32],['title',300],['author',300],['category',100],['publisher',160]]) {
+      for (const value of ['', 'x'.repeat(max+1)]) {
+        await request(app).patch(endpoint).set('Authorization',auth).send({[field]:value}).expect(400);
+      }
+      for (const value of ['x', 'x'.repeat(max)]) {
+        await request(app).patch(endpoint).set('Authorization',auth).send({[field]:value}).expect(200);
+        expect((await prisma.bookTitle.findUnique({where:{id:title1.id}}))[field]).toBe(value);
+      }
+    }
+    for (const publicationYear of [0,2101,1.5]) {
+      await request(app).patch(endpoint).set('Authorization',auth).send({publicationYear}).expect(400);
+    }
+    for (const publicationYear of [1,2100]) {
+      await request(app).patch(endpoint).set('Authorization',auth).send({publicationYear}).expect(200);
+    }
+    expect((await prisma.bookTitle.findUnique({where:{id:title1.id}})).publicationYear).toBe(2100);
+  });
+
+  it('TC-12/13: active hold alone blocks title deactivation; terminal hold permits it', async () => {
+    const auth = 'Bearer ' + signToken(librarianUser);
+    await prisma.bookCopy.delete({where:{id:copy1.id}});
+    const hold = await prisma.reservation.create({data:{readerId:reader2.id,titleId:title1.id,status:'Pending'}});
+    await request(app).delete('/api/books/'+title1.id).set('Authorization',auth).expect(409)
+      .expect(r=>expect(r.body.error.code).toBe('TITLE_IN_USE'));
+    expect((await prisma.bookTitle.findUnique({where:{id:title1.id}})).isActive).toBe(true);
+    await prisma.reservation.update({where:{id:hold.id},data:{status:'Cancelled'}});
+    await request(app).delete('/api/books/'+title1.id).set('Authorization',auth).expect(200);
+    await request(app).get('/api/books/'+title1.id).expect(404);
+  });
+
+  it('TC-14/15/16/17/18: inventory bounds, counters, reserved guard and deletion', async () => {
+    const auth = 'Bearer ' + signToken(librarianUser);
+    const endpoint = '/api/books/'+title1.id+'/copies';
+    for (const [field,max] of [['barcode',80],['shelfLocation',100]]) {
+      for (const value of ['', 'x'.repeat(max+1)]) {
+        await request(app).post(endpoint).set('Authorization',auth).send({barcode:'NEW',shelfLocation:'S',[field]:value}).expect(400);
+      }
+    }
+    const created=(await request(app).post(endpoint).set('Authorization',auth).send({barcode:'b'.repeat(80),shelfLocation:'s'.repeat(100)}).expect(201)).body;
+    expect(created.status).toBe('Available');
+    await request(app).patch('/api/copies/'+created.id).set('Authorization',auth).send({status:'Borrowed'}).expect(422);
+    await request(app).patch('/api/copies/'+created.id).set('Authorization',auth).send({status:'Damaged',shelfLocation:'Z',conditionNotes:'repair'}).expect(200);
+    const detail=(await request(app).get('/api/books/'+title1.id).expect(200)).body;
+    expect(detail).toMatchObject({totalCopies:2,availableCopies:1,damagedCopies:1,shelfLocations:['T-01','Z']});
+    await prisma.bookCopy.update({where:{id:copy1.id},data:{status:'Reserved'}});
+    await request(app).delete('/api/copies/'+copy1.id).set('Authorization',auth).expect(409);
+    await request(app).delete('/api/copies/'+created.id).set('Authorization',auth).expect(204);
+    expect(await prisma.bookCopy.count({where:{id:created.id}})).toBe(0);
+  });
+
+  it('TC-19/20/21/22: search all fields, literal wildcard, filters and page limits', async () => {
+    await prisma.bookTitle.update({where:{id:title1.id},data:{title:'Caf\u00e9 100%_literal',author:'UniqueAuthor',category:'UniqueCategory'}});
+    for (const q of ['CAFE','uniqueauthor','uniquecategory',title1.isbn,'%_']) {
+      const result=(await request(app).get('/api/books').query({q}).expect(200)).body;
+      expect(result.items.map(b=>b.id)).toEqual([title1.id]);
+    }
+    for (const q of ['no-match-xyz','_missing']) {
+      expect((await request(app).get('/api/books').query({q}).expect(200)).body.items).toEqual([]);
+    }
+    expect((await request(app).get('/api/books').query({category:'uniquecategory',available:'true',sort:'title'}).expect(200)).body.items.map(b=>b.id)).toEqual([title1.id]);
+    expect((await request(app).get('/api/books?page=1000000&pageSize=100').expect(200)).body.items).toEqual([]);
+    await request(app).get('/api/books?page=1000001').expect(400);
+  });
 });
