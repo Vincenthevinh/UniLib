@@ -27,13 +27,15 @@ export default function CirculationReturn() {
   }
   const status = receipt?.copyStatus ?? receipt?.copy?.status;
   return <section className="staff-page n3-desk" aria-labelledby="return-title">
-    <header className="staff-heading"><div><p className="staff-eyebrow">SCR-08 · UC-08 · Librarian</p><h1 id="return-title">Circulation — Return</h1></div></header>
-    <section className="staff-panel"><h2>Check in Book Copy</h2><form onSubmit={submit} className="staff-form" aria-busy={busy}>
-      <label className="staff-field">Copy barcode<input required disabled={busy} value={barcode} onChange={(e) => setBarcode(e.target.value)} /></label>
-      <label className="staff-field">Physical condition<select disabled={busy} value={condition} onChange={(e) => setCondition(e.target.value)}><option value="Good">Good</option><option value="Damaged">Damaged</option><option value="Lost">Lost</option></select></label>
+    <header className="staff-heading"><div><h1 id="return-title">Circulation — Return</h1></div></header>
+    <form onSubmit={submit} aria-busy={busy}><div className="staff-desk-grid"><section className="staff-panel"><h2>Check in Book Copy</h2>
+      <label className="staff-field">Copy barcode<input required disabled={busy} value={barcode} onChange={(e) => { setBarcode(e.target.value); setReceipt(null); setError(''); }} /></label>
+      <p className="staff-hint">Enter the borrowed copy barcode; the server identifies the active loan on return.</p>
+      </section><section className="staff-panel"><h2>Loan information</h2><div className="staff-receipt-grid"><div><span>Copy barcode</span><strong>{barcode.trim() || 'Not entered'}</strong></div><div><span>Loan details</span><strong>{receipt ? (receipt.loanId ?? receipt.id ?? '—') : 'Confirmed on return'}</strong></div></div></section></div>
+      <section className="staff-panel"><h2>Condition assessment</h2><fieldset className="staff-condition"><legend>Physical condition</legend>{['Good', 'Damaged', 'Lost'].map(value => <label key={value} className={condition === value ? 'is-selected' : ''}><input type="radio" name="condition" value={value} checked={condition === value} disabled={busy} onChange={() => setCondition(value)} />{value}</label>)}</fieldset>
       <label className="staff-field">Condition notes<textarea disabled={busy} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
       <button type="submit" className="staff-primary" disabled={busy || !validBarcode(barcode)}>{busy ? 'Processing…' : 'Confirm return'}</button>
-    </form></section>
+    </section></form>
     {error && <p role="alert" className="n3-error">{error}</p>}
     {busy && <SkeletonDetail label="Đang xử lý trả sách" />}
     {receipt && <section role="status" className="staff-panel"><h2>Return successful</h2><p>Loan ID: {receipt.loanId ?? receipt.id}</p><p>Returned at: {formatDeskDate(receipt.returnedAt ?? receipt.returnDate)}</p><p><strong>Copy status:</strong> {status ?? 'Chưa có dữ liệu'}</p>
