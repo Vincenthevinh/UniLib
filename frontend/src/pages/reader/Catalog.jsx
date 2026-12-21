@@ -8,6 +8,7 @@ import {
   Pagination,
   ErrorBanner,
   SkeletonCard,
+  Button,
 } from '../../components';
 import api from '../../api/endpoints';
 import { useDelayedLoading } from '../../hooks';
@@ -39,6 +40,13 @@ function resolveAvailableCount(item) {
     return item.copies.filter((copy) => copy.status === 'Available').length;
   }
   return 0;
+}
+
+function resolveTotalCopies(item) {
+  if (typeof item.totalCopies === 'number') return item.totalCopies;
+  if (typeof item.total === 'number') return item.total;
+  if (Array.isArray(item.copies)) return item.copies.length;
+  return null;
 }
 
 export default function Catalog() {
@@ -130,25 +138,35 @@ export default function Catalog() {
   const totalItems = typeof pagination?.total === 'number' ? pagination.total : books.length;
   const totalPages = Math.max(1, pagination?.totalPages || Math.ceil(totalItems / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
+  const clearFilters = () => setSearchParams({});
 
   return (
-    <section aria-labelledby="scr05-title">
-      <h1 id="scr05-title">SCR-05 · Catalog Search & Browse</h1>
+    <section aria-labelledby="scr05-title" className="catalog-page">
+      <div className="catalog-hero">
+        <p className="catalog-eyebrow">University collection</p>
+        <h1 id="scr05-title">Discover Your Next Book</h1>
+        <p>Explore knowledge, ideas, and academic resources from across the university library.</p>
+      </div>
 
       {errorMsg && <ErrorBanner message={errorMsg} onRetry={() => setReloadKey((value) => value + 1)} />}
 
-      <div className="catalog-toolbar" role="region" aria-label="Catalog filters">
+      <div className="catalog-search-row">
         <Input
           id="catalog-search-input"
           label="Search (Title, Author, Category, ISBN)"
           type="search"
           value={searchQuery}
+          placeholder="Search by title, author, category or ISBN…"
           onChange={(event) => updateQuery({ q: event.target.value, page: 1 })}
         />
+        <Button type="button" className="catalog-search-button">Search Catalog</Button>
+      </div>
+      <div className="catalog-toolbar" role="region" aria-label="Catalog filters">
 
         <Select
           id="catalog-category-select"
           label="Category"
+          placeholder={null}
           value={category}
           onChange={(event) => updateQuery({ category: event.target.value, page: 1 })}
           options={[
@@ -157,7 +175,7 @@ export default function Catalog() {
           ]}
         />
 
-        <label className="catalog-checkbox" htmlFor="catalog-available-now">
+        <label className={`catalog-checkbox${availableNow ? ' catalog-checkbox--active' : ''}`} htmlFor="catalog-available-now">
           <input
             id="catalog-available-now"
             type="checkbox"
@@ -166,6 +184,7 @@ export default function Catalog() {
           />
           <span>Available now</span>
         </label>
+        <Button type="button" variant="secondary" className="catalog-clear-button" onClick={clearFilters}>↻ Clear Filters</Button>
 
         <Select
           id="catalog-sort-select"
@@ -179,6 +198,7 @@ export default function Catalog() {
         />
       </div>
 
+      {!loading && !errorMsg && <div className="catalog-result-meta"><span>{totalItems} results · 10 per page</span></div>}
       {loading ? (
         <div className="catalog-results-grid reader-loading-reserve" aria-busy="true" aria-label="Loading catalog results">
           {showSkeleton && Array.from({ length: 6 }, (_, index) => <SkeletonCard key={index} />)}
@@ -193,19 +213,27 @@ export default function Catalog() {
           <div className="catalog-grid">
             {books.map((book) => {
               const availableCount = resolveAvailableCount(book);
+              const totalCopies = resolveTotalCopies(book);
               const bookId = book.id ?? book.titleId;
               return (
                 <article key={bookId} className="catalog-card">
+                  <div className="catalog-cover" aria-hidden="true">BOOK</div>
+                  <div className="catalog-card-body">
+                  <p className="catalog-card-category">{book.category || 'General collection'}</p>
                   <h2><Link to={`/reader/books/${bookId}`}>{book.title}</Link></h2>
-                  <p>Author: {book.author || '—'}</p>
-                  <p>Category: {book.category || '—'} · Year: {book.publicationYear ?? book.year ?? '—'}</p>
-                  <p>ISBN: {book.isbn || '—'}</p>
+                  <p className="catalog-card-author">{book.author || '—'}</p>
+                  <p className="catalog-card-year">{book.publicationYear ?? book.year ?? '—'}</p>
                   <p>
-                    <Badge status={availableCount > 0 ? 'Available' : 'Inactive'}>
-                      {availableCount > 0 ? `Available (${availableCount})` : 'Unavailable'}
-                    </Badge>
+                    <Badge
+                      status={availableCount > 0 ? 'Available' : 'Inactive'}
+                      label={availableCount > 0
+                        ? `Available (${availableCount})`
+                        : `Out of stock${totalCopies !== null ? ` (0 of ${totalCopies})` : ''}`}
+                    />
                   </p>
-                  <Link to={`/reader/books/${bookId}`}>View details</Link>
+                  <p className="catalog-card-count">{availableCount} available{totalCopies !== null ? ` · of ${totalCopies} copies` : ''}</p>
+                  <Link className="catalog-card-link" to={`/reader/books/${bookId}`}>View Details</Link>
+                  </div>
                 </article>
               );
             })}

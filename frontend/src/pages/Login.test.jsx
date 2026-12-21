@@ -81,6 +81,18 @@ describe('Login', () => {
     expect(screen.getByLabelText(/Password/)).toHaveAttribute('type', 'password');
   });
 
+  it('keeps sign in disabled until both required fields are provided', () => {
+    renderLogin();
+    const submit = screen.getByRole('button', { name: 'Sign In' });
+    expect(submit).toBeDisabled();
+    expect(submit).toHaveAccessibleDescription(/enter your username or email and password/i);
+
+    fireEvent.change(screen.getByLabelText(/Username or Email/), { target: { value: 'reader1' } });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(/Password/), { target: { value: 'secret' } });
+    expect(submit).toBeEnabled();
+  });
+
   it('disables the submit button and prevents duplicate submissions while loading', async () => {
     login.mockReturnValueOnce(new Promise(() => {}));
     renderLogin();

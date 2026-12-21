@@ -55,10 +55,11 @@ export default function AppRouter() {
     <Route element={<AuthLayout />}><Route path="/login" element={<Login />} /></Route>
     <Route path="/forbidden" element={<Forbidden />} />
     <Route path="/reader" element={<RequireRole allowedRoles={['Reader']}><ReaderLayout /></RequireRole>}>
-      <Route index element={<Navigate to="borrow" replace />} />
+      <Route index element={<Navigate to="/reader/catalog" replace />} />
       <Route path="catalog" element={<Catalog />} />
       <Route path="books/:bookId" element={<BookDetail />} />
       <Route path="dashboard" element={<ReaderDashboardRoute />} />
+      <Route path="*" element={<Navigate to="/reader/catalog" replace />} />
     </Route>
     <Route path="/librarian" element={<RequireRole allowedRoles={['Librarian']}><LibrarianLayout /></RequireRole>}>
       <Route index element={<Navigate to="catalog" replace />} />

@@ -107,4 +107,12 @@ describe('ReserveModal', () => {
     expect(screen.getByText('Return overdue books before reserving (BR-04).')).toBeInTheDocument();
     expect(api.reservations.create).not.toHaveBeenCalled();
   });
+
+  it('disables confirmation and does not create a reservation when the title ID is missing', () => {
+    renderModal({ book: { title: 'Book without an identifier' } });
+
+    expect(screen.getByRole('status')).toHaveTextContent(/title identifier is missing/i);
+    expect(screen.getByRole('button', { name: 'Confirm Reservation' })).toBeDisabled();
+    expect(api.reservations.create).not.toHaveBeenCalled();
+  });
 });

@@ -28,9 +28,19 @@ export default function ReserveModal({
     book.shelfLocation ||
     book.copies?.[0]?.shelfLocation ||
     'Reference Shelf / Circulation Desk';
+  const hasTitleId = (typeof titleId === 'string' && titleId.trim().length > 0)
+    || (typeof titleId === 'number' && Number.isFinite(titleId));
+  const confirmationReason = hasTitleId
+    ? ''
+    : 'Reservation cannot be submitted because the book title identifier is missing.';
 
   const handleConfirm = async () => {
     setErrorMsg('');
+
+    if (!hasTitleId) {
+      setErrorMsg(confirmationReason);
+      return;
+    }
 
     if (isBorrowRestricted) {
       setErrorMsg(
@@ -84,6 +94,7 @@ export default function ReserveModal({
         <strong>72-Hour Hold Rule:</strong> Once a copy is held for your reservation, the library holds it for <strong>72 hours</strong> from notification. If not picked up within 72 hours, the reservation expires.
       </p>
 
+      {confirmationReason && <p role="status">{confirmationReason}</p>}
       {errorMsg && (
         <Alert variant="error" message={errorMsg} />
       )}
@@ -101,7 +112,7 @@ export default function ReserveModal({
           type="button"
           variant="primary"
           onClick={handleConfirm}
-          disabled={submitting}
+          disabled={submitting || !hasTitleId}
         >
           {submitting ? 'Confirming...' : 'Confirm Reservation'}
         </Button>
