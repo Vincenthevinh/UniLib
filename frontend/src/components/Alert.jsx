@@ -24,7 +24,7 @@ const ALERT_STYLES = {
   },
 };
 
-export function Alert({ variant = 'info', title, message, onDismiss, role }) {
+export function Alert({ variant = 'info', title, message, onDismiss, dismissible = false, role }) {
   const palette = ALERT_STYLES[variant] || ALERT_STYLES.info;
 
   return (
@@ -41,9 +41,16 @@ export function Alert({ variant = 'info', title, message, onDismiss, role }) {
         {title && <div style={{ fontWeight: 'var(--font-semibold)' }}>{title}</div>}
         {message && <div>{message}</div>}
       </div>
-      {onDismiss && (
-        <Button variant="secondary" size="sm" onClick={onDismiss}>
-          Dismiss
+      {dismissible && onDismiss && (
+        <Button
+          type="button"
+          className="ui-alert__dismiss"
+          onClick={onDismiss}
+          aria-label="Dismiss notification"
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="m4 4 8 8M12 4l-8 8" />
+          </svg>
         </Button>
       )}
     </div>

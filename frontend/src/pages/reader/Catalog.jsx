@@ -153,7 +153,8 @@ export default function Catalog() {
       <div className="catalog-search-row">
         <Input
           id="catalog-search-input"
-          label="Search (Title, Author, Category, ISBN)"
+          label={null}
+          aria-label="Search (Title, Author, Category, ISBN)"
           type="search"
           value={searchQuery}
           placeholder="Search by title, author, category or ISBN…"
@@ -165,7 +166,8 @@ export default function Catalog() {
 
         <Select
           id="catalog-category-select"
-          label="Category"
+          label={null}
+          aria-label="Category"
           placeholder={null}
           value={category}
           onChange={(event) => updateQuery({ category: event.target.value, page: 1 })}
@@ -188,7 +190,8 @@ export default function Catalog() {
 
         <Select
           id="catalog-sort-select"
-          label="Sort by"
+          label={null}
+          aria-label="Sort by"
           value={sortBy}
           onChange={(event) => updateQuery({ sort: event.target.value, page: 1 })}
           options={[
