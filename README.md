@@ -10,6 +10,15 @@ UniLib là Hệ thống Quản lý Thư viện Đại học (University Library 
 
 ---
 
+## Repository navigation
+
+- [Repository tree](TREE.md) - actual W3 paths and source ownership.
+- [Contributing](CONTRIBUTING.md) - branch, checks, review and handoff.
+- [Agent and reviewer rules](AGENTS.md).
+- [Documentation index](docs/README.md) - PA1-PA5 and weekly evidence.
+
+Current development targets PA5; the W2 release badge describes historical work, not a PA5 release.
+
 ## Tech Stack
 
 | Layer | Technology |
@@ -22,9 +31,9 @@ UniLib là Hệ thống Quản lý Thư viện Đại học (University Library 
 | Auth & Security | Stateless JWT (HS256) + bcryptjs (salt >= 10) + Helmet + CORS |
 | Concurrency Control | PostgreSQL Interactive Transactions + Row-Level Locking (`SELECT FOR UPDATE`) |
 | Logging & Errors | Centralized `errorHandler` + structured Error Envelope `{error:{code,message,details}}` |
-| Testing | Jest + Supertest (Backend 15 suites, 346 tests) + Vitest (Frontend 16 tests) |
+| Testing | Jest + Supertest (backend), Vitest (frontend), Playwright (system), k6 (performance) |
 | API Specification | RESTful JSON API (`docs/api/contract-w2.md`, `docs/design/api.md`) |
-| Deploy | Vercel (FE Edge CDN) + Render (BE Web Service) + Render Managed PostgreSQL (DB) |
+| Deploy | Target: Vercel frontend + Render API and PostgreSQL; see deployment notes for current state |
 
 ---
 
@@ -40,6 +49,8 @@ Make sure the following are installed before getting started:
 ---
 
 ## Installation & Local Setup
+
+Run each numbered command block from the repository root unless it explicitly says otherwise.
 
 ### 1. Clone the repo
 
@@ -77,10 +88,11 @@ npm ci
 ### 4. Set up Frontend
 
 ```bash
-cd ../frontend
-copy .env.example .env      # Windows
-# cp .env.example .env      # macOS / Linux
+cd frontend   # from repository root
 npm ci
+# Optional: create .env.local in frontend/ (no tracked .env.example)
+# VITE_USE_MOCK=false
+# VITE_API_BASE_URL=/api
 ```
 
 *(Lưu ý: File `.env` của client mặc định cấu hình `VITE_USE_MOCK=false` và `VITE_API_BASE_URL=/api` để tự động kết nối qua proxy tới backend thật trên cổng 4000).*
@@ -130,7 +142,7 @@ npm run dev
 
 | URL | Expected result |
 |---|---|
-| http://localhost:4000/api/health | `{"status":"ok","database":"connected","timestamp":"..."}` |
+| http://localhost:4000/api/health | `{"status":"ok","db":...}` |
 | http://localhost:5173 | Giao diện UniLib React SPA (`SCR-01` Login) |
 | http://localhost:5555 | Prisma Studio UI (chạy lệnh `npx prisma studio` tại `backend`) |
 
@@ -159,7 +171,7 @@ npm run dev
 ### Root (`/`)
 
 ```bash
-npm test              # Chạy full test suite (15 server suites, 346 tests + client vitest)
+npm test              # Backend and frontend tests; use the isolated test database
 npm run lint          # Chạy ESLint kiểm tra cú pháp trên cả server và client
 npm run dev:server    # Khởi chạy riêng Backend API dev server
 npm run dev:client    # Khởi chạy riêng Frontend Client Vite dev server
@@ -209,13 +221,13 @@ Tất cả các tài khoản kiểm thử đều sử dụng mật khẩu chung:
 
 ```text
 main                        ← Nhánh chính sẵn sàng cho production, nhận merge từ PR
-feature/V*-W2, Q*-W2, ...   ← Mỗi task/công việc phát triển trên 1 nhánh riêng biệt (W2)
+w3/<task>-<short-name>   ← Mỗi task/công việc phát triển trên 1 nhánh riêng biệt (W3)
 ```
 
 **Quy trình chuẩn:**
 
 1. Nhận task được phân công trên bảng dự án ([UniLib Project Board](https://github.com/users/Vincenthevinh/projects/1)).
-2. Tạo nhánh tính năng từ `main`: `git checkout -b feature/V3-W2-auth-dashboard-rbac`.
+2. Tạo nhánh tính năng từ `main`: `git switch -c w3/<task>-<short-name> origin/main`.
 3. Lập trình và commit thường xuyên theo chuẩn Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`).
 4. Đẩy nhánh lên remote và mở Pull Request (PR) vào `main`.
 5. PR tự động kích hoạt quy trình CI trên GitHub Actions (chạy kiểm thử Jest, Vitest và linter ESLint).
@@ -273,7 +285,7 @@ docker compose -f deployment/docker-compose.demo.yml exec -T api npm run seed:ch
 `db:reset` xóa toàn bộ dữ liệu của DB demo; chỉ thực hiện khi muốn khôi phục fixture dùng một lần. Không dùng lệnh trên DB khác. Smoke browser đọc dữ liệu (Chrome đã cài, hoặc đặt `DEMO_BROWSER_CHANNEL=msedge`):
 
 ```powershell
-npm install --no-package-lock --ignore-scripts
+npm ci
 node scripts/smoke-demo-browser.mjs
 ```
 
@@ -283,7 +295,7 @@ Coverage gate: `npm --prefix backend run test:coverage` với PostgreSQL test ri
 
 See [Q6 public demo handoff](docs/reports/W2/Q6-public-demo.md) for the isolated HTTPS API, Vercel rewrite, private demo credentials handoff, verification, and teardown. This is separate from the loopback demo and is not stable managed hosting.
 
-### W3 D1 baseline verification (from repository root)
+### W3 local verification (from repository root)
 
 ```bash
 npm ci
@@ -299,4 +311,4 @@ npm run test:e2e
 docker compose -p unilib-a4 -f deployment/docker-compose.test.yml down
 ```
 
-Do not run the DB-mutating suites concurrently: they use the same isolated unilib_test database. Playwright needs an installed Chromium browser (npx playwright install chromium) or Edge on Windows. Historical source snapshots are accessible via tags pa3-final and pa4-final. See [deployment notes](deployment/README.md).
+The current CI checks repository, backend and frontend; a dedicated E2E job and stable PA5 deployment are separate tasks. Do not run the DB-mutating suites concurrently: they use the same isolated unilib_test database. Playwright needs an installed Chromium browser (npx playwright install chromium) or Edge on Windows. Historical source snapshots are accessible via tags pa3-final and pa4-final. See [deployment notes](deployment/README.md).
