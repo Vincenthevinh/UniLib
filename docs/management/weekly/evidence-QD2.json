@@ -1,0 +1,775 @@
+[
+  {
+    "week": 2,
+    "start": "2026-10-08",
+    "end": "2026-10-14",
+    "commits": 0,
+    "total_commits": 0,
+    "prs": [],
+    "created": 0,
+    "total_created": 0,
+    "total_merged": 0,
+    "first": []
+  },
+  {
+    "week": 3,
+    "start": "2026-10-15",
+    "end": "2026-10-21",
+    "commits": 21,
+    "total_commits": 21,
+    "prs": [
+      [
+        1,
+        "chore(docs): Kickoff, phase gates, roles & WBS",
+        "docs(PA1)",
+        "main",
+        "2026-10-18"
+      ],
+      [
+        2,
+        "chore: configure PA1 repository tooling",
+        "chore/pa1-repo-setup",
+        "main",
+        "2026-10-19"
+      ],
+      [
+        3,
+        "chore(deps): bump actions/checkout from 4 to 7",
+        "dependabot/github_actions/actions/checkout-7",
+        "main",
+        "2026-10-19"
+      ],
+      [
+        4,
+        "chore(deps): bump actions/setup-node from 4 to 7",
+        "dependabot/github_actions/actions/setup-node-7",
+        "main",
+        "2026-10-19"
+      ],
+      [
+        5,
+        "chore: complete PA1 Q1 repository skeleton and standards",
+        "chore/pa1-q1-completion",
+        "main",
+        "2026-10-19"
+      ],
+      [
+        75,
+        "docs: propose PA1 technology stack and map all WBS tasks",
+        "docs/pa1-q2-stack-and-board",
+        "main",
+        "2026-10-19"
+      ],
+      [
+        76,
+        "chore(docs): Estimation, schedule & cost estimate",
+        "docs(PA1-V2)",
+        "main",
+        "2026-10-19"
+      ],
+      [
+        77,
+        "Ánh  3.1, 3.3 va 4.4.4",
+        "docs.PA1",
+        "main",
+        "2026-10-20"
+      ],
+      [
+        78,
+        "fix: Project Plan's timeline",
+        "fix-timeline-schedule",
+        "main",
+        "2026-10-20"
+      ],
+      [
+        79,
+        "file pdf & format file word",
+        "pdf.PA1",
+        "main",
+        "2026-10-21"
+      ]
+    ],
+    "created": 10,
+    "total_created": 10,
+    "total_merged": 10,
+    "first": [
+      "967e7d4|2026-10-21T19:32:51+07:00|Merge pull request #79 from Vincenthevinh/pdf.PA1",
+      "0a1ed17|2026-10-20T23:55:51+07:00|Merge pull request #78 from Vincenthevinh/fix-timeline-schedule",
+      "5f97df7|2026-10-20T21:59:29+07:00|Merge pull request #77 from Vincenthevinh/docs.PA1",
+      "03ebfa6|2026-10-19T20:43:13+07:00|Merge pull request #76 from Vincenthevinh/docs(PA1-V2)",
+      "e90e69e|2026-10-19T17:45:42+07:00|Merge pull request #75 from Vincenthevinh/docs/pa1-q2-stack-and-board",
+      "fc62c41|2026-10-19T17:45:01+07:00|Merge pull request #5 from Vincenthevinh/chore/pa1-q1-completion",
+      "012f9a9|2026-10-19T13:01:20+07:00|Merge pull request #3 from Vincenthevinh/dependabot/github_actions/actions/checkout-7",
+      "54b3f39|2026-10-19T13:01:03+07:00|Merge pull request #4 from Vincenthevinh/dependabot/github_actions/actions/setup-node-7",
+      "72d44fa|2026-10-19T11:11:34+07:00|chore: configure PA1 repository tooling (#2)",
+      "44a1b29|2026-10-18T19:56:45+07:00|Merge pull request #1 from Vincenthevinh/docs(PA1)",
+      "7c57401|2026-10-18T19:00:53+07:00|Initial commit"
+    ]
+  },
+  {
+    "week": 4,
+    "start": "2026-10-22",
+    "end": "2026-10-28",
+    "commits": 16,
+    "total_commits": 37,
+    "prs": [
+      [
+        80,
+        "PA2: read docs, kickoff PA2 & freeze ID Registry",
+        "PA2-kickoff",
+        "main",
+        "2026-10-22"
+      ],
+      [
+        81,
+        "docs(pa1-n1): complete preliminary problem statement",
+        "docs/pa1-n1-nguyen",
+        "main",
+        "2026-10-24"
+      ],
+      [
+        82,
+        "docs(pa2-n1): add BA domain questions and feature breakdown",
+        "docs/pa2-n1-nguyen",
+        "main",
+        "2026-10-24"
+      ],
+      [
+        83,
+        "docs(pa2-n2): add glossary and problem statement",
+        "docs/pa2-n2-nguyen",
+        "main",
+        "2026-10-24"
+      ],
+      [
+        84,
+        "docs(pa2-n3): add functional requirements and business rules",
+        "docs/pa2-n3-nguyen",
+        "main",
+        "2026-10-24"
+      ],
+      [
+        86,
+        "A1/screen-inventory.md",
+        "A1-screen-inventory.md",
+        "main",
+        "2026-10-26"
+      ],
+      [
+        87,
+        "docs(PA2): Introduction, Purpose & Scope, Stakeholders, Contribution",
+        "pa2/V2",
+        "main",
+        "2026-10-26"
+      ]
+    ],
+    "created": 8,
+    "total_created": 18,
+    "total_merged": 17,
+    "first": [
+      "2171fc5|2026-10-26T14:22:43+07:00|Merge pull request #87 from Vincenthevinh/pa2/V2",
+      "8547881|2026-10-26T13:47:47+07:00|Merge pull request #86 from Vincenthevinh/A1-screen-inventory.md",
+      "eca37f9|2026-10-24T21:07:09+07:00|Merge pull request #84 from Vincenthevinh/docs/pa2-n3-nguyen",
+      "b7a9f91|2026-10-24T21:06:36+07:00|Merge pull request #83 from Vincenthevinh/docs/pa2-n2-nguyen",
+      "4fc849a|2026-10-24T21:06:13+07:00|Merge pull request #82 from Vincenthevinh/docs/pa2-n1-nguyen",
+      "84f7256|2026-10-24T21:05:52+07:00|Merge pull request #81 from Vincenthevinh/docs/pa1-n1-nguyen",
+      "d97acda|2026-10-23T23:59:00+07:00|upload weekly report",
+      "753c5c7|2026-10-22T10:38:29+07:00|Merge pull request #80 from Vincenthevinh/PA2-kickoff"
+    ]
+  },
+  {
+    "week": 5,
+    "start": "2026-10-29",
+    "end": "2026-11-04",
+    "commits": 5,
+    "total_commits": 42,
+    "prs": [
+      [
+        88,
+        "docs(PA2-V3): Acceptance Criteria Given/When/Then cho F01–F06",
+        "pa2/v3",
+        "main",
+        "2026-11-04"
+      ]
+    ],
+    "created": 1,
+    "total_created": 19,
+    "total_merged": 18,
+    "first": [
+      "7151a43|2026-11-04T20:33:16+07:00|Merge pull request #88 from Vincenthevinh/pa2/v3",
+      "a56297b|2026-11-01T10:11:54+07:00|docs: plan Quan delivery across project phases",
+      "e0da1dd|2026-11-01T10:11:53+07:00|docs(pa2): add Quan technical review usage log",
+      "bc308c1|2026-11-01T10:11:53+07:00|docs(pa2): record Quan technical feasibility review"
+    ]
+  },
+  {
+    "week": 6,
+    "start": "2026-11-05",
+    "end": "2026-11-11",
+    "commits": 24,
+    "total_commits": 66,
+    "prs": [
+      [
+        85,
+        "docs(pa2-n4): add UC-01 and UC-03 specifications",
+        "docs/pa2-n4-nguyen",
+        "main",
+        "2026-11-10"
+      ],
+      [
+        89,
+        "docs(pa2-n5): add search and reservation use case specifications",
+        "docs/pa2-n5-nguyen",
+        "main",
+        "2026-11-10"
+      ],
+      [
+        90,
+        "11prototype.md & uc12.md",
+        "11prototype.md",
+        "main",
+        "2026-11-10"
+      ],
+      [
+        91,
+        "Img 12 scr",
+        "img",
+        "main",
+        "2026-11-10"
+      ],
+      [
+        92,
+        "Pa2",
+        "PA2",
+        "main",
+        "2026-11-10"
+      ],
+      [
+        93,
+        "docs(PA2): Requirements Traceability Matrix (RTM) baseline",
+        "pa2/V4",
+        "main",
+        "2026-11-11"
+      ],
+      [
+        94,
+        "docs(PA2): Requirements Review & đóng gap trước deadline nội bộ",
+        "pa2/V5",
+        "main",
+        "2026-11-11"
+      ],
+      [
+        95,
+        "docs(pa2-n6): add standalone UC-06 specification",
+        "docs/pa2-n6-nguyen",
+        "main",
+        "2026-11-11"
+      ],
+      [
+        96,
+        "docs(PA2): Compile SRS, AI Usage Log, Contribution & nộp PA2",
+        "pa2/V6",
+        "main",
+        "2026-11-11"
+      ]
+    ],
+    "created": 8,
+    "total_created": 27,
+    "total_merged": 27,
+    "first": [
+      "4766512|2026-11-11T22:33:51+07:00|Merge pull request #96 from Vincenthevinh/pa2/V6",
+      "815e0d2|2026-11-11T19:52:16+07:00|Merge pull request #95 from Vincenthevinh/docs/pa2-n6-nguyen",
+      "aa391d2|2026-11-11T12:51:24+07:00|Merge pull request #94 from Vincenthevinh/pa2/V5",
+      "13b06de|2026-11-11T12:08:51+07:00|Merge pull request #93 from Vincenthevinh/pa2/V4",
+      "febb4cc|2026-11-10T23:55:28+07:00|Merge pull request #92 from Vincenthevinh/PA2",
+      "f3de996|2026-11-10T23:51:01+07:00|Merge pull request #91 from Vincenthevinh/img",
+      "c0e20c4|2026-11-10T23:50:43+07:00|Merge pull request #90 from Vincenthevinh/11prototype.md",
+      "0b1aaf3|2026-11-10T23:41:19+07:00|Merge pull request #89 from Vincenthevinh/docs/pa2-n5-nguyen",
+      "5612219|2026-11-10T23:16:46+07:00|Merge pull request #85 from Vincenthevinh/docs/pa2-n4-nguyen"
+    ]
+  },
+  {
+    "week": 7,
+    "start": "2026-11-12",
+    "end": "2026-11-18",
+    "commits": 2,
+    "total_commits": 68,
+    "prs": [
+      [
+        97,
+        "docs(PA2): Complete Final PA2 & remove unnecessary files",
+        "final-PA2",
+        "main",
+        "2026-11-14"
+      ]
+    ],
+    "created": 1,
+    "total_created": 28,
+    "total_merged": 28,
+    "first": [
+      "eeadb3c|2026-11-14T14:53:47+07:00|Merge pull request #97 from Vincenthevinh/final-PA2"
+    ]
+  },
+  {
+    "week": 8,
+    "start": "2026-11-19",
+    "end": "2026-11-25",
+    "commits": 43,
+    "total_commits": 111,
+    "prs": [
+      [
+        98,
+        "feat: UniLib W1 Quan backend, data, catalog and reservations",
+        "feat/Q1-Q5-quan-backend-data",
+        "main",
+        "2026-11-23"
+      ],
+      [
+        99,
+        "docs(PA3) and feat(backend): Init src/ skeleton + CI.",
+        "V1-PA3",
+        "main",
+        "2026-11-23"
+      ],
+      [
+        100,
+        "fix(backend): package-lock.json",
+        "fix-package-lock",
+        "main",
+        "2026-11-24"
+      ],
+      [
+        101,
+        "A1-W1",
+        "A1-W1",
+        "main",
+        "2026-11-24"
+      ],
+      [
+        102,
+        "feat(pa3-n1): add domain model API client and mock fixtures",
+        "pa3/n1-w1-nguyen",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        103,
+        "feat(pa3-n2): implement staff admin screens and class specifications",
+        "pa3/n2-w1-nguyen",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        104,
+        "Pa3/n3 w1 nguyen",
+        "pa3/n3-w1-nguyen",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        105,
+        "PA3-N4 ",
+        "pa3/n4-w1-nguyen",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        106,
+        "docs(PA3-N5): add UML sources staff demo and review checklist",
+        "pa3/n5-w1-nguyen",
+        "pa3/n4-w1-nguyen",
+        "2026-11-25"
+      ],
+      [
+        107,
+        "A2-W1/A3-W1",
+        "A2-W1/A3-W1",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        108,
+        "A4 w1",
+        "A4-W1",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        110,
+        "feat(backend) and docs(PA3): Auth JWT + RBAC middleware + API quản lý…",
+        "V2-PA3",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        111,
+        "feat(backend) and docs(PA3): Circulation API: checkout, return, renew…",
+        "V3-PA3",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        112,
+        "Pa3/a3 anh",
+        "pa3/a3-anh",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        113,
+        "feat(backend) and docs(PA3): API Dashboard/Overdue (F07) + RBAC & con…",
+        "V4-PA3",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        114,
+        "sua loi",
+        "pa3/a4-w1-anh",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        115,
+        "docs(pa3) and feat(release): complete PA3 software design docx/pdf, u…",
+        "V5-PA3",
+        "main",
+        "2026-11-25"
+      ],
+      [
+        116,
+        "Docs/pa3",
+        "docs/PA3",
+        "main",
+        "2026-11-25"
+      ]
+    ],
+    "created": 19,
+    "total_created": 47,
+    "total_merged": 46,
+    "first": [
+      "c242ff2|2026-11-25T12:09:06+07:00|Merge pull request #116 from Vincenthevinh/docs/PA3",
+      "8705ee3|2026-11-25T11:22:31+07:00|Merge pull request #115 from Vincenthevinh/V5-PA3",
+      "543205e|2026-11-25T11:21:30+07:00|Merge pull request #114 from Vincenthevinh/pa3/a4-w1-anh",
+      "4bc3369|2026-11-25T10:07:29+07:00|Merge pull request #113 from Vincenthevinh/V4-PA3",
+      "33cf1e2|2026-11-25T09:30:40+07:00|Merge pull request #112 from Vincenthevinh/pa3/a3-anh",
+      "ef4d236|2026-11-25T09:09:53+07:00|Merge pull request #111 from Vincenthevinh/V3-PA3",
+      "020cb39|2026-11-25T08:51:52+07:00|Merge pull request #105 from Vincenthevinh/pa3/n4-w1-nguyen",
+      "8dbc803|2026-11-25T08:49:37+07:00|Merge pull request #104 from Vincenthevinh/pa3/n3-w1-nguyen",
+      "906e08b|2026-11-25T08:49:10+07:00|Merge pull request #103 from Vincenthevinh/pa3/n2-w1-nguyen",
+      "cb32527|2026-11-25T08:39:26+07:00|Merge pull request #110 from Vincenthevinh/V2-PA3",
+      "d320274|2026-11-25T02:34:28+07:00|Merge pull request #102 from Vincenthevinh/pa3/n1-w1-nguyen",
+      "1d9d505|2026-11-24T21:01:27+07:00|Merge pull request #101 from Vincenthevinh/A1-W1",
+      "ba4636f|2026-11-24T00:12:58+07:00|Merge pull request #100 from Vincenthevinh/fix-package-lock",
+      "350e7f4|2026-11-23T23:42:10+07:00|Merge pull request #99 from Vincenthevinh/V1-PA3",
+      "ebdfa5c|2026-11-23T23:32:52+07:00|Change npm ci to npm install in CI workflow",
+      "06c06b6|2026-11-23T10:58:03+07:00|Merge pull request #98 from Vincenthevinh/feat/Q1-Q5-quan-backend-data"
+    ]
+  },
+  {
+    "week": 9,
+    "start": "2026-11-26",
+    "end": "2026-12-02",
+    "commits": 26,
+    "total_commits": 137,
+    "prs": [
+      [
+        117,
+        "Final pa3",
+        "final-PA3",
+        "main",
+        "2026-11-27"
+      ],
+      [
+        118,
+        "docs(PA4): Audit W1 & freeze API contract W2",
+        "V1-PA4",
+        "main",
+        "2026-11-27"
+      ],
+      [
+        119,
+        "feat(W2-Q1): clean-clone DB, demo seed and test infrastructure",
+        "w2/q1-db-seed-test-infra",
+        "main",
+        "2026-11-29"
+      ],
+      [
+        120,
+        "feat(backend) and docs(PA4): Complete Loans: checkout, return, renew …",
+        "V2-PA4",
+        "main",
+        "2026-11-29"
+      ],
+      [
+        121,
+        "build(deps): bump actions/checkout from 4 to 7",
+        "dependabot/github_actions/actions/checkout-7",
+        "main",
+        "2026-11-30"
+      ],
+      [
+        122,
+        "build(deps): bump actions/setup-node from 4 to 7",
+        "dependabot/github_actions/actions/setup-node-7",
+        "main",
+        "2026-11-30"
+      ],
+      [
+        124,
+        "pa4-a1-anh",
+        "pa4/a1-anh",
+        "main",
+        "2026-11-30"
+      ],
+      [
+        125,
+        "feat(W2-Q2): Catalog, Copies and Search",
+        "w2/q2-catalog-copies",
+        "main",
+        "2026-11-30"
+      ],
+      [
+        126,
+        "feat(W2-Q3): Reservations FIFO and hold lifecycle",
+        "w2/q3-reservations-fifo",
+        "main",
+        "2026-11-30"
+      ],
+      [
+        128,
+        "docs(PA4): Auth/Users Admin + Dashboard API + RBAC matrix.",
+        "V3-PA4",
+        "main",
+        "2026-12-01"
+      ]
+    ],
+    "created": 11,
+    "total_created": 58,
+    "total_merged": 56,
+    "first": [
+      "b7a4876|2026-12-01T15:51:34+07:00|Merge pull request #128 from Vincenthevinh/V3-PA4",
+      "6fff0f5|2026-11-30T22:59:17+07:00|Merge pull request #126 from Vincenthevinh/w2/q3-reservations-fifo",
+      "9d6bbe5|2026-11-30T22:57:32+07:00|Merge pull request #125 from Vincenthevinh/w2/q2-catalog-copies",
+      "4edf5bc|2026-11-30T14:09:06+07:00|Merge pull request #124 from Vincenthevinh/pa4/a1-anh",
+      "6b8c4cc|2026-11-30T11:50:36+07:00|Merge pull request #122 from Vincenthevinh/dependabot/github_actions/actions/setup-node-7",
+      "40e2bc1|2026-11-30T11:49:59+07:00|Merge pull request #121 from Vincenthevinh/dependabot/github_actions/actions/checkout-7",
+      "b3c93e2|2026-11-29T17:08:32+07:00|Merge pull request #120 from Vincenthevinh/V2-PA4",
+      "6153784|2026-11-29T16:28:43+07:00|Merge pull request #119 from Vincenthevinh/w2/q1-db-seed-test-infra",
+      "ce2146a|2026-11-27T16:37:57+07:00|Merge pull request #118 from Vincenthevinh/V1-PA4",
+      "678389f|2026-11-27T12:18:09+07:00|Merge pull request #117 from Vincenthevinh/final-PA3",
+      "0a019bc|2026-11-27T12:07:05+07:00|Fix README"
+    ]
+  },
+  {
+    "week": 10,
+    "start": "2026-12-03",
+    "end": "2026-12-09",
+    "commits": 62,
+    "total_commits": 199,
+    "prs": [
+      [
+        123,
+        " PA4 N1 Nguyen",
+        "pa4-n1-nguyen",
+        "main",
+        "2026-12-06"
+      ],
+      [
+        129,
+        "feat(W2-Q4): API hardening and test environment",
+        "w2/q4-api-hardening",
+        "main",
+        "2026-12-04"
+      ],
+      [
+        130,
+        "V4 pa4",
+        "V4-PA4",
+        "main",
+        "2026-12-04"
+      ],
+      [
+        131,
+        "PA4 N2 Nguyen",
+        "pa4-n2-nguyen",
+        "main",
+        "2026-12-06"
+      ],
+      [
+        132,
+        "Pa4 n3 nguyen",
+        "pa4-n3-nguyen",
+        "main",
+        "2026-12-06"
+      ],
+      [
+        133,
+        "feat(fe): Add UI evidence for N2",
+        "N2-evidence",
+        "main",
+        "2026-12-07"
+      ],
+      [
+        134,
+        " PA4 N4 Nguyen",
+        "pa4-n4-nguyen",
+        "main",
+        "2026-12-07"
+      ],
+      [
+        135,
+        "anh-remediation-fix pa3",
+        "anh-remediation",
+        "main",
+        "2026-12-08"
+      ],
+      [
+        136,
+        "fix: reader renewal permissions and dashboard mock mapping",
+        "fix/shared-mock-reader-nguyen",
+        "main",
+        "2026-12-08"
+      ],
+      [
+        137,
+        "update a1",
+        "pa4-a1(update)-anh",
+        "main",
+        "2026-12-08"
+      ],
+      [
+        138,
+        "pa4-a2-anh",
+        "pa4-a2-anh",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        139,
+        "Pa4 a3 anh",
+        "pa4-a3-anh",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        140,
+        "Pa4 a4 anh",
+        "pa4-a4-anh",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        141,
+        "Pa4 a4 a5 anh",
+        "pa4-a4-a5-anh",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        142,
+        "pa4-a5(update)-anh",
+        "pa4-a5(update)-anh",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        143,
+        "docs(PA4): Regression & defect triage + review test specs",
+        "V5-PA4",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        144,
+        "fix: align mock renewal contract and add regression tests",
+        "fix/mock-renew-contract-nguyen",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        145,
+        "PA4-N5-nguyen: staff regression tests and test specifications",
+        "pa4-n5-nguyen",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        146,
+        "Q5-W2: FE integration and service coverage",
+        "w2/q5-fe-support-coverage",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        147,
+        "Q6-W2: deploy demo and smoke suite",
+        "w2/q6-demo-deploy",
+        "w2/q5-fe-support-coverage",
+        "2026-12-09"
+      ],
+      [
+        148,
+        "feat(be): Fix loans test time dependency",
+        "loan-tests-fix",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        149,
+        "PA4-N6-nguyen: Requirements traceability and staff demo rehearsal",
+        "pa4-n6-nguyen",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        150,
+        "Q6: integrate demo deployment into main and publish HTTPS API for A6",
+        "w2/q6-public-demo",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        151,
+        "pa4-a6",
+        "pa4-a6-anh",
+        "main",
+        "2026-12-09"
+      ],
+      [
+        152,
+        "V6 pa4",
+        "V6-PA4",
+        "main",
+        "2026-12-09"
+      ]
+    ],
+    "created": 24,
+    "total_created": 82,
+    "total_merged": 81,
+    "first": [
+      "8d4a371|2026-12-09T22:54:11+07:00|Merge pull request #152 from Vincenthevinh/V6-PA4",
+      "8c5f3e1|2026-12-09T21:47:27+07:00|Merge pull request #151 from Vincenthevinh/pa4-a6-anh",
+      "db5bee2|2026-12-09T20:43:24+07:00|Merge pull request #149 from Vincenthevinh/pa4-n6-nguyen",
+      "db9dd2f|2026-12-09T20:42:12+07:00|Merge pull request #150 from Vincenthevinh/w2/q6-public-demo",
+      "8817bcf|2026-12-09T19:24:10+07:00|Merge pull request #146 from Vincenthevinh/w2/q5-fe-support-coverage",
+      "0402734|2026-12-09T19:08:10+07:00|Merge pull request #145 from Vincenthevinh/pa4-n5-nguyen",
+      "47e82c5|2026-12-09T19:05:23+07:00|Merge pull request #144 from Vincenthevinh/fix/mock-renew-contract-nguyen",
+      "5fb8fb7|2026-12-09T18:49:24+07:00|Merge pull request #148 from Vincenthevinh/loan-tests-fix",
+      "f97168b|2026-12-09T13:11:47+07:00|Merge pull request #143 from Vincenthevinh/V5-PA4",
+      "49af5c3|2026-12-09T12:47:51+07:00|Merge pull request #142 from Vincenthevinh/pa4-a5(update)-anh",
+      "16cfabe|2026-12-09T11:41:36+07:00|Merge pull request #139 from Vincenthevinh/pa4-a3-anh",
+      "f239fe5|2026-12-09T11:22:43+07:00|Merge pull request #138 from Vincenthevinh/pa4-a2-anh",
+      "579bea9|2026-12-08T22:05:40+07:00|Merge pull request #137 from Vincenthevinh/pa4-a1(update)-anh",
+      "279ab4d|2026-12-08T22:05:14+07:00|Merge pull request #136 from Vincenthevinh/fix/shared-mock-reader-nguyen",
+      "bf7d555|2026-12-08T19:49:54+07:00|Merge pull request #135 from Vincenthevinh/anh-remediation",
+      "f0d9d92|2026-12-07T16:11:21+07:00|Merge pull request #134 from Vincenthevinh/pa4-n4-nguyen",
+      "8c3853c|2026-12-07T10:50:07+07:00|Merge pull request #133 from Vincenthevinh/N2-evidence",
+      "5e47159|2026-12-06T23:30:05+07:00|Merge pull request #131 from Vincenthevinh/pa4-n2-nguyen",
+      "a2e0d39|2026-12-06T20:58:41+07:00|Merge pull request #132 from Vincenthevinh/pa4-n3-nguyen",
+      "6fee7d3|2026-12-06T19:28:08+07:00|Merge pull request #123 from Vincenthevinh/pa4-n1-nguyen",
+      "ede5ca6|2026-12-04T23:44:40+07:00|Merge pull request #130 from Vincenthevinh/V4-PA4",
+      "40c916b|2026-12-04T22:40:33+07:00|Merge pull request #129 from Vincenthevinh/w2/q4-api-hardening"
+    ]
+  }
+]
