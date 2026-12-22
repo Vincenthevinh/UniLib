@@ -113,3 +113,42 @@ jobs:
       - name: Build client production bundle
         working-directory: frontend
         run: npm run build
+
+  e2e:
+    name: e2e (Staff circulation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+            backend/package-lock.json
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix frontend ci
+          npm --prefix backend ci
+          (cd backend && npx prisma generate)
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start disposable test database
+        run: docker compose -p unilib-a4 -f deployment/docker-compose.test.yml up -d --wait
+      - name: Run UC-07 and UC-08 twice from clean seed
+        run: |
+          npm run test:e2e -- uc07 uc08
+          npm run test:e2e -- uc07 uc08
+      - name: Upload failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staff-e2e-failure
+          path: frontend/.cache/a4-playwright
+          if-no-files-found: ignore
+      - name: Remove disposable database
+        if: always()
+        run: docker compose -p unilib-a4 -f deployment/docker-compose.test.yml down

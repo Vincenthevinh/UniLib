@@ -17,7 +17,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: origin, locale: 'en-US', timezoneId: 'Asia/Ho_Chi_Minh',
-    channel: existsSync('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe') ? 'msedge' : undefined,
+    launchOptions: process.env.A4_CHROMIUM_EXECUTABLE ? { executablePath: process.env.A4_CHROMIUM_EXECUTABLE } : {},
+    channel: !process.env.A4_CHROMIUM_EXECUTABLE && existsSync('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe') ? 'msedge' : undefined,
     trace: 'retain-on-failure', screenshot: 'only-on-failure',
   },
   webServer: [
