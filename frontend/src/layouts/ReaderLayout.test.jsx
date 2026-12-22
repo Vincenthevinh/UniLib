@@ -49,4 +49,19 @@ describe('ReaderLayout', () => {
     await waitFor(() => expect(logoutMock).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole('heading', { name: 'Login screen' })).toBeInTheDocument();
   });
+
+  it('uses the shared outline button styling and does not expose a non-functional account menu', () => {
+    render(
+      <MemoryRouter initialEntries={['/reader/catalog']}>
+        <Routes>
+          <Route path="/reader" element={<ReaderLayout />}>
+            <Route path="catalog" element={<h1>Catalog screen</h1>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('button', { name: 'Sign out' })).toHaveClass('ui-btn', 'ui-btn--secondary', 'reader-signout');
+    expect(document.querySelector('.reader-account-chevron')).not.toBeInTheDocument();
+  });
 });

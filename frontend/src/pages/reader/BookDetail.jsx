@@ -124,7 +124,7 @@ export default function BookDetail() {
     <div className="copy-stats-grid" aria-label="Copy availability summary">
       {[['Total:', counts.total], ['Available:', counts.available], ['Borrowed:', counts.borrowed], ['Reserved:', counts.reserved]].map(([label, value]) => <div className="copy-stat-card" key={label}><small>{label}</small><strong>{value ?? '—'}</strong></div>)}
     </div>
-    {successMsg && <Alert variant="success" role="status" message={successMsg} />}
+    {successMsg && <Alert variant="success" role="status" message={successMsg} dismissible onDismiss={() => setSuccessMsg('')} />}
     <div className="reserve-action">
       <span title={reserveDisabledReason || 'Reserve this book title'}><Button type="button" variant="primary" disabled={!canReserve} aria-describedby="reserve-status-note" onClick={() => setIsReserveModalOpen(true)}>Reserve</Button></span>
       <p id="reserve-status-note" className="reserve-note">{canReserve ? 'No copies are currently available (Available = 0). You can place a reservation.' : reserveDisabledReason}</p>

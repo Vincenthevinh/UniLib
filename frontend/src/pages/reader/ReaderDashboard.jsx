@@ -52,6 +52,16 @@ function ReservationStatusBadge({ status }) {
   return <Badge status="Reserved" label={status} />;
 }
 
+function StatIcon({ kind }) {
+  const paths = {
+    loans: <path d="M3 4.5h7.5A2.5 2.5 0 0 1 13 7v6.5H5.5A2.5 2.5 0 0 0 3 16V4.5Zm0 0A2.5 2.5 0 0 1 5.5 2H13v11.5" />,
+    reservations: <><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3.5l2.25 1.5" /></>,
+    overdue: <path d="m3.5 8 3 3 6-6" />,
+    soon: <><rect x="3" y="3.5" width="10" height="10" rx="1.5" /><path d="M5.5 2v3M10.5 2v3M3 6.5h10M5.5 9h.01M8 9h.01M10.5 9h.01" /></>,
+  };
+  return <svg className={`dashboard-stat-svg dashboard-stat-svg--${kind}`} viewBox="0 0 16 16" aria-hidden="true" focusable="false">{paths[kind]}</svg>;
+}
+
 const activeStates = ['Pending', 'Queued', 'Ready', 'ReadyForPickup'];
 const rowId = row => row.id ?? row.loanId ?? row.reservationId;
 const titleOf = row => row.bookTitle || row.title?.title || (typeof row.title === 'string' && row.title) || 'Unknown title';
@@ -170,10 +180,10 @@ export default function ReaderDashboard() {
   }).length;
   const limits = data?.restrictions ?? {};
   const summary = [
-    ['Active Loans', limits.activeLoansCount ?? loans.length, limits.maxActiveLoans],
-    ['Active Reservations', limits.activeReservationsCount ?? reservations.length, limits.maxActiveReservations],
-    ['Overdue Books', overdue],
-    ['Due Within 3 Days', dueSoon],
+    ['Active Loans', limits.activeLoansCount ?? loans.length, limits.maxActiveLoans, 'loans'],
+    ['Active Reservations', limits.activeReservationsCount ?? reservations.length, limits.maxActiveReservations, 'reservations'],
+    ['Overdue Books', overdue, undefined, 'overdue'],
+    ['Due Within 3 Days', dueSoon, undefined, 'soon'],
   ];
   const bookColumn = { key: 'bookTitle', header: 'Book', render: row => <div className="dashboard-book"><span className="dashboard-cover" aria-hidden="true">BOOK</span><span><strong>{titleOf(row)}</strong>{row.author && <small>{row.author}</small>}</span></div> };
   const loanColumns = [
@@ -188,6 +198,7 @@ export default function ReaderDashboard() {
       const descriptionId = 'renew-reason-' + rowId(row);
       return <><Button disabled={Boolean(reason) || working} aria-label={'Renew loan ' + titleOf(row)}
         aria-describedby={reason ? descriptionId : undefined} onClick={() => mutate('renew', row)}>
+        <span className="button-icon" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M13 5.5A5.5 5.5 0 1 0 13.5 10" /><path d="M13 2.5v3h-3" /></svg></span>
         {working ? 'Renewing…' : 'Renew'}</Button>
         {reason && <small id={descriptionId} tabIndex={0}>{reason}</small>}</>;
     } },
@@ -208,16 +219,16 @@ export default function ReaderDashboard() {
   return <section className="reader-dashboard" aria-labelledby="scr11-title">
     <p className="dashboard-eyebrow">My library</p><h1 id="scr11-title">{data?.reader?.fullName ? 'Hello, ' + data.reader.fullName + '!' : 'Reader Dashboard'}</h1><p className="dashboard-subtitle">Here is your library activity overview.</p>
     {(overdue > 0 || data?.hasOverdue || data?.overdueFlags?.hasOverdue) &&
-      <Alert variant="error" message="Overdue Warning: New borrowing and reservations are blocked until overdue books are returned (BR-04)." />}
-    {notice && <Alert {...notice} />}
+      <Alert variant="error" message="Overdue Warning: New borrowing and reservations are blocked until overdue books are returned." />}
+    {notice && <Alert {...notice} dismissible onDismiss={() => setNotice(null)} />}
     {loadError && <ErrorBanner message={loadError} onRetry={refresh} />}
     {!data && !loadError && <div className="reader-dashboard-loading" aria-busy="true">
       {showSkeleton ? <><div className="reader-loading-stats" aria-label="Loading dashboard statistics">
         {summary.map(([label]) => <SkeletonStat key={label} />)}</div><SkeletonTable rows={3} cols={6} /></> : <div className="reader-loading-reserve" />}
     </div>}
     {data && <>
-      <dl className="reader-loading-stats dashboard-summary">{summary.map(([label, value, max]) =>
-        <div key={label}><span className="dashboard-stat-icon" aria-hidden="true">{label === 'Overdue Books' ? '✓' : label === 'Due Within 3 Days' ? '◷' : '▣'}</span><span><dt>{label === 'Due Within 3 Days' ? 'Books Due Soon' : label}</dt><dd>{value}{max != null && ' / ' + max}</dd><small>{label === 'Overdue Books' ? (value ? 'Needs attention' : "You're all clear") : max != null ? `${Math.max(0, max - value)} slot${max - value === 1 ? '' : 's'} remaining` : 'Within 3 days'}</small></span></div>)}</dl>
+      <dl className="reader-loading-stats dashboard-summary">{summary.map(([label, value, max, kind]) =>
+        <div key={label}><span className="dashboard-stat-icon"><StatIcon kind={kind} /></span><span><dt>{label === 'Due Within 3 Days' ? 'Books Due Soon' : label}</dt><dd>{value}{max != null && ' / ' + max}</dd><small>{label === 'Overdue Books' ? (value ? 'Needs attention' : "You're all clear") : max != null ? `${Math.max(0, max - value)} slot${max - value === 1 ? '' : 's'} remaining` : 'Within 3 days'}</small></span></div>)}</dl>
       <div className="dashboard-switch" role="group" aria-label="Library activity">
         <Button className="dashboard-tab" variant="secondary" aria-pressed={showLoans} onClick={() => setView('loans')}>My Borrowed Books <span className="visually-hidden">({loans.length})</span><span aria-hidden="true">{loans.length}</span></Button>
         <Button ref={reservationTab} className="dashboard-tab" variant="secondary" aria-pressed={!showLoans} onClick={() => setView('reservations')}>My Reservations <span className="visually-hidden">({reservations.length})</span><span aria-hidden="true">{reservations.length}</span></Button>

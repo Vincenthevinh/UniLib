@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Input } from './Input.jsx';
 import { Select } from './Select.jsx';
+import { Button } from './Button.jsx';
 
 describe('form control accessibility', () => {
   it('connects explicit ids, labels, and validation descriptions', () => {
@@ -21,5 +22,19 @@ describe('form control accessibility', () => {
     expect(role).toHaveAttribute('aria-describedby', 'role-error');
     expect(screen.getByText('Username is required')).toHaveAttribute('id', 'username-error');
     expect(screen.getByText('Role is required')).toHaveAttribute('id', 'role-error');
+  });
+
+  it('preserves base styles when a caller adds a class', () => {
+    render(
+      <>
+        <Input label="Title" className="custom-input" />
+        <Select label="Type" className="custom-select" options={[]} />
+        <Button className="custom-button">Save</Button>
+      </>,
+    );
+
+    expect(screen.getByLabelText('Title')).toHaveClass('ui-control', 'custom-input');
+    expect(screen.getByLabelText('Type')).toHaveClass('ui-control', 'custom-select');
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('ui-btn', 'ui-btn--primary', 'custom-button');
   });
 });

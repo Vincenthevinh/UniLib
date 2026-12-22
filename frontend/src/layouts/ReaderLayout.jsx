@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { Button } from '../components/Button.jsx';
 
 const READER_NAV = [
   { to: '/reader/catalog', label: 'Catalog', code: 'SCR-05' },
@@ -9,7 +10,10 @@ const READER_NAV = [
 
 export default function ReaderLayout() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const displayName = user?.fullName || user?.username || 'Reader';
+  const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((part) => part[0].toUpperCase()).join('') || 'R';
 
   const handleSignOut = async () => {
     try {
@@ -47,12 +51,12 @@ export default function ReaderLayout() {
         </nav>
 
         <div className="reader-account">
-          <span className="reader-avatar" aria-hidden="true">R</span>
+          <span className="reader-avatar" aria-hidden="true">{initials}</span>
           <span className="reader-account-copy">
-            <strong>Reader</strong>
-            <span>Library account</span>
+            <strong>{displayName}</strong>
+            <span>{user?.role || 'Reader'}</span>
           </span>
-          <button className="reader-signout" type="button" onClick={handleSignOut}>Sign out</button>
+          <Button className="reader-signout" variant="secondary" size="sm" type="button" onClick={handleSignOut}>Sign out</Button>
         </div>
       </header>
 

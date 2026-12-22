@@ -8,6 +8,7 @@ export function Select({
   placeholder = 'Select an option',
   error = '',
   id,
+  className = '',
   ...rest
 }) {
   const generatedId = useId();
@@ -27,7 +28,7 @@ export function Select({
         onChange={onChange}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
-        className="ui-control"
+        className={`ui-control${className ? ` ${className}` : ''}`}
         {...rest}
       >
         {placeholder && <option value="">{placeholder}</option>}

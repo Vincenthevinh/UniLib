@@ -353,6 +353,40 @@ select {
   gap: var(--space-3);
 }
 
+.ui-alert__dismiss {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.ui-alert__dismiss:hover:not(:disabled) {
+  background-color: rgba(22, 101, 52, 0.14);
+}
+
+.ui-alert__dismiss:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-alert__dismiss svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
+
 .ui-empty-state {
   background-color: var(--color-bg-surface);
   border: 1px dashed var(--color-border-strong);

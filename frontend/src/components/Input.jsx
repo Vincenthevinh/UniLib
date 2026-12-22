@@ -9,6 +9,7 @@ export function Input({
   error = '',
   required = false,
   id,
+  className = '',
   ...rest
 }) {
   const generatedId = useId();
@@ -32,7 +33,7 @@ export function Input({
         required={required}
         aria-describedby={error ? errorId : undefined}
         aria-invalid={Boolean(error)}
-        className="ui-control"
+        className={`ui-control${className ? ` ${className}` : ''}`}
         {...rest}
       />
       {error && (

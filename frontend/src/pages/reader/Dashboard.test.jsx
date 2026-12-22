@@ -64,6 +64,24 @@ describe('Reader Dashboard', () => {
     expect(button).toHaveAccessibleDescription(/only once/);
   });
 
+  it('dismisses a success notification without another request and shows the next one', async () => {
+    api.circulation.renew.mockResolvedValue({});
+    renderDashboard();
+    const button = await renewal();
+
+    fireEvent.click(button);
+    const firstAlert = await screen.findByRole('status');
+    expect(firstAlert).toHaveTextContent('Renewed loan for Clean Code.');
+    const dismiss = within(firstAlert).getByRole('button', { name: 'Dismiss notification' });
+    expect(dismiss).toHaveAttribute('type', 'button');
+    fireEvent.click(dismiss);
+    expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toBeInTheDocument();
+
+    fireEvent.click(button);
+    expect(await screen.findByRole('button', { name: 'Dismiss notification' })).toBeVisible();
+    expect(api.circulation.renew).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     [{ canRenew: undefined }, /not been confirmed/],
     [{ returnedAt: loan.dueAt }, /Returned loans/],
@@ -84,7 +102,9 @@ describe('Reader Dashboard', () => {
     api.dashboard.reader.mockResolvedValue({ ...snapshot, overdueCount: count,
       loans: Array.from({length: count}, (_, i) => ({ ...loan, id: String(i), isOverdue: true })) });
     renderDashboard();
-    expect(await screen.findByRole('alert')).toHaveTextContent(/borrowing and reservations are blocked/i);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(/borrowing and reservations are blocked/i);
+    expect(alert).not.toHaveTextContent('BR-04');
     for (const btn of screen.getAllByRole('button', {name: /Renew loan/})) expect(btn).toBeDisabled();
   });
 

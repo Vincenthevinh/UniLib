@@ -1,14 +1,14 @@
 import React from 'react';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import BookDetail from './BookDetail.jsx';
 import api from '../../api/endpoints.js';
 
 vi.mock('../../api/endpoints.js', () => ({
   default: {
     books: { get: vi.fn() },
-    reservations: { mine: vi.fn() },
+    reservations: { mine: vi.fn(), create: vi.fn() },
     dashboard: { reader: vi.fn() },
   },
 }));
@@ -79,5 +79,19 @@ describe('BookDetail A3', () => {
     expect(reserve).toHaveFocus();
     fireEvent(window, new Event('focus'));
     await waitFor(() => expect(api.books.get).toHaveBeenCalledTimes(2));
+  });
+
+  it('dismisses the reservation success notification locally', async () => {
+    api.reservations.create.mockResolvedValue({ id: 'reservation-1', queuePosition: 1 });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reserve' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Reservation' }));
+
+    const alert = await screen.findByText(/Reservation created for/);
+    const successAlert = alert.closest('[role="status"]');
+    expect(successAlert).toBeInTheDocument();
+    fireEvent.click(within(successAlert).getByRole('button', { name: 'Dismiss notification' }));
+    expect(screen.queryByText(/Reservation created for/)).not.toBeInTheDocument();
+    expect(api.reservations.create).toHaveBeenCalledTimes(1);
   });
 });
