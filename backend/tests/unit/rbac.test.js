@@ -187,6 +187,7 @@ const RBAC_MATRIX = [
   { method: 'GET', path: '/api/v1/dashboard/overdue', unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/v1/books', body: { isbn: '9781000009991', title: 'Design Patterns', author: 'GoF' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'PUT', path: `/api/v1/books/${titleId}`, body: { title: 'Updated' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
+  { method: 'PATCH', path: `/api/v1/books/${titleId}`, body: { title: 'Updated' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'DELETE', path: `/api/v1/books/${titleId}`, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
   { method: 'POST', path: '/api/v1/copies', body: { bookId: titleId, barcode: 'BC-101', shelfLocation: 'S-01' }, unauth: 401, Reader: 403, Librarian: 201, Administrator: 403 },
   { method: 'PATCH', path: `/api/v1/copies/${copyId}`, body: { shelfLocation: 'S-02' }, unauth: 401, Reader: 403, Librarian: 200, Administrator: 403 },
