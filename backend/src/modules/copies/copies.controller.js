@@ -4,7 +4,7 @@ export const copiesController = {
   async list(req, res, next) {
     try {
       const result = await copiesService.listCopies(req.query);
-      res.status(200).json({ data: result });
+      res.status(200).json({ ...result, data: result });
     } catch (err) {
       next(err);
     }
@@ -13,7 +13,7 @@ export const copiesController = {
   async create(req, res, next) {
     try {
       const result = await copiesService.createCopy(req.body);
-      res.status(201).json({ data: result });
+      res.status(201).json({ ...result, data: result });
     } catch (err) {
       next(err);
     }
@@ -22,7 +22,7 @@ export const copiesController = {
   async getById(req, res, next) {
     try {
       const result = await copiesService.getCopyById(req.params.id);
-      res.status(200).json({ data: result });
+      res.status(200).json({ ...result, data: result });
     } catch (err) {
       next(err);
     }
@@ -31,7 +31,7 @@ export const copiesController = {
   async update(req, res, next) {
     try {
       const result = await copiesService.updateCopy(req.params.id, req.body);
-      res.status(200).json({ data: result });
+      res.status(200).json({ ...result, data: result });
     } catch (err) {
       next(err);
     }
@@ -40,7 +40,7 @@ export const copiesController = {
   async delete(req, res, next) {
     try {
       const result = await copiesService.deleteCopy(req.params.id);
-      res.status(200).json({ data: result });
+      res.status(200).json({ ...result, data: result });
     } catch (err) {
       next(err);
     }
