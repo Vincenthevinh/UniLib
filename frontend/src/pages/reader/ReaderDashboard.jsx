@@ -175,14 +175,14 @@ export default function ReaderDashboard() {
     ['Overdue Books', overdue],
     ['Due Within 3 Days', dueSoon],
   ];
-  const bookColumn = { key: 'bookTitle', header: 'Book Title', render: row => <><strong>{titleOf(row)}</strong>{row.author && <small>{row.author}</small>}</> };
+  const bookColumn = { key: 'bookTitle', header: 'Book', render: row => <div className="dashboard-book"><span className="dashboard-cover" aria-hidden="true">BOOK</span><span><strong>{titleOf(row)}</strong>{row.author && <small>{row.author}</small>}</span></div> };
   const loanColumns = [
     bookColumn,
     { key: 'checkedOutAt', header: 'Borrowed Date', render: row => dateLabel(row.checkedOutAt) },
     { key: 'dueAt', header: 'Due Date', render: row => dateLabel(row.dueAt ?? row.dueDate) },
-    { key: 'daysRemaining', header: 'Days Remaining', render: row => getDaysRemaining(row) ?? '—' },
-    { key: 'status', header: 'Status', render: row => <LoanStatusBadge loan={row} daysRemaining={getDaysRemaining(row)} /> },
-    { key: 'actions', header: 'Renewal', render: row => {
+    { key: 'daysRemaining', header: 'Remaining Days', render: row => { const days = getDaysRemaining(row); return <div className="days-remaining"><strong>{days ?? '—'}{typeof days === 'number' ? (days === 1 ? ' day left' : ' days left') : ''}</strong><span><i style={{ width: `${Math.max(8, Math.min(100, typeof days === 'number' ? 100 - (days * 5) : 0))}%` }} /></span></div>; } },
+    { key: 'status', header: 'Eligibility', render: row => <div><LoanStatusBadge loan={row} daysRemaining={getDaysRemaining(row)} /></div> },
+    { key: 'actions', header: 'Action', render: row => {
       const reason = renewalReason(row);
       const working = busy.has('renew:' + rowId(row));
       const descriptionId = 'renew-reason-' + rowId(row);
@@ -206,7 +206,7 @@ export default function ReaderDashboard() {
   const rows = showLoans ? loans : reservations;
   const cancelling = selected && busy.has('cancel:' + rowId(selected));
   return <section className="reader-dashboard" aria-labelledby="scr11-title">
-    <h1 id="scr11-title">{data?.reader?.fullName ? 'Hello, ' + data.reader.fullName + '!' : 'Reader Dashboard'}</h1>
+    <p className="dashboard-eyebrow">My library</p><h1 id="scr11-title">{data?.reader?.fullName ? 'Hello, ' + data.reader.fullName + '!' : 'Reader Dashboard'}</h1><p className="dashboard-subtitle">Here is your library activity overview.</p>
     {(overdue > 0 || data?.hasOverdue || data?.overdueFlags?.hasOverdue) &&
       <Alert variant="error" message="Overdue Warning: New borrowing and reservations are blocked until overdue books are returned (BR-04)." />}
     {notice && <Alert {...notice} />}
@@ -217,10 +217,10 @@ export default function ReaderDashboard() {
     </div>}
     {data && <>
       <dl className="reader-loading-stats dashboard-summary">{summary.map(([label, value, max]) =>
-        <div key={label}><dt>{label}</dt><dd>{value}{max != null && ' / ' + max}</dd></div>)}</dl>
+        <div key={label}><span className="dashboard-stat-icon" aria-hidden="true">{label === 'Overdue Books' ? '✓' : label === 'Due Within 3 Days' ? '◷' : '▣'}</span><span><dt>{label === 'Due Within 3 Days' ? 'Books Due Soon' : label}</dt><dd>{value}{max != null && ' / ' + max}</dd><small>{label === 'Overdue Books' ? (value ? 'Needs attention' : "You're all clear") : max != null ? `${Math.max(0, max - value)} slot${max - value === 1 ? '' : 's'} remaining` : 'Within 3 days'}</small></span></div>)}</dl>
       <div className="dashboard-switch" role="group" aria-label="Library activity">
-        <Button variant={showLoans ? 'primary' : 'secondary'} aria-pressed={showLoans} onClick={() => setView('loans')}>My Borrowed Books ({loans.length})</Button>
-        <Button ref={reservationTab} variant={showLoans ? 'secondary' : 'primary'} aria-pressed={!showLoans} onClick={() => setView('reservations')}>My Reservations ({reservations.length})</Button>
+        <Button className="dashboard-tab" variant="secondary" aria-pressed={showLoans} onClick={() => setView('loans')}>My Borrowed Books <span className="visually-hidden">({loans.length})</span><span aria-hidden="true">{loans.length}</span></Button>
+        <Button ref={reservationTab} className="dashboard-tab" variant="secondary" aria-pressed={!showLoans} onClick={() => setView('reservations')}>My Reservations <span className="visually-hidden">({reservations.length})</span><span aria-hidden="true">{reservations.length}</span></Button>
       </div>
       {rows.length ? <Table columns={showLoans ? loanColumns : reservationColumns} rows={rows} getRowKey={rowId} /> : <>
         <h2 className="visually-hidden">{showLoans ? 'Borrowed books' : 'Reservations'}</h2>

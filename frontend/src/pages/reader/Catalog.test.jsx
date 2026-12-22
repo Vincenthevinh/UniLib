@@ -113,6 +113,22 @@ describe('Catalog', () => {
     expect(search).toHaveBeenLastCalledWith(expect.objectContaining({ q: 'missing', page: 1, pageSize: 10 }), expect.anything());
   });
 
+  it('labels a title with no available copies as out of stock, not inactive', async () => {
+    search.mockResolvedValueOnce({
+      items: [{
+        id: 'book-1',
+        title: 'Database Systems',
+        availableCopies: 0,
+        totalCopies: 3,
+      }],
+      pagination: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
+    });
+    render(<MemoryRouter><Catalog /></MemoryRouter>);
+
+    expect(await screen.findByText('Out of stock (0 of 3)')).toBeInTheDocument();
+    expect(screen.queryByText('Inactive')).not.toBeInTheDocument();
+  });
+
   it('shows the delayed SkeletonCard grid while the API request is pending', async () => {
     vi.useFakeTimers();
     search.mockReturnValue(new Promise(() => {}));

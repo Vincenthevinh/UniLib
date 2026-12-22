@@ -25,6 +25,10 @@ export function Pagination({
         >
           Previous
         </Button>
+        {Array.from({ length: totalPages }, (_, index) => index + 1).slice(0, 7).map((number) => (
+          <Button key={number} variant={number === page ? 'primary' : 'secondary'} size="sm"
+            aria-current={number === page ? 'page' : undefined} onClick={() => onPageChange(number)}>{number}</Button>
+        ))}
         <Button
           variant="secondary"
           size="sm"
