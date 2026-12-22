@@ -113,3 +113,55 @@ jobs:
       - name: Build client production bundle
         working-directory: frontend
         run: npm run build
+
+  e2e-reader:
+    name: e2e-reader (Playwright UC-01/UC-10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install root Playwright launcher
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start disposable E2E database
+        run: docker compose -p unilib-a4 -f deployment/docker-compose.test.yml up -d --wait
+
+      - name: Generate synthetic E2E password
+        run: echo "A4_SEED_PASSWORD=$(node -e \"console.log(require('node:crypto').randomBytes(24).toString('hex'))\")" >> "$GITHUB_ENV"
+
+      - name: Run Reader E2E scenarios
+        run: npm run test:e2e -- --grep 'TC-(01|02|30|31)'
+
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qc4-playwright-failure-artifacts
+          path: frontend/.cache/a4-playwright/
+          if-no-files-found: warn
+
+      - name: Stop disposable E2E database
+        if: always()
+        run: docker compose -p unilib-a4 -f deployment/docker-compose.test.yml down
