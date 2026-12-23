@@ -1,0 +1,27 @@
+2026-12-23 ICT | main 6dcdc2b05798cf8dbd14c4cadb2108a198529d1c
+Local run; PostgreSQL 16, Node/Express test API, Docker k6 v2.4.0
+Demo fixture verification before destructive perf seed (disposable DB only):
+PASS demo fixtures: 10 users (1 inactive), 30 titles, 80 copies, 5 active loans (1 overdue), 2 FIFO holds; login and bcrypt checks.
+Database reset + seed + design checks: 72.55s
+Design status PASS: checkedColumns 44; checkedIndexes 25; checkedForeignKeys 6.
+Test Suites: 22 passed, 22 total
+Tests: 434 passed, 434 total
+BE_EXIT=0
+
+Performance execution:
+Seeded 10000 book_titles into unilib_test in 4.11s
+DB_TITLE_COUNT=10000
+{"status":"ok","db":"up"}
+API_TOTAL=10000
+
+Existing tests/perf/search.k6.js; 100 VUs, 10s ramp + 30s steady + 5s ramp down.
+k6 stdout excerpt:
+checks                  rate=100.00% (1592/1592) PASS
+http_req_duration       p(95)=9.47s FAIL
+http_req_failed         rate=0.00% (0/796) PASS
+search_req_duration     p(95)=9.47s FAIL
+http_reqs               796 (17.590895/s)
+vus_max                 100
+K6_EXIT=99
+Raw metrics in k6-summary.json (k6 summary threshold boolean true means crossed).
+Public staging: not verified; no approved confirmed URL/credentials available.
