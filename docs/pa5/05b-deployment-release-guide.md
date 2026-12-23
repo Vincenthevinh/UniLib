@@ -7,8 +7,5 @@
 
 ---
 
-> **Hướng dẫn template:** Release version/tag and release notes; short installation and user guide (or link to the README / wiki).
 
-- **Release Version / Tag:** `[v0.5-pa5]`
-- **Release Notes:** `[Tóm tắt tính năng chính, thay đổi từ PA4]`
-- **Installation & User Guide:** `[Hướng dẫn cài đặt nhanh hoặc link tới README.md / docs/]`
+Nội dung chính thức của W3-ND3: [PA5 §4.2 — Release and User Guide](04-release-user-guide.md). Sử dụng section này khi tổng hợp DOCX; không nhân đôi hướng dẫn cài đặt từ README.
