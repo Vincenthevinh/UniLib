@@ -1,0 +1,21 @@
+Source: GitHub Actions run 51231939002 (main, commit 6ff30154109867ec09ed7809316d6c87d50bee3e)
+https://github.com/Vincenthevinh/UniLib/actions/runs/51231939002
+Overall conclusion: success
+client-ci (frontend) job 158247200608: success
+  Run client linter: success (npm run lint -> eslint .)
+  Vitest: 28 test files passed, 253 tests passed
+  Build: success
+server-ci (backend) job 158247200916: success
+  Run server linter: success (npm run lint -> eslint .)
+  Jest coverage: 22 suites passed, 434 tests passed
+  PA4 integration: 3 suites passed, 6 tests passed
+e2e (Playwright) job 158247201082: success, 16 passed (44.2s)
+repository-checks job 158247200943: success
+quality-gate job 158248047565: success
+
+Local strict checks (same source snapshot):
+(cd backend && ./node_modules/.bin/eslint . --max-warnings 0 --format json)
+Exit 0: 82 files, 0 errors, 0 warnings, 0 fatal errors.
+(cd frontend && ./node_modules/.bin/eslint . --max-warnings 0 --format json)
+Exit 0: 42 files, 0 errors, 0 warnings, 0 fatal errors.
+Snapshot 230/230 selected tracked text blobs matched GitHub SHA-1.
