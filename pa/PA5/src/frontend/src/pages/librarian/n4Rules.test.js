@@ -1,0 +1,23 @@
+import { describe, it, expect } from 'vitest';
+import { remaining, timestamp, sortOverdue, lateDays, pendingQueue, validateUser, rowsOf } from './n4Rules.js';
+const t = Date.parse('2026-12-01T00:00:00Z');
+const valid = { username:'reader', email:'reader@example.test', fullName:'Reader', password:'abc123', role:'Reader' };
+describe('N4 rules', () => {
+  it('counts 72 hours across timezone offsets', () => expect(remaining('2026-12-04T07:00:00+07:00', t)).toBe('72:00:00'));
+  it('does not display negative countdown', () => expect(remaining('2026-12-01T00:00:00Z', t)).toMatch(/Expired/));
+  it('rejects missing timezone', () => expect(timestamp('2026-12-04T00:00:00')).toBeNaN());
+  it('handles missing expiry', () => expect(remaining(null,t)).toBe('Unknown deadline'));
+  it('sorts late days numerically without mutating input', () => {const rows=[{lateDays:2},{daysOverdue:10}];expect(sortOverdue(rows).map(lateDays)).toEqual([10,2]);expect(rows[0].lateDays).toBe(2);});
+  it('keeps unknown late days last', () => expect(sortOverdue([{}, {lateDays:1}],false).map(lateDays)).toEqual([1,null]));
+  it('filters and sorts pending by server queue position', () => expect(pendingQueue([{titleId:'a',status:'Pending',queuePosition:2},{titleId:'a',status:'Ready'},{titleId:'a',status:'Pending',queuePosition:1},{titleId:'b',status:'Pending'}],'a').map(r=>r.queuePosition)).toEqual([1,2]));
+  it('accepts backend minimum password', () => expect(validateUser(valid)).toEqual({}));
+  it('rejects short username', () => expect(validateUser({...valid,username:'ab'}).username).toBeTruthy());
+  it('rejects invalid email', () => expect(validateUser({...valid,email:'x'}).email).toBeTruthy());
+  it('rejects blank name', () => expect(validateUser({...valid,fullName:' '}).fullName).toBeTruthy());
+  it('rejects short password', () => expect(validateUser({...valid,password:'12345'}).password).toBeTruthy());
+  it('rejects password beyond bcrypt UTF-8 byte limit', () => expect(validateUser({...valid,password:'é'.repeat(37)}).password).toBeTruthy());
+  it('accepts 72-byte password', () => expect(validateUser({...valid,password:'é'.repeat(36)})).toEqual({}));
+  it('rejects unknown role', () => expect(validateUser({...valid,role:'Owner'}).role).toBeTruthy());
+  it('supports nested response items', () => expect(rowsOf({data:{items:[]}})).toEqual([]));
+  it('rejects malformed response rather than empty success', () => expect(()=>rowsOf({})).toThrow());
+});

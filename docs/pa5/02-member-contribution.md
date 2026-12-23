@@ -1,17 +1,30 @@
 # Member Contribution Assessment
 
 * **Owner (Duy nhất):** Nguyễn Phan Thế Vinh (23127520 — Backend Lead · PM)
-* **Deadline:** **D7 (20/12/2026)** *(Merge vào `pa/PA5/T05-PA5.docx` tại D8 — 21/12/2026)*
+* **Task:** `W3-VD4` — §1 Contribution + §5 Retrospective + merge PA5
+* **Deadline:** **D8 (21/12/2026)** *(Chốt bảng đóng góp trước khi merge `pa/PA5/T05-PA5.docx`)*
 * **Vị trí trong DOCX:** `Heading 1: Member Contribution Assessment`
 * **Quy tắc dẫn link Evidence:** Tuân thủ [`docs/pa5/README.md`](README.md) (dùng đường dẫn tương đối trong repo, link GitHub PR `#` / tag, hoặc file trong `docs/pa5/evidence/`; không dùng đường dẫn local `C:\...`, không commit secret/PII).
 
 ---
 
-> **Hướng dẫn template:** List every member. Contribution (%) must add up to 100%. Evidence: links to tasks on the board, commits or pull requests, and `W3/*.md` handoff reports.
+## 1. Bảng Đánh giá Đóng góp Thành viên (PA5 / W3)
 
-| ID | Name | Role(s) | Contribution (%) | Evidence |
-| :--- | :--- | :--- | :---: | :--- |
-| 23127520 | Nguyễn Phan Thế Vinh | Backend Lead · PM · Auth / Users / Circulation / Dashboard | 25.0% | [Chờ cập nhật: links `W3/W3-V*.md`, PRs, commits] |
-| 24127228 | Trần Hà Anh Quân | Fullstack Developer / Tech Lead · CI/CD & Deployment | 25.0% | [Chờ cập nhật: links `W3/W3-Q*.md`, PRs, commits] |
-| 24127469 | Nguyễn Thanh Thảo Nguyên | Business Analyst (BA) / QA · Staff & Admin Frontend | 25.0% | [Chờ cập nhật: links `W3/W3-N*.md`, PRs, commits] |
-| 24127324 | Vũ Thị Ánh | UI/UX Designer / Frontend Architect · E2E & Media | 25.0% | [Chờ cập nhật: links `W3/W3-A*.md`, PRs, commits] |
+Tổng đóng góp của 4 thành viên đạt **100.0%** (25.0% mỗi thành viên), đồng bộ với kế hoạch phân bổ nguồn lực tại PA1 (tỉ lệ đều 4 thành viên, ~7.23 giờ/người/tuần) và khối lượng task W3 đã hoàn thành trên GitHub Projects board.
+
+| ID | Name | Role(s) | Planned W3 Effort | Contribution (%) | Evidence (PRs, Releases & W3 Handoff Reports) |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| `23127520` | **Nguyễn Phan Thế Vinh** | Backend Lead · PM · Auth / Users / Circulation / Dashboard | 9 tasks (VC1–VC5, VD1–VD4) · ~32h | **25.0%** | [PR #155 (`W3-VC1`)](https://github.com/Vincenthevinh/UniLib/pull/155), [PR #156 (`W3-VD2`)](https://github.com/Vincenthevinh/UniLib/pull/156), [PR #157 (`W3-VC2`)](https://github.com/Vincenthevinh/UniLib/pull/157), [PR #169 (`W3-VC3`)](https://github.com/Vincenthevinh/UniLib/pull/169), [PR #176 (`W3-VC4`)](https://github.com/Vincenthevinh/UniLib/pull/176), [PR #184 (`W3-VD3`)](https://github.com/Vincenthevinh/UniLib/pull/184), [PR #187 (`ci-tag`)](https://github.com/Vincenthevinh/UniLib/pull/187), [PR #188 (`W3-VC5`)](https://github.com/Vincenthevinh/UniLib/pull/188), [`v1.0.0-pa5`](https://github.com/Vincenthevinh/UniLib/releases/tag/v1.0.0-pa5), [`W3-VC1`](../reports/W3/W3-VC1.md)–[`W3-VC5`](../reports/W3/W3-VC5.md), [`W3-VD1`](../reports/W3/W3-VD1.md)–[`W3-VD4`](../reports/W3/W3-VD4.md) |
+| `24127228` | **Trần Hà Anh Quân** | Fullstack Developer / Tech Lead · CI/CD & Deployment | 8 tasks (QC1–QC5, QD1–QD3) · ~30h | **25.0%** | [PR #154 (`W3-QC1`)](https://github.com/Vincenthevinh/UniLib/pull/154), [PR #161 (`W3-QC2`)](https://github.com/Vincenthevinh/UniLib/pull/161), [PR #166 (`W3-QD1`)](https://github.com/Vincenthevinh/UniLib/pull/166), [PR #168 (`W3-QD2`)](https://github.com/Vincenthevinh/UniLib/pull/168), [PR #174 (`W3-QC3`)](https://github.com/Vincenthevinh/UniLib/pull/174), [PR #175 (`W3-QC4`)](https://github.com/Vincenthevinh/UniLib/pull/175), [PR #182 (`W3-QD3`)](https://github.com/Vincenthevinh/UniLib/pull/182), [PR #183 (`W3-QC5`)](https://github.com/Vincenthevinh/UniLib/pull/183), [`W3-QC1`](../reports/W3/W3-QC1.md)–[`W3-QC5`](../reports/W3/W3-QC5.md), [`W3-QD1`](../reports/W3/W3-QD1.md)–[`W3-QD3`](../reports/W3/W3-QD3.md) |
+| `24127469` | **Nguyễn Thanh Thảo Nguyên** | Business Analyst (BA) / QA · Staff & Admin Frontend | 9 tasks (NC1–NC5, ND1–ND4) · ~30h | **25.0%** | [PR #158 (`W3-ND1`)](https://github.com/Vincenthevinh/UniLib/pull/158), [PR #159 (`W3-NC1`)](https://github.com/Vincenthevinh/UniLib/pull/159), [PR #160 (`W3-NC2`)](https://github.com/Vincenthevinh/UniLib/pull/160), [PR #171 (`W3-NC3`)](https://github.com/Vincenthevinh/UniLib/pull/171), [PR #177 (`W3-NC4`)](https://github.com/Vincenthevinh/UniLib/pull/177), [PR #180 (`W3-ND2`)](https://github.com/Vincenthevinh/UniLib/pull/180), [PR #185 (`W3-NC5`)](https://github.com/Vincenthevinh/UniLib/pull/185), [PR #186 (`W3-NC5 docs`)](https://github.com/Vincenthevinh/UniLib/pull/186), [PR #189 (`W3-ND3`)](https://github.com/Vincenthevinh/UniLib/pull/189), [PR #190 (`W3-ND4`)](https://github.com/Vincenthevinh/UniLib/pull/190), [`W3-NC1`](../reports/W3/W3-NC1.md)–[`W3-NC5`](../reports/W3/W3-NC5.md), [`W3-ND1`](../reports/W3/W3-ND1.md)–[`W3-ND4`](../reports/W3/W3-ND4.md) |
+| `24127324` | **Vũ Thị Ánh** | UI/UX Designer / Frontend Architect · E2E & Media | 7 tasks (AC1–AC5, AD1–AD2) · ~28h | **25.0%** | [PR #163 (`W3-AD1`)](https://github.com/Vincenthevinh/UniLib/pull/163), [PR #164 (`W3-AC1`)](https://github.com/Vincenthevinh/UniLib/pull/164), [PR #165 (`W3-AC1`)](https://github.com/Vincenthevinh/UniLib/pull/165), [PR #167 (`W3-AC2`)](https://github.com/Vincenthevinh/UniLib/pull/167), [PR #172 (`W3-AC3`)](https://github.com/Vincenthevinh/UniLib/pull/172), [PR #178 (`W3-AD2`)](https://github.com/Vincenthevinh/UniLib/pull/178), [PR #179 (`W3-AC4`)](https://github.com/Vincenthevinh/UniLib/pull/179), [PR #181 (`W3-AC5`)](https://github.com/Vincenthevinh/UniLib/pull/181), [`W3-AC1`](../reports/W3/W3-AC1.md)–[`W3-AC5`](../reports/W3/W3-AC5.md), [`W3-AD1`](../reports/W3/W3-AD1.md), [`W3-AD2`](../reports/W3/W3-AD2.md) |
+| **Total** | **Nhóm T05 (4 thành viên)** | **Full-lifecycle Delivery (PA1–PA5)** | **33 W3 tasks · ~120h** | **100.0%** | **Tất cả thành viên đều có ≥ 7 PRs và ≥ 7 báo cáo bàn giao W3 kiểm chứng được** |
+
+---
+
+## 2. Tóm tắt Phạm vi Đóng góp Chính trong W3
+
+* **Nguyễn Phan Thế Vinh (`23127520`):** Khởi tạo khung quản trị PA5 (`W3-VD1`), triển khai thu hồi JWT `TC-09` & DB integration `F01/F05/F07` (`W3-VC1`, `W3-VC2`), đồng bộ `/api` vs `/api/v1` parity (`W3-VC3`), chuẩn bị cấu hình triển khai Vercel/Render + `seed-teaching.js` + `smoke-staging.js` (`W3-VC4`), chạy full regression & phát hành tag `v1.0.0-pa5` (`W3-VC5`), biên soạn Feature Status, Deviations, Deployment, Contribution, Retrospective và hợp nhất `T05-PA5.docx` (`W3-VD2`, `W3-VD3`, `W3-VD4`).
+* **Trần Hà Anh Quân (`24127228`):** Tái cấu trúc repository chuẩn `backend/`, `frontend/`, `database/`, `deployment/`, `docs/` (`W3-QC1`), hoàn thiện backend `F02/F03/F06` & concurrency tests (`W3-QC2`, `W3-QC3`), thiết lập CI/CD pipeline 5-job quality gate trên GitHub Actions (`W3-QC4`), chạy kiểm thử tải `k6` `TC-39` (`W3-QC5`), viết tài liệu Source Structure, Coding Standards, Unit Coverage và CI (`W3-QD1`–`W3-QD3`).
+* **Nguyễn Thanh Thảo Nguyên (`24127469`):** Audit giao diện Staff/Admin đối chiếu Figma (`W3-ND1`), tích hợp và kiểm thử toàn bộ màn Staff/Admin `SCR-02/03/04/07/08/10/12` cùng E2E `UC-07/08` và 8 test state/recovery `NC5` (`W3-NC1`–`W3-NC5`), tổng hợp kết quả 40 Master TC & 8 Defects (`W3-ND2`), biên soạn Static Analysis & Release/User Guide (`W3-ND3`), tổng hợp AI Usage Log & 4 slide Testing (`W3-ND4`).
+* **Vũ Thị Ánh (`24127324`):** Audit giao diện Reader `SCR-01/05/06/09/11` đối chiếu Figma (`W3-AD1`), hoàn thiện Reader UI, kết nối API thật `VITE_USE_MOCK=false`, kiểm tra `BR-06` (`W3-AC1`, `W3-AC2`), viết E2E `UC-01/10` (`W3-AC3`), hoàn thiện accessibility & Modal focus management (`W3-AC4`), tổng hợp Automated System Tests & Coding Standards (`W3-AD2`), và kiểm toán nghiệm thu cuối Reader (`W3-AC5`).

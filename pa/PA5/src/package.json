@@ -1,0 +1,22 @@
+{
+  "name": "unilib-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UniLib - University Library Management System",
+  "scripts": {
+    "dev": "npm --prefix backend run dev",
+    "dev:server": "npm --prefix backend run dev",
+    "dev:client": "npm --prefix frontend run dev",
+    "test:server": "npm --prefix backend test",
+    "test:integration": "npm --prefix backend run test:integration",
+    "test:client": "npm --prefix frontend test",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "lint:server": "npm --prefix backend run lint",
+    "lint:client": "npm --prefix frontend run lint",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "test:e2e": "playwright test --config frontend/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
