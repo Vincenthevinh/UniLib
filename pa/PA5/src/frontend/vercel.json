@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/forbidden", "destination": "/index.html" },
+    { "source": "/reader/:path*", "destination": "/index.html" },
+    { "source": "/librarian/:path*", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
+  ]
+}

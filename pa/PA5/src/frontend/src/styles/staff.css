@@ -1,0 +1,78 @@
+/* Shared, dependency-free PA3 N2 staff screens; suitable for integration into the existing layout. */
+.staff-page{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1200px;margin:auto;padding:28px 20px;color:#182637;line-height:1.5}
+.staff-page *{box-sizing:border-box}
+.staff-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+.staff-heading h1{font-size:clamp(1.6rem,3vw,2.25rem);margin:0}
+.staff-heading p{margin:4px 0 0;color:#526177}
+.staff-eyebrow{font-size:.8rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:#2b5f93!important}
+.staff-panel{border:1px solid #d5dfea;border-radius:14px;background:#fff;padding:22px;margin-bottom:18px;box-shadow:0 2px 12px rgba(27,48,71,.04)}
+.staff-panel h2{font-size:1.12rem;margin:0 0 16px}
+.staff-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;align-items:end}
+.staff-field{display:flex;flex-direction:column;gap:6px;font-size:.88rem;font-weight:600}
+.staff-field input,.staff-field select,.staff-search input,.staff-table input,.staff-table select{font:inherit;width:100%;border:1px solid #9aadc2;border-radius:8px;padding:9px 11px;min-height:40px;color:#182637;background:white}
+.staff-field [aria-invalid=true]{border-color:#b42318}
+.staff-error{color:#b42318;font-size:.8rem}
+.staff-checkbox{display:flex;gap:8px;align-items:center;min-height:40px}
+.staff-page button{font:inherit;cursor:pointer;border-radius:8px;padding:8px 13px;font-weight:650;min-height:38px}
+.staff-page button:disabled{cursor:not-allowed;opacity:.5}
+.staff-primary{background:#215b92;border:1px solid #215b92;color:white}
+.staff-secondary{background:white;border:1px solid #819ab2;color:#19486f}
+.staff-danger{background:#fff7f5;border:1px solid #bc4f43;color:#9a2c21}
+.staff-notice{border-left:4px solid #315d8f;padding:11px 14px;background:#eef5fc;margin-bottom:16px;white-space:pre-wrap}
+.staff-scroll{width:100%;overflow-x:auto}
+.staff-table{width:100%;border-collapse:collapse;text-align:left;min-width:650px;font-size:.88rem}
+.staff-table th,.staff-table td{border-bottom:1px solid #e0e7ee;padding:12px 10px;vertical-align:middle}
+.staff-table th{background:#f1f5f9;color:#304d67}
+.staff-table td div{color:#526177}
+.staff-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.staff-status{border-radius:99px;padding:4px 10px;background:#edf1f6;color:#4e5967;white-space:nowrap;font-weight:650;font-size:.78rem}
+.staff-status.is-ok{background:#e4f4ec;color:#1e6944}
+.staff-status.is-muted{background:#edf1f6;color:#506072}
+.staff-search{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:10px;align-items:end;margin-bottom:16px}
+.staff-search label{grid-column:1/-1;font-weight:600;font-size:.88rem}
+.staff-pager{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:12px}
+.staff-hint{font-size:.85rem;color:#526177}
+.staff-page :is(button,input,select):focus-visible{outline:3px solid #176abe;outline-offset:2px}
+@media(max-width:640px){.staff-heading{align-items:flex-start;flex-direction:column}.staff-page{padding:14px}.staff-panel{padding:15px}.staff-search{grid-template-columns:1fr}}
+
+/* PA5 staff-specific surface, toolbar, summary and circulation layout. */
+.staff-shell .staff-page { max-width: none; padding: 0; }
+.staff-shell .staff-heading h1 { font-size: 1.65rem; font-weight: 700; }
+.staff-shell .staff-panel { border-radius: 10px; padding: 18px; box-shadow: 0 1px 3px #1826370a; }
+.staff-shell .staff-primary { background: #2464a5; border-color: #2464a5; }
+.staff-shell .staff-table th { background: #f4f6f9; color: #435369; font-size: .8rem; }
+.staff-shell .staff-table td { overflow-wrap: anywhere; }
+.staff-shell .staff-table tbody tr:hover { background: #f8fafc; }
+.staff-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 18px; }
+.staff-toolbar .staff-field { flex: 1 1 145px; min-width: 0; }
+.staff-toolbar .staff-field:first-child { flex-basis: 220px; }
+.staff-toolbar button { flex: 0 0 auto; }
+.staff-id { font-family: var(--font-mono, monospace); font-size: .75rem; max-width: 128px; overflow-wrap: anywhere; }
+.staff-title-summary { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid #d5dfea; border-radius: 8px; margin-bottom: 16px; background: #f8fafc; }
+.staff-title-summary h3, .staff-title-summary p { margin: 0; }
+.staff-title-summary p { color: #526177; margin-top: 4px; }
+.staff-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap: 12px; margin-bottom: 18px; }
+.staff-stat { background: #fff; border: 1px solid #d5dfea; border-radius: 8px; padding: 16px; display: grid; gap: 6px; }
+.staff-stat span, .staff-receipt-grid span { font-size: .82rem; color: #526177; }
+.staff-stat strong { font-size: 1.5rem; color: #1c3e60; }
+.staff-status.is-borrowed { color: #174d86; background: #e5efff; }
+.staff-status.is-reserved { color: #6941a5; background: #f0e8ff; }
+.staff-status.is-damaged { color: #92400e; background: #fef3c7; }
+.staff-status.is-lost { color: #991b1b; background: #fee2e2; }
+.staff-desk-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.staff-desk-grid .staff-form { grid-template-columns: minmax(0,1fr); }
+.staff-desk-grid .staff-panel { min-width: 0; overflow-wrap: anywhere; }
+.staff-receipt-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 18px; }
+.staff-receipt-grid > div { display: grid; gap: 5px; overflow-wrap: anywhere; }
+.staff-condition { display: flex; gap: 12px; flex-wrap: wrap; border: 0; padding: 0; margin: 0 0 18px; }
+.staff-condition legend { font-weight: 600; margin-bottom: 8px; }
+.staff-condition label { display: flex; gap: 8px; align-items: center; border: 1px solid #9aadc2; border-radius: 8px; padding: 12px 18px; }
+.staff-condition label.is-selected { border-color: #2464a5; background: #eef5fc; }
+.staff-page textarea { font: inherit; border-radius: 8px; border: 1px solid #9aadc2; padding: 10px; }
+.staff-page textarea:focus-visible { outline: 3px solid #176abe; outline-offset: 2px; }
+.staff-condition ~ button { margin-top: 16px; }
+@media (max-width: 850px) { .staff-desk-grid { grid-template-columns: 1fr; gap: 0; } }
+/* Keep dense data readable at 1024px; overflow stays inside the table region. */
+.staff-shell [aria-labelledby="n2-catalog-heading"] .staff-table,
+.staff-shell [aria-labelledby="n2-copies-heading"] .staff-table { min-width: 900px; }
+.staff-shell [aria-labelledby="overdue-title"] .staff-table { min-width: 800px; }
