@@ -42,10 +42,19 @@ export function AuthProvider({ children }) {
   }, [forceLogout]);
 
   useEffect(() => {
+    // A browser history restore can resume a previous document with stale React state.
+    // sessionStorage is authoritative; never restore a logged-out in-memory session.
+    const onPageShow = (event) => {
+      if (!event.persisted) return;
+      if (!getToken()) forceLogout();
+      else void refreshSession();
+    };
+    window.addEventListener('pageshow', onPageShow);
     window.addEventListener(API_SESSION_EXPIRED, forceLogout);
     void refreshSession();
     return () => {
       sessionGeneration.current += 1;
+      window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener(API_SESSION_EXPIRED, forceLogout);
     };
   }, [refreshSession, forceLogout]);
