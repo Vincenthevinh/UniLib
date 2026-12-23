@@ -39,8 +39,15 @@ export function Modal({
     const initialTarget = closeButtonRef.current || focusables()[0] || dialog;
     initialTarget?.focus();
 
+    const keepFocusInDialog = () => {
+      if (!dialog?.contains(document.activeElement)) {
+        (closeButtonRef.current || focusables()[0] || dialog)?.focus();
+      }
+    };
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         if (!disableCloseRef.current) onCloseRef.current?.();
         return;
       }
@@ -65,8 +72,10 @@ export function Modal({
     };
 
     document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', keepFocusInDialog);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', keepFocusInDialog);
       const previous = previousActiveElementRef.current;
       if (previous?.isConnected && typeof previous.focus === 'function') previous.focus();
     };
