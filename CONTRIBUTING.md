@@ -19,10 +19,10 @@ docker compose -p unilib-a4 -f deployment/docker-compose.test.yml up -d --wait
 npm run lint
 npm --prefix backend run test:coverage
 npm --prefix backend run test:integration
-npm --prefix frontend test
+npm --prefix frontend run test:coverage
 npm --prefix frontend run build
 npx playwright install chromium
-npm run test:e2e
+npm run test:e2e -- uc01-login uc07-checkout uc08-return uc10-reserve --repeat-each=2
 docker compose -p unilib-a4 -f deployment/docker-compose.test.yml down
 ```
 

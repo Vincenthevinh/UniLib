@@ -27,7 +27,7 @@ const jestArgs = flags.filter(arg => arg !== '--service-coverage');
 if (flags.includes('--service-coverage')) {
   jestArgs.push('--coverage', '--coverageProvider=v8',
     '--collectCoverageFrom=services/*.js', '--collectCoverageFrom=src/modules/**/*.service.js',
-    '--coverageReporters=text', '--coverageReporters=json-summary',
+    '--coverageReporters=text', '--coverageReporters=json-summary', '--coverageReporters=html', '--coverageReporters=lcov',
     '--coverageThreshold=' + JSON.stringify({ global: { lines: 80, statements: 80, functions: 80, branches: 80 } }));
 }
 run('--experimental-vm-modules', 'node_modules/jest/bin/jest.js', '--runInBand', '--detectOpenHandles', ...jestArgs);
