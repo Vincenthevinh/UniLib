@@ -19,6 +19,12 @@ export default defineConfig(({ mode }) => {
       include: ['src/**/*.{test,spec}.{js,jsx,ts,tsx}'],
       environment: 'jsdom',
       setupFiles: './src/test/setup.js',
+      coverage: {
+        provider: 'v8',
+        reporter: ['text', 'json-summary', 'html', 'lcov'],
+        include: ['src/**/*.{js,jsx,ts,tsx}'],
+        exclude: ['**/*.{test,spec}.*', 'src/test/**'],
+      },
     },
   };
 });

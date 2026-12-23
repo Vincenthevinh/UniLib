@@ -304,11 +304,11 @@ npm --prefix frontend ci
 docker compose -p unilib-a4 -f deployment/docker-compose.test.yml up -d --wait
 npm --prefix backend run test:coverage
 npm --prefix backend run test:integration
-npm --prefix frontend test
+npm --prefix frontend run test:coverage
 npm --prefix frontend run build
-npm run test:e2e
+npm run test:e2e -- uc01-login uc07-checkout uc08-return uc10-reserve --repeat-each=2
 # After testing, stop only the disposable test database:
 docker compose -p unilib-a4 -f deployment/docker-compose.test.yml down
 ```
 
-The current CI checks repository, backend and frontend; a dedicated E2E job and stable PA5 deployment are separate tasks. Do not run the DB-mutating suites concurrently: they use the same isolated unilib_test database. Playwright needs an installed Chromium browser (npx playwright install chromium) or Edge on Windows. Historical source snapshots are accessible via tags pa3-final and pa4-final. See [deployment notes](deployment/README.md).
+CI runs repository checks, backend lint/tests and PA4 integration, frontend lint/tests/build, and the eight canonical Playwright scenarios twice on separate PostgreSQL 16 services. Backend/frontend coverage and Playwright reports are downloadable Actions artifacts. The quality-gate check collects all four job results; the repository administrator must require it before merging. Stable PA5 deployment remains a separate task. Do not run the DB-mutating suites concurrently: they use the same isolated unilib_test database. Playwright needs an installed Chromium browser (npx playwright install chromium) or Edge on Windows. Historical source snapshots are accessible via tags pa3-final and pa4-final. See [deployment notes](deployment/README.md).
