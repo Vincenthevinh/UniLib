@@ -1,11 +1,14 @@
-import { client } from '../api/transport.js';
+import reservations from './reservations.js';
+import dashboard from './dashboard.js';
+import users from './users.js';
+
 const live = { liveOnly: true };
-const idPath = (id) => `users/${encodeURIComponent(id)}`;
+// Delegate to the same service instances exported by api/endpoints.js.
 export const staffManagement = {
-  queue: () => client.get('reservations/queue', undefined, live),
-  overdue: () => client.get('dashboard/overdue', undefined, live),
-  users: (page, filters = {}) => client.get('users', { ...filters, page, pageSize: 10 }, live),
-  create: (data) => client.post('users', data, live),
-  role: (id, role) => client.patch(`${idPath(id)}/role`, { role }, live),
-  status: (id, isActive) => client.patch(`${idPath(id)}/status`, { isActive }, live),
+  queue: () => reservations.queue(undefined, live),
+  overdue: () => dashboard.overdue(live),
+  users: (page, filters = {}) => users.list({ ...filters, page, pageSize: 10 }, live),
+  create: (data) => users.create(data, live),
+  role: (id, role) => users.update(id, { role }, live),
+  status: (id, isActive) => users.setStatus(id, isActive, live),
 };
