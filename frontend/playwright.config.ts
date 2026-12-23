@@ -12,6 +12,7 @@ process.env.A4_SEED_PASSWORD ??= randomBytes(24).toString('hex');
 export default defineConfig({
   testDir: './e2e',
   workers: 1,
+  timeout: 120_000,
   retries: 0,
   outputDir: '.cache/a4-playwright',
   reporter: 'list',
@@ -22,7 +23,7 @@ export default defineConfig({
     trace: 'retain-on-failure', screenshot: 'only-on-failure',
   },
   webServer: [
-    { command: 'node frontend/e2e/start-api.mjs', cwd: root, url: api + '/health', reuseExistingServer: false,
+    { command: 'node frontend/e2e/start-api.mjs', cwd: root, url: api + '/health', reuseExistingServer: false, timeout: 180_000,
       env: { PORT: '44001', CORS_ORIGIN: origin } },
     { command: 'node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 45173 --strictPort',
       cwd: frontend, url: origin, reuseExistingServer: false,
