@@ -13,6 +13,8 @@ import {
 } from './src/middlewares/index.js';
 
 import { checkDatabaseHealth } from './src/config/dbHealth.js';
+import { sweepExpiredHoldsMiddleware } from './src/middlewares/sweepExpiredHolds.js';
+import { sweepExpiredHolds } from './services/reservations.js';
 
 // Module routes (PA2 V1 Skeleton modules)
 import authRoutes from './src/modules/auth/auth.routes.js';
@@ -74,28 +76,53 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
+// Vercel Cron fallback for expired 72h reservation holds
+app.get('/api/cron/sweep-holds', async (req, res, next) => {
+  try {
+    const cronSecret = process.env.CRON_SECRET;
+    const authHeader = req.headers.authorization || '';
+    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+      return res.status(401).json({
+        error: {
+          code: 'UNAUTHENTICATED',
+          message: 'Unauthorized cron invocation',
+          details: null,
+        },
+      });
+    }
+
+    const result = await sweepExpiredHolds();
+    return res.status(200).json({
+      status: 'ok',
+      ...result,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 import { authenticate, authorize } from './src/middlewares/auth.js';
 import { dashboardController } from './src/modules/dashboard/dashboard.controller.js';
 
 // Primary feature API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
-app.use('/api/books', booksRouter);
-app.use('/api/copies', copiesRouter);
-app.use('/api/loans', loansRoutes);
-app.use('/api/reservations', reservationsRouter);
-app.get('/api/me/dashboard', authenticate, authorize('Reader'), dashboardController.getReader);
-app.get('/api/librarian/overdue', authenticate, authorize('Librarian'), dashboardController.getOverdue);
-app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/books', sweepExpiredHoldsMiddleware, booksRouter);
+app.use('/api/copies', sweepExpiredHoldsMiddleware, copiesRouter);
+app.use('/api/loans', sweepExpiredHoldsMiddleware, loansRoutes);
+app.use('/api/reservations', sweepExpiredHoldsMiddleware, reservationsRouter);
+app.get('/api/me/dashboard', authenticate, authorize('Reader'), sweepExpiredHoldsMiddleware, dashboardController.getReader);
+app.get('/api/librarian/overdue', authenticate, authorize('Librarian'), sweepExpiredHoldsMiddleware, dashboardController.getOverdue);
+app.use('/api/dashboard', sweepExpiredHoldsMiddleware, dashboardRoutes);
 
 // Versioned modular API routes (Skeleton & Extended)
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', usersRoutes);
-app.use('/api/v1/books', booksRoutes);
-app.use('/api/v1/copies', copiesRoutes);
-app.use('/api/v1/loans', loansRoutes);
-app.use('/api/v1/reservations', reservationsRoutes);
-app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/books', sweepExpiredHoldsMiddleware, booksRoutes);
+app.use('/api/v1/copies', sweepExpiredHoldsMiddleware, copiesRoutes);
+app.use('/api/v1/loans', sweepExpiredHoldsMiddleware, loansRoutes);
+app.use('/api/v1/reservations', sweepExpiredHoldsMiddleware, reservationsRoutes);
+app.use('/api/v1/dashboard', sweepExpiredHoldsMiddleware, dashboardRoutes);
 
 // Handle unknown endpoints
 app.use(notFound);

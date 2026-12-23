@@ -10,6 +10,7 @@ const url = validateTestDatabaseUrl(
 const env = {
   ...process.env,
   DATABASE_URL: url,
+  DIRECT_URL: process.env.DIRECT_URL || url,
   TEST_DATABASE_URL: url,
   NODE_ENV: 'test',
   REQUIRE_TEST_DB: 'true',

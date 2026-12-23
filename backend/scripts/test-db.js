@@ -5,7 +5,7 @@ import { validateTestDatabaseUrl } from './test-db-url.js';
 const url = validateTestDatabaseUrl(process.env.TEST_DATABASE_URL ||
   'postgresql://unilib:unilib_dev_only@127.0.0.1:55433/unilib_test?schema=public');
 const env = {
-  ...process.env, DATABASE_URL: url, TEST_DATABASE_URL: url,
+  ...process.env, DATABASE_URL: url, DIRECT_URL: process.env.DIRECT_URL || url, TEST_DATABASE_URL: url,
   NODE_ENV: 'test', REQUIRE_TEST_DB: 'true',
   JWT_SECRET: 'local-integration-test-secret-only-2026',
   DEMO_PASSWORD: 'UniLibDemo!2026',
