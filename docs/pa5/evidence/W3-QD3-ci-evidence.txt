@@ -1,0 +1,32 @@
+GitHub Actions evidence retrieved 2026-12-23 (ICT).
+PR #175 / run 51219127584: repository-checks SUCCESS; server-ci (backend) SUCCESS; client-ci (frontend) SUCCESS; e2e (Playwright) SUCCESS; quality-gate SUCCESS.
+https://github.com/Vincenthevinh/UniLib/actions/runs/51219127584
+
+Main SHA 6dcdc2b05798cf8dbd14c4cadb2108a198529d1c / push run 51256422276: completed, success.
+Jobs (GitHub Actions API):
+158327852834 client-ci (frontend): success
+158327853255 e2e (Playwright): success
+158327853325 server-ci (backend): success
+158327853358 repository-checks: success
+158328801085 quality-gate: success
+
+Selected log excerpts (ANSI formatting stripped; timestamp omitted):
+Backend job 158327853325:
+PASS demo fixtures: 10 users (1 inactive), 30 titles, 80 copies, 5 active loans (1 overdue), 2 FIFO holds; login and bcrypt checks.
+Database reset + seed + design checks: 3.23s
+All files                 |   96.52 |    85.26 |   97.33 |   96.52 |
+Test Suites: 22 passed, 22 total
+Tests:       434 passed, 434 total
+Test Suites: 3 passed, 3 total
+Tests:       6 passed, 6 total
+
+Frontend job 158327852834:
+Test Files  28 passed (28)
+Tests  254 passed (254)
+All files          |    89.9 |    79.27 |   77.87 |    89.9 |
+
+Artifacts (not expired at retrieval):
+17631425298 playwright-report
+17630950978 frontend-coverage
+17630012683 backend-coverage
+https://github.com/Vincenthevinh/UniLib/actions/runs/51256422276

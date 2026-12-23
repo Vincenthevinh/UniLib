@@ -1,20 +1,21 @@
 ## Source Code and Structure
 
-* **Owner (Duy nhất):** Trần Hà Anh Quân (24127228 — Fullstack Developer / Tech Lead)
-* **Deadline:** **D5 (18/12/2026)** *(Merge vào `pa/PA5/T05-PA5.docx` tại D8 — 21/12/2026)*
-* **Vị trí trong DOCX:** `Heading 1: Implementation > Heading 2: Source Code and Structure`
-* **Quy tắc dẫn link Evidence:** Tuân thủ [`docs/pa5/README.md`](README.md) (dùng đường dẫn tương đối trong repo, link GitHub PR `#` / tag, hoặc file trong `docs/pa5/evidence/`; không dùng đường dẫn local `C:\...`, không commit secret/PII).
+**Owner:** Trần Hà Anh Quân — W3-QD3. Planned D5 (18/12/2026); prepared 23/12/2026.
 
----
+Repository: [Vincenthevinh/UniLib](https://github.com/Vincenthevinh/UniLib). Verified baseline: [6dcdc2b](https://github.com/Vincenthevinh/UniLib/commit/6dcdc2b05798cf8dbd14c4cadb2108a198529d1c). PA5 release tag: pending VC5/PM release; no PA5 tag was present in the fetched repository. The historical tags are pa3-final and pa4-final.
 
-> **Hướng dẫn template:** Repository link, release tag, folder structure and how it maps to the architecture in PA3. The README must explain how to build, configure and run the system.
+The implementation follows the [PA3 layered modular monolith](../pa3/architecture.md): React SPA → HTTPS JSON API → Express middleware/routes → application services → Prisma and PostgreSQL 16. JWT/RBAC protects server routes; transactional row locks maintain loan, inventory and reservation consistency. The expiry timer runs inside the backend process.
 
-- **Repository URL:** `https://github.com/Vincenthevinh/UniLib`
-- **Release Tag:** `[Điền tag PA5, ví dụ: v0.5-pa5]`
-- **Folder Structure & Mapping to PA3 Architecture:**
-  - `backend/` (hoặc `src/server/`): `[Mô tả mapping tới tầng Controller / Service / Prisma / Middleware trong PA3]`
-  - `frontend/` (hoặc `src/client/`): `[Mô tả mapping tới Pages / Components / API Client trong PA3]`
-  - `database/`: `[Prisma schema, migrations, seed scripts]`
-  - `deployment/`: `[Docker Compose, Nginx, CI/CD configs]`
-  - `docs/`: `[API contract, PA2–PA5 docs, evidence]`
-- **Evidence:** `[Link README.md, release tag, commit SHA]`
+| Tracked directory | PA3 mapping and responsibility |
+|---|---|
+| [frontend/src](../../frontend/src) | Presentation: pages, layouts, components, routes, auth context, shared API client and explicit test/mock fixtures. |
+| [backend/app.js](../../backend/app.js), [backend/server.js](../../backend/server.js) | API composition and HTTP listener. Both integrated and modular routers are registered; preserve the frozen API contract. |
+| [backend/routes](../../backend/routes), [backend/middleware](../../backend/middleware), [backend/src/modules](../../backend/src/modules) | HTTP routing, access control, input validation and feature modules. |
+| [backend/services](../../backend/services), [backend/src/modules](../../backend/src/modules) | Application/business logic for catalog, inventory, search, reservations, users, circulation and dashboard. |
+| [backend/prisma](../../backend/prisma), [backend/db.js](../../backend/db.js) | Data access, schema, migrations and deterministic seed. Prisma and SQL transactions implement persistent constraints. |
+| [database](../../database) | Design documentation and ERD; not a second executable schema. |
+| [deployment](../../deployment), [.github/workflows](../../.github/workflows) | Compose environments and Render configuration; automated CI. Target deployment is Vercel + Render + PostgreSQL; provisioning is separately verified by VC4. |
+| [backend/tests](../../backend/tests), [frontend/e2e](../../frontend/e2e), [tests/perf](../../tests/perf) | Unit/API/integration, system and load test code. Frontend component tests are colocated under src. |
+| [docs](../README.md), [pa](../../pa) | Phase documentation, traceability, evidence, submission documents. |
+
+Build and configuration: follow the [README](../../README.md), [TREE](../../TREE.md) and [CONTRIBUTING](../../CONTRIBUTING.md). Install Node 22 dependencies from each lockfile, start PostgreSQL, configure environment variables without committing credentials, migrate/seed the isolated DB, start backend and Vite frontend. Production frontend build: `npm --prefix frontend run build`. Test commands and local environment configuration are documented in CONTRIBUTING. [W3-QC1](../reports/W3/W3-QC1.md) and [W3-QD1](../reports/W3/W3-QD1.md) describe the restructure and documentation handoff.
