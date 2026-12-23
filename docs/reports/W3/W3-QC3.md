@@ -1,0 +1,4 @@
+﻿# QC3 — Reservation and FIFO hold
+Owner: Tran Ha Anh Quan. Planned completion: 2026-12-18.
+TC-25 and TC-30–34: existing real DB FIFO, owner cancellation, pickup, concurrent duplicate/limit, 72-hour expiry boundary and reallocation tests rerun. Added decision rules for available/damaged copy, same-title loan, overdue reader, inactive account, Ready duplicate, mixed Pending/Ready limit and terminal cancellation freeing quota. Rejected requests preserve reservation and copy state.
+Observed regression: 417/417 tests, 19 suites, no skips; ESLint passed. Aggregate service statements/lines 96.19%, branches 84.90%, functions 97.33%. Legacy reservation service lines 99.03%, branches 90.76%. Reset/seed/design checks passed (11.25s). No production logic changes needed. Review and CI pending. Stacked on QC2; retarget after QC2 merge. Author date denotes planned milestone; actual committer timestamp retained.
