@@ -32,7 +32,7 @@ for (const value of [process.env.DATABASE_URL, local.DATABASE_URL].filter(Boolea
   }
 }
 if (!process.env.A4_SEED_PASSWORD) throw new Error('Run through Playwright.');
-Object.assign(process.env, { DATABASE_URL: target, TEST_DATABASE_URL: target, NODE_ENV: 'test',
+Object.assign(process.env, { DATABASE_URL: target, DIRECT_URL: target, TEST_DATABASE_URL: target, NODE_ENV: 'test',
   DEMO_PASSWORD: process.env.A4_SEED_PASSWORD, JWT_SECRET: randomBytes(32).toString('hex') });
 process.chdir('backend');
 execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'reset', '--force', '--skip-generate', '--skip-seed'], { stdio: 'inherit' });
