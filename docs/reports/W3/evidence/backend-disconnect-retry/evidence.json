@@ -1,0 +1,17 @@
+{
+  "authenticatedUser": "reader6",
+  "initialRoute": "/reader/catalog",
+  "initialDataLoaded": "Discover Your Next Book",
+  "backendStopped": true,
+  "disconnectedRoute": "/reader/dashboard",
+  "errorVisible": "Không thể tải dữ liệu\nCannot reach the API. Check the backend connection and retry.\nThử lại",
+  "retryVisible": true,
+  "backendRestarted": true,
+  "retryHttpStatus": 200,
+  "recoveredHeading": "Hello, Demo Reader 6!",
+  "networkErrorCountAfterRetry": 0,
+  "screenshots": [
+    "backend-disconnected-error.png",
+    "backend-retry-recovered.png"
+  ]
+}

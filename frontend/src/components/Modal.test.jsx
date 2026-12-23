@@ -57,6 +57,16 @@ describe('Modal accessibility', () => {
     expect(lastAction).toHaveFocus();
   });
 
+  it('returns focus to the dialog if it is moved to the page background', () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Open modal' }));
+
+    const background = screen.getByRole('button', { name: 'Open modal' });
+    background.focus();
+
+    expect(screen.getByRole('button', { name: 'Close modal' })).toHaveFocus();
+  });
+
   it('does not close while disabled', () => {
     const onClose = vi.fn();
     render(<Harness onClose={onClose} disableClose />);
