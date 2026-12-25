@@ -49,9 +49,17 @@ const SUFFIXES = [
 
 async function main() {
   const started = performance.now();
-  await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "reservations", "loans", "book_copies", "book_titles", "users" RESTART IDENTITY CASCADE'
-  );
+  if (process.argv.includes('--empty-only')) {
+    const counts = await Promise.all([
+      prisma.bookTitle.count(), prisma.bookCopy.count(), prisma.user.count(),
+      prisma.loan.count(), prisma.reservation.count(),
+    ]);
+    if (counts.some(Boolean)) throw new Error('Empty-only seed requires a fresh, empty test database');
+  } else {
+    await prisma.$executeRawUnsafe(
+      'TRUNCATE TABLE "reservations", "loans", "book_copies", "book_titles", "users" RESTART IDENTITY CASCADE'
+    );
+  }
 
   for (let offset = 0; offset < TOTAL_TITLES; offset += BATCH_SIZE) {
     const count = Math.min(BATCH_SIZE, TOTAL_TITLES - offset);
