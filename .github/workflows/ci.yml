@@ -82,7 +82,7 @@ jobs:
           test -s coverage/coverage-summary.json
       - name: Upload backend coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: backend-coverage
           path: backend/coverage/
@@ -116,7 +116,7 @@ jobs:
           test -s coverage/coverage-summary.json
       - name: Upload frontend coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage
           path: frontend/coverage/
@@ -171,7 +171,7 @@ jobs:
         run: npm run test:e2e -- uc01-login uc07-checkout uc08-return uc10-reserve --repeat-each=2 --reporter=list,html
       - name: Upload Playwright report and failure traces
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
