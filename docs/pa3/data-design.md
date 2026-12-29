@@ -42,3 +42,6 @@ ISBN and barcode are unique. Publication year is stored as SMALLINT. Nullable op
 - Confirm canonical state labels and damaged-return handling with BA/PM.
 - Confirm 14-day due date interpretation (UTC instant vs local calendar cutoff).
 - Confirm soft-inactivation policy for title with historical references.
+### PA5 DEF-01 search projections
+
+The four `book_titles` columns `title_search`, `author_search`, `category_search` and `isbn_search` are stored generated projections of their corresponding catalog fields. PostgreSQL maintains them on writes using the existing immutable normalization function; each is indexed with GIN trigram operations. They are physical search optimizations, not independently editable logical attributes. Prisma ignores them so the API shape is unchanged. Existing folded indexes are retained for compatibility; the extra indexes increase storage and write costs.

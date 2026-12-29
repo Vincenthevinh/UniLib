@@ -313,6 +313,24 @@ describeDb('PostgreSQL 16 Dedicated Test DB (unilib_test): F07 & NFR-05 Concurre
     await request(app).get('/api/books').query({ q: 'x'.repeat(150) }).expect(200);
   });
 
+  it('DEF-01: keyword pagination preserves total, ordering, filters and live copy counts', async () => {
+    const q = '978100009900';
+    const search = async (filters) => (await request(app).get('/api/books').query({ q, ...filters }).expect(200)).body;
+    const first = await search({ sort: 'year', pageSize: 1 });
+    expect(first.items.map(b => b.id)).toEqual([title1.id]);
+    expect(first.pagination).toEqual({ page: 1, pageSize: 1, total: 2, totalPages: 2 });
+    expect(first.items[0]).toMatchObject({ availableCopies: 1, totalCopies: 1 });
+    const second = await search({ sort: 'year', pageSize: 1, page: 2 });
+    expect(second.items.map(b => b.id)).toEqual([title2.id]);
+    const beyond = await search({ pageSize: 1, page: 3 });
+    expect(beyond.items).toEqual([]);
+    expect(beyond.pagination.total).toBe(2);
+    expect((await search({ category: 'cs' })).items.map(b => b.id)).toEqual([title1.id]);
+    await prisma.bookCopy.update({ where: { id: copy1.id }, data: { status: 'Lost' } });
+    expect((await search({ available: 'true' })).items.map(b => b.id)).toEqual([title2.id]);
+    expect((await search({ available: 'false' })).items.find(b => b.id === title1.id)).toMatchObject({ lostCopies: 1, availableCopies: 0 });
+  });
+
   it('Q2: BR-09 prevents state mutation/deletion of active or historical copies', async () => {
     const auth = 'Bearer ' + signToken(librarianUser);
     await request(app).post('/api/loans/checkout').set('Authorization', auth)

@@ -25,6 +25,10 @@ Table book_titles {
   is_active boolean [not null]
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
+  title_search text [note: 'Stored generated search projection']
+  author_search text [note: 'Stored generated search projection']
+  category_search text [note: 'Stored generated search projection']
+  isbn_search text [note: 'Stored generated search projection']
 }
 Table book_copies {
   id uuid [pk]

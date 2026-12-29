@@ -60,6 +60,10 @@ model BookTitle {
   reservations    Reservation[]
   @@index([title])
   @@index([category, publicationYear])
+  titleSearch String? @map("title_search") @ignore
+  authorSearch String? @map("author_search") @ignore
+  categorySearch String? @map("category_search") @ignore
+  isbnSearch String? @map("isbn_search") @ignore
   @@map("book_titles")
 }
 

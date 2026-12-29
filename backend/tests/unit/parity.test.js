@@ -47,7 +47,7 @@ const tx = {
 
 const mockPrisma = {
   $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
-  $queryRawUnsafe: jest.fn().mockResolvedValue([{ id: titleId }]),
+  $queryRawUnsafe: jest.fn().mockResolvedValue([{ total: 1, ids: [titleId] }]),
   $transaction: jest.fn(async (fn) => fn(tx)),
   user: {
     findFirst: jest.fn(),

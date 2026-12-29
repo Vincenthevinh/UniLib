@@ -68,6 +68,8 @@ try {
     "book_titles_category_trgm", "book_titles_isbn_trgm",
     "book_titles_title_folded_trgm", "book_titles_author_folded_trgm",
     "book_titles_category_folded_trgm", "book_titles_isbn_folded_trgm",
+    "book_titles_title_search_trgm", "book_titles_author_search_trgm",
+    "book_titles_category_search_trgm", "book_titles_isbn_search_trgm",
   ];
   for (const name of required) {
     const index = names.get(name);

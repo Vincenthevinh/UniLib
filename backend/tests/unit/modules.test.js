@@ -5,7 +5,7 @@ import env from '../../config/env.js';
 const catalogBook = { id: 'book-real', isbn: '9781000099001', title: 'Clean Code', copies: [] };
 const catalogCopy = { id: 'copy-real', titleId: 'book-real', barcode: 'REAL-001', shelfLocation: 'T-01', status: 'Available' };
 const mockPrisma = {
-  $queryRawUnsafe: jest.fn().mockResolvedValue([{ id: catalogBook.id }]),
+  $queryRawUnsafe: jest.fn().mockResolvedValue([{ total: 1, ids: [catalogBook.id] }]),
   bookTitle: { count: jest.fn().mockResolvedValue(1), findMany: jest.fn().mockResolvedValue([catalogBook]) },
   bookCopy: { findMany: jest.fn().mockResolvedValue([catalogCopy]) },
   user: {

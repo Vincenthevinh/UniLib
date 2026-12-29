@@ -48,15 +48,29 @@ export async function listBooks(query) {
   const q = typeof query.q === "string" ? query.q.trim() : "";
   const category = typeof query.category === "string" ? query.category.trim() : "";
   if (q.length > 150 || category.length > 100) throw new HttpError(400, "VALIDATION_ERROR", "Search filter too long");
-  const where = { isActive: true };
   if (q) {
     const pattern = "%" + q.replace(/[\\%_]/g, (character) => "\\" + character) + "%";
-    const matches = await prisma.$queryRawUnsafe(
-      'SELECT id FROM "book_titles" WHERE is_active AND (unilib_search_text(title) LIKE unilib_search_text($1) OR unilib_search_text(author) LIKE unilib_search_text($1) OR unilib_search_text(category) LIKE unilib_search_text($1) OR unilib_search_text(isbn) LIKE unilib_search_text($1))',
-      pattern,
+    const filters = ['is_active', '(title_search LIKE unilib_search_text($1) OR author_search LIKE unilib_search_text($1) OR category_search LIKE unilib_search_text($1) OR isbn_search LIKE unilib_search_text($1))'];
+    const params = [pattern];
+    if (category) {
+      params.push(category);
+      filters.push(`category ILIKE $${params.length}`);
+    }
+    if (query.available === "true") filters.push(`EXISTS (SELECT 1 FROM book_copies WHERE title_id = book_titles.id AND status = 'Available')`);
+    const predicate = filters.join(' AND ');
+    const order = sort === "year" ? 'publication_year DESC, title ASC, id ASC' : 'title ASC, id ASC';
+    // Materialize the matching rows only inside PostgreSQL; send back one page and its total.
+    const [{ total, ids }] = await prisma.$queryRawUnsafe(
+      `WITH matched AS MATERIALIZED (SELECT id, title, publication_year FROM book_titles WHERE ${predicate})
+       SELECT (SELECT count(*)::int FROM matched) AS total,
+         ARRAY(SELECT id FROM matched ORDER BY ${order} LIMIT $${params.length + 1} OFFSET $${params.length + 2}) AS ids`,
+      ...params, pageSize, (page - 1) * pageSize,
     );
-    where.id = { in: matches.map((row) => row.id) };
+    const books = ids.length ? await prisma.bookTitle.findMany({ where: { id: { in: ids }, isActive: true }, include: withCopies }) : [];
+    const byId = new Map(books.map((book) => [book.id, book]));
+    return { items: ids.filter((id) => byId.has(id)).map((id) => bookView(byId.get(id))), pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) } };
   }
+  const where = { isActive: true };
   if (category) where.category = { equals: category, mode: "insensitive" };
   if (query.available === "true") where.copies = { some: { status: "Available" } };
   const orderBy = sort === "year"

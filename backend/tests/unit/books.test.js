@@ -24,7 +24,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   process.env.JWT_SECRET = "unit-test-secret-at-least-32-characters";
   mockPrisma.user.findUnique.mockResolvedValue({ id: userId, role: "Reader", isActive: true });
-  mockPrisma.$queryRawUnsafe.mockResolvedValue([{ id: bookId }]);
+  mockPrisma.$queryRawUnsafe.mockResolvedValue([{ total: 1, ids: [bookId] }]);
   mockPrisma.bookTitle.count.mockResolvedValue(1);
   mockPrisma.bookTitle.findMany.mockResolvedValue([book]);
 });
@@ -51,10 +51,26 @@ describe("F02-F04 catalog contracts", () => {
   });
 
   test("no result is an empty 200 response", async () => {
-    mockPrisma.bookTitle.count.mockResolvedValue(0);
+    mockPrisma.$queryRawUnsafe.mockResolvedValue([{ total: 0, ids: [] }]);
     mockPrisma.bookTitle.findMany.mockResolvedValue([]);
     const res = await request(app).get("/api/books?q=notfound").expect(200);
     expect(res.body.items).toEqual([]);
+  });
+
+  test("keyword search paginates in SQL and hydrates only the returned page", async () => {
+    mockPrisma.$queryRawUnsafe.mockResolvedValue([{ total: 2500, ids: [bookId] }]);
+    const res = await request(app).get("/api/books").query({ q: "Clean", category: "Software", available: "true", sort: "year", page: 2, pageSize: 10 }).expect(200);
+    expect(res.body.pagination).toEqual({ page: 2, pageSize: 10, total: 2500, totalPages: 250 });
+    expect(mockPrisma.$queryRawUnsafe).toHaveBeenCalledWith(expect.stringContaining("LIMIT $3 OFFSET $4"), "%Clean%", "Software", 10, 10);
+    expect(mockPrisma.bookTitle.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: { in: [bookId] }, isActive: true } }));
+    expect(mockPrisma.bookTitle.count).not.toHaveBeenCalled();
+  });
+
+  test("keyword page beyond the end retains total and skips hydration", async () => {
+    mockPrisma.$queryRawUnsafe.mockResolvedValue([{ total: 1, ids: [] }]);
+    const res = await request(app).get("/api/books?q=Clean&page=2").expect(200);
+    expect(res.body).toEqual({ items: [], pagination: { page: 2, pageSize: 10, total: 1, totalPages: 1 } });
+    expect(mockPrisma.bookTitle.findMany).not.toHaveBeenCalled();
   });
 
   test("invalid pagination is rejected with stable envelope", async () => {
