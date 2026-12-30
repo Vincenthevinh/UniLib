@@ -10,3 +10,10 @@ PR #162 was approved and merged into the QC2 branch after PR #161 had already re
 Revalidated on a fresh PostgreSQL 16.14 tmpfs test database (loopback port 45433; Windows excluded the default 55433 port): reset + seed + design checks passed in 101.05s; Jest 428/428 tests, 20/20 suites, no skips; ESLint passed. Service coverage: statements/lines 96.52%, branches 85.26%, functions 97.33%, all above 80% gate. Integrated reservations service 99.03% lines / 90.76% branches. Dedicated test database only; no dev/demo data touched.
 
 The original PR is https://github.com/Vincenthevinh/UniLib/pull/162. The follow-up PR targets main directly; peer review and remote CI remain separate.
+## Acceptance follow-up (30 Dec 2026)
+
+[PR #174](https://github.com/Vincenthevinh/UniLib/pull/174) is merged into main; TC-25 and TC-30 through TC-34 are recorded as passed in PA5. [Main CI 52524182275](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275) passed all 437 backend tests. Combined with the earlier 417- and 428-test regressions, three observed runs cover different source baselines. Three consecutive identical-baseline integration runs remain unverified during this audit.
+
+## Repeated integration acceptance (30 Dec 2026, ICT)
+
+[Isolated verification run 52712133099](https://github.com/Vincenthevinh/UniLib/actions/runs/52712133099) executed three exact `test:db` invocations, each 437/437, and three separate exact `test:integration` invocations, each 6/6 (three PA4 integration suites including FIFO and concurrent circulation). All six runs used the same checked-out PR merge SHA `27068436334833b072f6aec162561b740575dc44`, reset the disposable local runner PostgreSQL database sequentially, and passed. [Evidence summary](evidence/W3-QC-20261230/verification.json).

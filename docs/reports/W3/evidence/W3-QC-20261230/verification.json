@@ -1,0 +1,80 @@
+{
+    "artifact":  "w3-repeat-db-evidence",
+    "results":  [
+                    {
+                        "suitesTotal":  22,
+                        "testsPassed":  437,
+                        "sha256":  "db0abe5409c55764ff1fc5317497472f9da928ff93001af024203c118db9f18a",
+                        "suitesPassed":  22,
+                        "testsTotal":  437,
+                        "log":  "test-db-1.log"
+                    },
+                    {
+                        "suitesTotal":  22,
+                        "testsPassed":  437,
+                        "sha256":  "97f0e0c22e3a0bea9229dd36436c835e5a7224b10c8994b4f26735f208c83452",
+                        "suitesPassed":  22,
+                        "testsTotal":  437,
+                        "log":  "test-db-2.log"
+                    },
+                    {
+                        "suitesTotal":  22,
+                        "testsPassed":  437,
+                        "sha256":  "39b272f887ebd3d55264f12fd0079c1e415a51a5a17be0a0553776a1ecc5ba74",
+                        "suitesPassed":  22,
+                        "testsTotal":  437,
+                        "log":  "test-db-3.log"
+                    },
+                    {
+                        "suitesTotal":  3,
+                        "testsPassed":  6,
+                        "sha256":  "7321ee3f4db06d19626ef0d523e7a87a9d06b29ca1a5ee939de5c50a2128b225",
+                        "suitesPassed":  3,
+                        "testsTotal":  6,
+                        "log":  "test-integration-1.log"
+                    },
+                    {
+                        "suitesTotal":  3,
+                        "testsPassed":  6,
+                        "sha256":  "4ac18473a54956bb9dbd65d9a3474e9f779f118f88b23bc5cc243543f6ff9fe3",
+                        "suitesPassed":  3,
+                        "testsTotal":  6,
+                        "log":  "test-integration-2.log"
+                    },
+                    {
+                        "suitesTotal":  3,
+                        "testsPassed":  6,
+                        "sha256":  "f8fcce8120b9b5cd8ad531b5da61f40d6c08711a2699fa57ffcd317ca770b591",
+                        "suitesPassed":  3,
+                        "testsTotal":  6,
+                        "log":  "test-integration-3.log"
+                    }
+                ],
+    "workflowRun":  52712133099,
+    "checkedOutMergeSha":  "27068436334833b072f6aec162561b740575dc44",
+    "performanceArtifact":  "w3-isolated-performance-evidence",
+    "performanceSummarySha256":  "425885675962204e57c73bddab39a740e74781405276e56dde3c24540fde8d71",
+    "headSha":  "1caa64b471242ff15ba2ffe9f15deaea8fdde320",
+    "qualityGate":  [
+                        {
+                            "exit":  0,
+                            "case":  "all-success"
+                        },
+                        {
+                            "exit":  1,
+                            "case":  "repository-failure"
+                        },
+                        {
+                            "exit":  1,
+                            "case":  "backend-failure"
+                        },
+                        {
+                            "exit":  1,
+                            "case":  "frontend-skipped"
+                        },
+                        {
+                            "exit":  1,
+                            "case":  "e2e-cancelled"
+                        }
+                    ]
+}
