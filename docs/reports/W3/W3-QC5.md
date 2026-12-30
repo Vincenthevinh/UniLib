@@ -43,3 +43,25 @@ The original performance result above remains historical. [PR #194](https://gith
 - Public frontend login route returned HTTP 200; backend `/api/health` returned HTTP 200 with `{"status":"ok","db":"down"}`. CORS preflight returned 204 with the expected frontend origin.
 - Authenticated staging smoke and staging demo seed remain unverified; no test-account credentials were available and no load test was sent to the shared service. Deployment operator must restore the database connection, confirm the deployed SHA and demo seed, then run the authorized five-flow smoke.
 - Local DEF-01 performance gate: PASS. Public staging acceptance: BLOCKED. PM/QA must reconcile the defect register and acceptance record based on the verified evidence.
+
+## Fresh isolated TC-39 and live staging recheck (30 Dec 2026, ICT)
+
+[Verification run 52712133099](https://github.com/Vincenthevinh/UniLib/actions/runs/52712133099) used a fresh PostgreSQL 16 GitHub-hosted runner, all committed migrations, the 10,000-title empty-only fixture, and the original k6 workload on loopback. The catalog count and DB health were verified before run.
+
+| Metric | Actual | Result |
+| --- | ---: | --- |
+| Maximum VUs | 100 | PASS |
+| Titles | 10,000 | PASS |
+| HTTP/search P95 | 220.50 ms | PASS |
+| HTTP failures | 0 / 17,847 | PASS |
+| Checks | 35,694 / 35,694 | PASS |
+
+k6 exit 0; [raw summary](evidence/W3-QC-20261230/k6-summary.json). Different hardware from the prior 884.33 ms result: not a controlled speedup comparison. The fixture contains only titles; this is not a live-staging benchmark.
+
+### Public staging recheck
+
+The first health request returned HTTP 200 with DB down; subsequent uncached requests returned DB up (three consecutive fresh checks, cache MISS). Public catalogue listing returned 30 titles, detail HTTP 200, and CORS preflight 204 with the correct origin. However, keyword searches for Systems and Clean and category filter Databases returned HTTP 500. Thus DB connectivity recovered without any deployment or database mutation by this audit, but full staging acceptance is still blocked. The active deployment SHA, teaching accounts, full seed and five-flow authenticated smoke remain unverified.
+
+### Operator diagnosis / recovery
+
+Inspect actual Vercel runtime logs for the failing requests and identify the production/preview deployment SHA and its DB target. On the identified staging database only, compare the Prisma migration history and generated catalog search columns/indexes (migration `20261225000000_catalog_search_stored`) with source; verify SQL error details before changing anything. The keyword path directly references those columns, but category-only filtering takes a different Prisma path, so missing generated columns alone cannot explain all observations. Check session/transaction pooler configuration and connectivity as needed. Use a verified staging backup and the existing non-destructive `prisma migrate deploy` procedure only after confirming pending migrations against the correct staging target; never reset shared data. Then run the read-only staging smoke with authorized teaching credentials and repeat keyword/category checks. No Vercel/Supabase administrative access or staging password was available here, so no migration, seed, credential change, redeploy or load test was attempted against public staging.

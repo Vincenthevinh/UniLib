@@ -13,3 +13,5 @@
 - **Public URL:** [Frontend login](https://unilib-frontend-ten.vercel.app/login); [API health](https://unilib-backend.vercel.app/api/health).
 - **Demo Test Accounts (for Teaching Staff):** Admin, Librarian and Reader accounts are required. Staging account availability and seed are not verified; credentials must be delivered privately by the authorized deployment operator.
 - **Verification (30 Dec 2026):** frontend HTTP 200; API health HTTP 200 but reports database down; CORS preflight HTTP 204 for the expected origin. Authenticated smoke and active deployed commit cannot be confirmed. See [QC5](../reports/W3/W3-QC5.md) and [AC5](../reports/W3/W3-AC5.md). Do not treat a public HTTP response as end-to-end staging acceptance.
+
+**Further recheck (30 Dec 2026):** three fresh health requests returned DB up; listing returned 30 titles and detail HTTP 200. Keyword and category filtering still returned HTTP 500. This is partial recovery, not full staging acceptance. Actual deployed SHA, DB migration state and authorized teaching-account smoke require deployment operator access. See [QC5 recovery plan](../reports/W3/W3-QC5.md).

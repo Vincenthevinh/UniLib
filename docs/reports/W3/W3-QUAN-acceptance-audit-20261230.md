@@ -25,3 +25,11 @@ Scope: compare the [project dashboard](https://project-dashboard-cffa7d.netlify.
 ## Scope of this follow-up
 
 Documentation and Quan's architecture slides only; neither the team's final PA5 DOCX nor existing weekly report DOCX files were edited. AI assistance: ChatGPT/Q1 compared dashboard and Git evidence, inspected GitHub Actions/rules and public health read-only, validated Word table counts, expanded the presentation and updated handoffs. The audit does not establish historical attendance or peer review.
+
+## Follow-up: repeated testing and staging investigation
+
+- QC2 and QC3 repetition gates passed: 3 x 437/437 exact test:db and 3 x 6/6 exact test:integration on the same checked-out merge SHA, from [isolated run 52712133099](https://github.com/Vincenthevinh/UniLib/actions/runs/52712133099).
+- QC4 positive CI passed twice on the initial PR head and again on the verification head. Actual shell gate logic passed all five positive/negative cases; mandatory branch-rule enforcement still requires the owner.
+- QC5 fresh isolated run: 10,000 titles, 100 VUs, P95 220.50 ms, 0/17,847 HTTP failures, all 35,694 checks passed. [Raw evidence](evidence/W3-QC-20261230/k6-summary.json).
+- Staging DB recovered during read-only checks; public catalogue/list/detail available, but keyword/category requests returned HTTP 500. Root cause, actual deployed SHA, authorized accounts, complete authenticated smoke and staging seed are not established. See [QC5](W3-QC5.md) for operator plan.
+- Temporary PR-only test workflow removed after execution, to leave the final PR documentation/evidence-only. All app and main source remain unchanged.

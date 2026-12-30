@@ -13,3 +13,7 @@ The original PR is https://github.com/Vincenthevinh/UniLib/pull/162. The follow-
 ## Acceptance follow-up (30 Dec 2026)
 
 [PR #174](https://github.com/Vincenthevinh/UniLib/pull/174) is merged into main; TC-25 and TC-30 through TC-34 are recorded as passed in PA5. [Main CI 52524182275](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275) passed all 437 backend tests. Combined with the earlier 417- and 428-test regressions, three observed runs cover different source baselines. Three consecutive identical-baseline integration runs remain unverified during this audit.
+
+## Repeated integration acceptance (30 Dec 2026, ICT)
+
+[Isolated verification run 52712133099](https://github.com/Vincenthevinh/UniLib/actions/runs/52712133099) executed three exact `test:db` invocations, each 437/437, and three separate exact `test:integration` invocations, each 6/6 (three PA4 integration suites including FIFO and concurrent circulation). All six runs used the same checked-out PR merge SHA `27068436334833b072f6aec162561b740575dc44`, reset the disposable local runner PostgreSQL database sequentially, and passed. [Evidence summary](evidence/W3-QC-20261230/verification.json).
