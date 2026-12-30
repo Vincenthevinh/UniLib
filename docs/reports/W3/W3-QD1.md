@@ -11,3 +11,7 @@ Checked the actual committed directory tree, package scripts, Vite defaults, Com
 Current progress snapshot: main Actions [run 51106693823](https://github.com/Vincenthevinh/UniLib/actions/runs/51106693823) succeeded; existing CI has repository/backend/frontend checks, not a dedicated E2E job. QC3 [PR #162](https://github.com/Vincenthevinh/UniLib/pull/162) merged into QC2 after #161 reached main; its head is not an ancestor of main. Separate integration is needed. Stable Render deployment and the PA5 release tag were not verified; existing Vercel rewrite references a temporary tunnel.
 
 Validation: compare links against tracked paths and run git diff --check. Peer review and merge remain team-owned.
+
+## Acceptance follow-up (30 Dec 2026)
+
+All five documentation deliverables are tracked on main. The earlier QC3 integration and dedicated E2E CI gaps were subsequently addressed in PRs #174 and #175. [Current main CI](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275) passed five jobs. [PA5 release tag](https://github.com/Vincenthevinh/UniLib/releases/tag/v1.0.0-pa5) exists. Live deployment is Vercel/Supabase; its authenticated staging checks remain blocked (see QC5). Independent teammate onboarding review is not claimed.

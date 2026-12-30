@@ -19,3 +19,7 @@ Owner: Tran Ha Anh Quan (24127228). Planned date: 2026-12-14. Execution and veri
 
 ## Acceptance
 Implementation and local regression complete. PR review, GitHub CI and merge into main are pending; code DoD requires merge + green CI. Teammates should rebase after merge. AI assistance: ChatGPT/Q1 performed repository inventory, Git moves, path updates, regression runs, and documented actual results. Author-date metadata requested for D1; actual execution and push occur on 2026-12-15.
+
+## Acceptance follow-up (30 Dec 2026)
+
+[PR #154](https://github.com/Vincenthevinh/UniLib/pull/154) is merged. The current main tree retains the restructure and historical tags. [Main CI 52524182275](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275) passed all five jobs, with 437 backend tests, six PA4 integration tests, frontend and 16 Playwright invocations passing. No new restructure work is required.

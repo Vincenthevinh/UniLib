@@ -33,3 +33,13 @@ When Vinh provides the verified endpoint and teaching credentials through a secu
 ## Acceptance
 
 QC5 execution/evidence delivered; TC-39 failed NFR-01 and public staging seed is unverified. PM/QA should retain DEF-01 and update §3.1–3.3 after review. The isolated API and disposable DB were stopped/removed after execution. AI assistance: executed test, inspected results and source, prepared reproducible evidence; peer review pending.
+
+## DEF-01 and deployment follow-up (30 Dec 2026, ICT)
+
+The original performance result above remains historical. [PR #194](https://github.com/Vincenthevinh/UniLib/pull/194) was approved and merged, and its isolated Docker/PostgreSQL retest used 100 virtual users and 10,000 seeded catalog titles. P95 was 884.33 ms against the 1,000 ms limit, with 0/8,594 HTTP failures and 17,188 successful checks. This is a local fixture result, not a production SLA or proof of staging performance.
+
+- [Remediation report](DEF-01-remediation.md) and [raw k6 summary](evidence/DEF-01/k6-summary.json).
+- [Latest main CI](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275): five jobs passed.
+- Public frontend login route returned HTTP 200; backend `/api/health` returned HTTP 200 with `{"status":"ok","db":"down"}`. CORS preflight returned 204 with the expected frontend origin.
+- Authenticated staging smoke and staging demo seed remain unverified; no test-account credentials were available and no load test was sent to the shared service. Deployment operator must restore the database connection, confirm the deployed SHA and demo seed, then run the authorized five-flow smoke.
+- Local DEF-01 performance gate: PASS. Public staging acceptance: BLOCKED. PM/QA must reconcile the defect register and acceptance record based on the verified evidence.

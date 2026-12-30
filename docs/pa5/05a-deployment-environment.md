@@ -9,6 +9,7 @@
 
 > **Hướng dẫn template:** Where and how the system is deployed (cloud service, free hosting, container); public URL and test accounts for the teaching staff. *(Không commit mật khẩu thật/PII cá nhân; chỉ ghi tài khoản demo/test dành cho giảng viên nếu được phép theo cấu hình demo).*
 
-- **Hosting / Architecture:** `[Frontend / Backend / PostgreSQL 16 / Docker]`
-- **Public URL:** `[URL demo công khai]`
-- **Demo Test Accounts (for Teaching Staff):** `[Role: Admin / Librarian / Reader — tài khoản demo theo seed chuẩn]`
+- **Hosting / Architecture:** React/Vite frontend on Vercel, Express API on Vercel Functions, managed PostgreSQL 16 on Supabase. The local Docker Compose environment is used for isolated integration and performance tests. See [deployment evidence](04-deployment.md).
+- **Public URL:** [Frontend login](https://unilib-frontend-ten.vercel.app/login); [API health](https://unilib-backend.vercel.app/api/health).
+- **Demo Test Accounts (for Teaching Staff):** Admin, Librarian and Reader accounts are required. Staging account availability and seed are not verified; credentials must be delivered privately by the authorized deployment operator.
+- **Verification (30 Dec 2026):** frontend HTTP 200; API health HTTP 200 but reports database down; CORS preflight HTTP 204 for the expected origin. Authenticated smoke and active deployed commit cannot be confirmed. See [QC5](../reports/W3/W3-QC5.md) and [AC5](../reports/W3/W3-AC5.md). Do not treat a public HTTP response as end-to-end staging acceptance.

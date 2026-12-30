@@ -10,3 +10,6 @@ PR #162 was approved and merged into the QC2 branch after PR #161 had already re
 Revalidated on a fresh PostgreSQL 16.14 tmpfs test database (loopback port 45433; Windows excluded the default 55433 port): reset + seed + design checks passed in 101.05s; Jest 428/428 tests, 20/20 suites, no skips; ESLint passed. Service coverage: statements/lines 96.52%, branches 85.26%, functions 97.33%, all above 80% gate. Integrated reservations service 99.03% lines / 90.76% branches. Dedicated test database only; no dev/demo data touched.
 
 The original PR is https://github.com/Vincenthevinh/UniLib/pull/162. The follow-up PR targets main directly; peer review and remote CI remain separate.
+## Acceptance follow-up (30 Dec 2026)
+
+[PR #174](https://github.com/Vincenthevinh/UniLib/pull/174) is merged into main; TC-25 and TC-30 through TC-34 are recorded as passed in PA5. [Main CI 52524182275](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275) passed all 437 backend tests. Combined with the earlier 417- and 428-test regressions, three observed runs cover different source baselines. Three consecutive identical-baseline integration runs remain unverified during this audit.

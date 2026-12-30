@@ -15,3 +15,7 @@ Owner: Quan. Planned D3-D4, 16-17 Dec 2026. Prepared 22 Dec 2026.
 - Native table count: 6 per file; ZIP integrity and document.xml hashes checked against the rendered 16 pages. W03 equals the original main blob byte for byte.
 - No fabricated attendance, historic defect counts, reviewed counts or full task satisfaction. Historical acceptance requires team confirmation.
 - QD2 is documentation-only; no app, CI configuration or submission binary changes. Peer review and merge are pending.
+
+## Deliverable recheck (30 Dec 2026)
+
+All eight added DOCX files (W02 and W04-W10) are present on main; each has six native Word tables. The original W03 file is unchanged and uses its existing non-table structure, as required by the dashboard's preserve-W03 instruction. The index and evidence snapshot are present. No existing report history or dates were changed during this update.

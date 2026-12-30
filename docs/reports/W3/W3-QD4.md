@@ -16,3 +16,7 @@ Retrospective evidence cutoff: 23 Dec 2026, main `e5efe2f`. Published separately
 - Files recovered from the previous QD4 handoff; ZIP integrity, six Word tables, two slide XML parts and matching SHA-256 hashes verified. No changes to their historical content or final submission DOCX. Presentation integration and peer review remain team responsibilities.
 
 AI assistance: checked artifact integrity, repository history and prepared this handoff; peer review pending.
+
+## Presentation completion (30 Dec 2026, ICT)
+
+The architecture contribution now contains four editable slides: system architecture, deployment and design decisions, architecture decisions/technology tradeoffs, and continuous integration/release gates. The original two slides are retained; the additional two use the verified main CI and DEF-01 evidence and explicitly distinguish release/staging constraints. Package and layout checks passed for all four slides. The existing W3 status DOCX and final team submission were not changed; meeting attendance and team presentation integration remain subject to peer/PM confirmation.

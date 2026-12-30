@@ -17,3 +17,7 @@ Configuration: [UniLib CI](../../.github/workflows/ci.yml). Triggers: pull reque
 The main ruleset was last inspected on 23/12/2026: strict policy true but required_status_checks empty. The workflow quality-gate exists; mandatory merge enforcement requires the repository owner to select it in Settings. See [W3-QC4](../reports/W3/W3-QC4.md). CI success does not certify load test, manual UAT or public staging.
 
 [Successful QC4 PR Actions screenshot](evidence/W3-QD3-ci-pass.png) captured from the actual GitHub run page on 23/12/2026.
+
+## Current evidence (30 Dec 2026)
+
+Workflow triggers include pull requests, pushes to main and version tags. [Main CI at 78ee2e7](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275): five jobs PASS, 437 backend tests and 6 PA4 integration tests PASS, 29 frontend test files, 16 E2E invocations PASS. Backend service lines/branches 96.55%/85.50%; frontend lines/branches 90.20%/80.22%. Coverage and Playwright artifacts are available on that run. [Release tag CI](https://github.com/Vincenthevinh/UniLib/actions/runs/51331615924) is separate historical evidence. The branch rules require owner configuration of the quality-gate status check (current required-check list empty); a deliberately failing PR gate has not been verified. See [QC4](../reports/W3/W3-QC4.md).

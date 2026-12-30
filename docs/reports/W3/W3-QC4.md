@@ -31,3 +31,9 @@ After the first successful QC4 run, Vinh (owner) should open Repository Settings
     gh api repos/Vincenthevinh/UniLib/rules/branches/main
 
 Confirm required_status_checks includes quality-gate and strict_required_status_checks_policy is true. Until then, the job exists but mandatory merge enforcement is not confirmed. Do not auto-merge.
+
+## Verification follow-up (30 Dec 2026, ICT)
+
+Main baseline `78ee2e7`: [CI run 52524182275](https://github.com/Vincenthevinh/UniLib/actions/runs/52524182275) passed all five jobs (repository, backend, frontend, E2E and quality gate). The three artifacts (backend-coverage, frontend-coverage, playwright-report) are present and were not expired at verification. The workflow includes PR, main and version-tag triggers.
+
+Branch-rule inspection via GitHub API: strict status-check policy is enabled but the required-check list is empty. The current account has push access but not admin/maintain permission. Therefore mandatory quality-gate enforcement and a deliberate failing-gate protection test remain unverified (repository owner must configure the rule and validate it on an isolated PR). No failure was introduced into main.

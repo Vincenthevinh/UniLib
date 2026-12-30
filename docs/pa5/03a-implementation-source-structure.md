@@ -2,7 +2,7 @@
 
 **Owner:** Trần Hà Anh Quân — W3-QD3. Planned D5 (18/12/2026); prepared 23/12/2026.
 
-Repository: [Vincenthevinh/UniLib](https://github.com/Vincenthevinh/UniLib). Verified baseline: [6dcdc2b](https://github.com/Vincenthevinh/UniLib/commit/6dcdc2b05798cf8dbd14c4cadb2108a198529d1c). PA5 release tag: pending VC5/PM release; no PA5 tag was present in the fetched repository. The historical tags are pa3-final and pa4-final.
+Repository: [Vincenthevinh/UniLib](https://github.com/Vincenthevinh/UniLib). Verified baseline: [6dcdc2b](https://github.com/Vincenthevinh/UniLib/commit/6dcdc2b05798cf8dbd14c4cadb2108a198529d1c). PA5 release tag: [v1.0.0-pa5](https://github.com/Vincenthevinh/UniLib/releases/tag/v1.0.0-pa5) at 4fed2a3; [tag CI PASS](https://github.com/Vincenthevinh/UniLib/actions/runs/51331615924). This release predates the later DEF-01 remediation. The historical tags are pa3-final and pa4-final.
 
 The implementation follows the [PA3 layered modular monolith](../pa3/architecture.md): React SPA → HTTPS JSON API → Express middleware/routes → application services → Prisma and PostgreSQL 16. JWT/RBAC protects server routes; transactional row locks maintain loan, inventory and reservation consistency. The expiry timer runs inside the backend process.
 
